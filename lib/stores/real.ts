@@ -4,6 +4,7 @@
 // credentials are present; otherwise it falls back to the sandbox adapter.
 
 import type { StoreAdapter, StoreCredentials, StoreInfo, AdapterProduct, Platform } from "@/lib/stores/types";
+import { guardedFetch, BlockedHostError } from "@/lib/stores/netguard";
 
 // ---- helpers ---------------------------------------------------------------
 
@@ -41,11 +42,14 @@ export class ShopifyAdapter extends RealAdapterBase {
   requiredCredentials = ["shop", "accessToken"];
 
   private endpoint(creds: StoreCredentials): string {
-    const shop = (creds.shop || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    const shop = (creds.shop || "").trim().toLowerCase().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop)) {
+      throw new BlockedHostError("Shopify store domain must look like your-store.myshopify.com.");
+    }
     return `https://${shop}/admin/api/2024-10/graphql.json`;
   }
   private async gql(creds: StoreCredentials, query: string, variables?: Record<string, unknown>) {
-    const res = await fetch(this.endpoint(creds), {
+    const res = await guardedFetch(this.endpoint(creds), {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": creds.accessToken },
       body: JSON.stringify({ query, variables }),
@@ -103,7 +107,7 @@ export class WooCommerceAdapter extends RealAdapterBase {
   }
   private async currency(creds: StoreCredentials): Promise<string> {
     try {
-      const res = await fetch(`${this.base(creds)}/settings/general`, {
+      const res = await guardedFetch(`${this.base(creds)}/settings/general`, {
         headers: { Authorization: this.auth(creds) }, cache: "no-store",
       });
       if (!res.ok) return "USD";
@@ -115,7 +119,7 @@ export class WooCommerceAdapter extends RealAdapterBase {
 
   async getStoreInfo(creds: StoreCredentials): Promise<StoreInfo> {
     // Validate creds with a cheap call; throws clear error on bad keys.
-    const res = await fetch(`${this.base(creds)}/products?per_page=1`, {
+    const res = await guardedFetch(`${this.base(creds)}/products?per_page=1`, {
       headers: { Authorization: this.auth(creds) }, cache: "no-store",
     });
     if (!res.ok) await asError(res, "WooCommerce");
@@ -124,7 +128,7 @@ export class WooCommerceAdapter extends RealAdapterBase {
   }
 
   async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await fetch(`${this.base(creds)}/products?per_page=${Math.min(limit, 100)}&status=publish`, {
+    const res = await guardedFetch(`${this.base(creds)}/products?per_page=${Math.min(limit, 100)}&status=publish`, {
       headers: { Authorization: this.auth(creds) }, cache: "no-store",
     });
     if (!res.ok) await asError(res, "WooCommerce");
@@ -148,11 +152,17 @@ export class BigCommerceAdapter extends RealAdapterBase {
   platform: Platform = "bigcommerce";
   requiredCredentials = ["storeHash", "accessToken"];
 
+  private hash(creds: StoreCredentials): string {
+    const h = (creds.storeHash || "").trim().toLowerCase();
+    if (!/^[a-z0-9]+$/.test(h)) throw new BlockedHostError("BigCommerce store hash may only contain letters and numbers.");
+    return h;
+  }
+
   private headers(creds: StoreCredentials) {
     return { "X-Auth-Token": creds.accessToken, Accept: "application/json", "Content-Type": "application/json" };
   }
   private async store(creds: StoreCredentials): Promise<{ name: string; currency: string }> {
-    const res = await fetch(`https://api.bigcommerce.com/stores/${creds.storeHash}/v2/store`, {
+    const res = await guardedFetch(`https://api.bigcommerce.com/stores/${this.hash(creds)}/v2/store`, {
       headers: this.headers(creds), cache: "no-store",
     });
     if (!res.ok) await asError(res, "BigCommerce");
@@ -166,8 +176,8 @@ export class BigCommerceAdapter extends RealAdapterBase {
   }
 
   async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await fetch(
-      `https://api.bigcommerce.com/stores/${creds.storeHash}/v3/catalog/products?limit=${Math.min(limit, 250)}&include=images`,
+    const res = await guardedFetch(
+      `https://api.bigcommerce.com/stores/${this.hash(creds)}/v3/catalog/products?limit=${Math.min(limit, 250)}&include=images`,
       { headers: this.headers(creds), cache: "no-store" },
     );
     if (!res.ok) await asError(res, "BigCommerce");
@@ -200,7 +210,7 @@ export class MagentoAdapter extends RealAdapterBase {
   }
   private async currency(creds: StoreCredentials): Promise<string> {
     try {
-      const res = await fetch(`${this.rest(creds)}/store/storeConfigs`, { headers: this.headers(creds), cache: "no-store" });
+      const res = await guardedFetch(`${this.rest(creds)}/store/storeConfigs`, { headers: this.headers(creds), cache: "no-store" });
       if (!res.ok) return "USD";
       const arr = await res.json();
       return arr?.[0]?.base_currency_code || "USD";
@@ -208,7 +218,7 @@ export class MagentoAdapter extends RealAdapterBase {
   }
 
   async getStoreInfo(creds: StoreCredentials): Promise<StoreInfo> {
-    const res = await fetch(`${this.rest(creds)}/products?searchCriteria[pageSize]=1`, {
+    const res = await guardedFetch(`${this.rest(creds)}/products?searchCriteria[pageSize]=1`, {
       headers: this.headers(creds), cache: "no-store",
     });
     if (!res.ok) await asError(res, "Magento");
@@ -217,7 +227,7 @@ export class MagentoAdapter extends RealAdapterBase {
   }
 
   async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await fetch(
+    const res = await guardedFetch(
       `${this.rest(creds)}/products?searchCriteria[pageSize]=${Math.min(limit, 100)}&searchCriteria[currentPage]=1`,
       { headers: this.headers(creds), cache: "no-store" },
     );
