@@ -70,7 +70,8 @@ Next.js 15 (App Router) · TypeScript · Tailwind · Recharts · Supabase
   (least-squares trend), LTV/CAC, and explainable insight detectors. A real-data
   **source** pulls live results from `metrics_daily` + a `touchpoints` table when
   connected (org-scoped), with a sample-data fallback and a live/sample badge.
-  `/api/track` records attribution touchpoints; GA4 mock + documented real hook.
+  `/api/track` records attribution touchpoints (API key required when the
+  database is connected; the org comes from the key); GA4 mock + documented real hook.
 - **Phase 6 — Autonomous Growth Agents ✅** deterministic monitoring rules
   (pause losers, scale winners, trim decliners, anomaly alerts) + safety
   guardrails (max change %, budget caps/floors, cooldowns, data-sufficiency) +
