@@ -6,8 +6,8 @@ import { runSiteAudit, type SiteAudit } from "@/lib/stores/audit";
 import { getAdapter } from "@/lib/stores/registry";
 import { encryptJSON, decryptJSON, credentialsEncryptionAvailable } from "@/lib/stores/crypto";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
-import { getOrgContext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { authorize } from "@/lib/authz";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ConnectResult {
@@ -81,6 +81,15 @@ export async function connectStore(
   const live = opts.mode === "live";
   const creds = live ? credsInput : {};
 
+  // Live connections fetch from a caller supplied store URL with caller
+  // credentials, so they need a member with store.connect. The sandbox demo
+  // is open to everyone but only persists for members with that permission.
+  let authz = await authorize("store.connect");
+  if (!authz.allowed) {
+    if (live) return { ok: false, error: authz.reason };
+    authz = { allowed: true, mode: "demo" };
+  }
+
   // Guard: in live mode the resolved adapter must actually be the configured real one.
   if (live) {
     const adapter = getAdapter(platform, creds);
@@ -101,13 +110,10 @@ export async function connectStore(
 
   let persisted = false;
   let credentialsSaved = false;
-  if (isSupabaseConfigured()) {
-    const org = await getOrgContext();
-    if (org) {
-      const r = await persistCatalog(org.orgId, platform, synced.store, synced.products, live && opts.save ? creds : null);
-      persisted = r.persisted;
-      credentialsSaved = r.credentialsSaved;
-    }
+  if (authz.mode === "member") {
+    const r = await persistCatalog(authz.org.orgId, platform, synced.store, synced.products, live && opts.save ? creds : null);
+    persisted = r.persisted;
+    credentialsSaved = r.credentialsSaved;
   }
 
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted, credentialsSaved, mode: opts.mode } };
@@ -116,8 +122,9 @@ export async function connectStore(
 /** List stores already saved for the current org. */
 export async function listSavedStores(): Promise<SavedStore[]> {
   if (!isSupabaseConfigured()) return [];
-  const org = await getOrgContext();
-  if (!org) return [];
+  const authz = await authorize("analytics.view");
+  if (!authz.allowed || authz.mode !== "member") return [];
+  const org = authz.org;
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -137,8 +144,10 @@ export async function listSavedStores(): Promise<SavedStore[]> {
 /** Re-pull the catalog for a saved store using its stored (encrypted) credentials. */
 export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
   if (!isSupabaseConfigured()) return { ok: false, error: "Database not connected." };
-  const org = await getOrgContext();
-  if (!org) return { ok: false, error: "Not signed in." };
+  const authz = await authorize("store.connect");
+  if (!authz.allowed) return { ok: false, error: authz.reason };
+  if (authz.mode !== "member") return { ok: false, error: "Not signed in." };
+  const org = authz.org;
 
   let platform: Platform;
   let creds: StoreCredentials | null;
@@ -182,10 +191,12 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
 }
 
 /** Remove a saved store and its products. */
-export async function deleteStore(storeId: string): Promise<{ ok: boolean }> {
+export async function deleteStore(storeId: string): Promise<{ ok: boolean; error?: string }> {
   if (!isSupabaseConfigured()) return { ok: false };
-  const org = await getOrgContext();
-  if (!org) return { ok: false };
+  const authz = await authorize("store.connect");
+  if (!authz.allowed) return { ok: false, error: authz.reason };
+  if (authz.mode !== "member") return { ok: false };
+  const org = authz.org;
   try {
     const supabase = await createClient();
     await supabase.from("products").delete().eq("store_id", storeId).eq("org_id", org.orgId);
