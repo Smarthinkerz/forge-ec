@@ -8,6 +8,7 @@ import { encryptJSON, decryptJSON, credentialsEncryptionAvailable } from "@/lib/
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authorize } from "@/lib/authz";
+import { withAiBudget, clip } from "@/lib/ai/budget";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ConnectResult {
@@ -106,7 +107,7 @@ export async function connectStore(
     return { ok: false, error: msg.slice(0, 300) };
   }
 
-  const audit = await runSiteAudit(synced.store.domain).catch(() => FALLBACK_AUDIT);
+  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
 
   let persisted = false;
   let credentialsSaved = false;
@@ -186,7 +187,7 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
     // products synced but DB write failed — still return what we pulled
   }
 
-  const audit = await runSiteAudit(synced.store.domain).catch(() => FALLBACK_AUDIT);
+  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted: true, credentialsSaved: true, mode: "live" } };
 }
 
@@ -208,5 +209,5 @@ export async function deleteStore(storeId: string): Promise<{ ok: boolean; error
 }
 
 export async function optimizeProduct(product: AdapterProduct, channel: string) {
-  return optimizeForChannel(product, channel);
+  return withAiBudget(() => optimizeForChannel({ ...product, title: clip(product.title, 200), description: clip(product.description) }, clip(channel, 40)));
 }
