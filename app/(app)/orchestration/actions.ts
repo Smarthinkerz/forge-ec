@@ -1,4 +1,5 @@
 "use server";
+import { withAiBudget, clip } from "@/lib/ai/budget";
 import { simulateFlow, FLOW_TEMPLATES } from "@/lib/funnel/flows";
 import { getMessagingAdapter } from "@/lib/messaging/registry";
 import { generateLandingVariants } from "@/lib/funnel/landing";
@@ -14,5 +15,5 @@ export async function simulateFlowAction(flowId: string, provider: MessagingProv
 }
 
 export async function generateLandingAction(productTitle: string, productDescription: string) {
-  return generateLandingVariants({ productTitle, productDescription }, 2);
+  return withAiBudget(() => generateLandingVariants({ productTitle: clip(productTitle, 200), productDescription: clip(productDescription) }, 2));
 }
