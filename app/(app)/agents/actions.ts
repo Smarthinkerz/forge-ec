@@ -5,8 +5,16 @@ import type { AutonomyLevel, AgentRun } from "@/lib/agents/types";
 import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { getOrgContext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { authorize } from "@/lib/authz";
 
-export async function runAgentAction(level: AutonomyLevel): Promise<{ run: AgentRun; isReal: boolean }> {
+export async function runAgentAction(level: AutonomyLevel): Promise<{ run: AgentRun; isReal: boolean; downgraded?: boolean }> {
+  // Supervised and autonomous levels apply actions, which needs agent.configure.
+  // Members without it get suggestions only.
+  let downgraded = false;
+  if (level !== "suggest") {
+    const authz = await authorize("agent.configure", { allowSignedOutDemo: true });
+    if (!authz.allowed) { level = "suggest"; downgraded = true; }
+  }
   const { snapshots, isReal } = await getAgentSnapshots();
   const run = runAgent(snapshots, level);
 
@@ -23,5 +31,5 @@ export async function runAgentAction(level: AutonomyLevel): Promise<{ run: Agent
       }
     } catch { /* non-fatal */ }
   }
-  return { run, isReal };
+  return { run, isReal, ...(downgraded ? { downgraded } : {}) };
 }

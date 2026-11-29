@@ -4,8 +4,7 @@
 import { draftCampaign } from "@/lib/campaigns/builder";
 import { launchCampaign, type LaunchedCampaign } from "@/lib/campaigns/service";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
-import { getOrgContext } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { authorize } from "@/lib/authz";
 import { createClient } from "@/lib/supabase/server";
 
 export async function draftCampaignAction(text: string, channel: AdChannel): Promise<CampaignDraft> {
@@ -16,9 +15,11 @@ export async function launchCampaignAction(draft: CampaignDraft): Promise<Launch
   const launched = await launchCampaign(draft);
   let persisted = false;
 
-  if (isSupabaseConfigured()) {
-    const org = await getOrgContext();
-    if (org) {
+  // The launch itself is a sandbox simulation; saving it needs campaign.launch.
+  const authz = await authorize("campaign.launch", { allowSignedOutDemo: true });
+  if (authz.allowed && authz.mode === "member") {
+    const org = authz.org;
+    {
       try {
         const supabase = await createClient();
         const { data: ch } = await supabase

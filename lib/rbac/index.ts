@@ -6,7 +6,8 @@ const RANK: Record<Role, number> = { owner: 5, admin: 4, editor: 3, analyst: 2, 
 export type Permission =
   | "org.manage" | "billing.manage" | "members.manage"
   | "store.connect" | "campaign.edit" | "campaign.launch"
-  | "creative.edit" | "agent.configure" | "analytics.view";
+  | "creative.edit" | "agent.configure" | "analytics.view"
+  | "settings.manage";
 
 // Minimum role required for each permission.
 const REQUIRED: Record<Permission, Role> = {
@@ -19,6 +20,7 @@ const REQUIRED: Record<Permission, Role> = {
   "creative.edit": "editor",
   "agent.configure": "admin",
   "analytics.view": "viewer",
+  "settings.manage": "admin",
 };
 
 export function can(role: Role, perm: Permission): boolean {
