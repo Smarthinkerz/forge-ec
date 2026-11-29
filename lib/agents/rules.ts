@@ -13,7 +13,7 @@ export function evaluateCampaign(s: CampaignSnapshot, p: AgentPolicy): AgentActi
   if (s.status === "active" && s.spend > 0 && s.conversions === 0 && s.clicks >= 100) {
     actions.push({ ...base, type: "alert", risk: "none", confidence: 0.9,
       rule: "zero-conversion-anomaly",
-      rationale: `${s.clicks} clicks and ${s.spend} spend but 0 conversions — likely tracking or landing-page break.` });
+      rationale: `${s.clicks} clicks and ${s.spend} spend but 0 conversions. Likely a tracking or landing page break.` });
   }
 
   // Below data threshold → don't make budget decisions yet.
@@ -34,7 +34,7 @@ export function evaluateCampaign(s: CampaignSnapshot, p: AgentPolicy): AgentActi
     actions.push({ ...base, type: "scale_up", risk: "high",
       confidence: clamp01(0.5 + (s.roas - p.scaleRoasAbove) / 10),
       rule: "roas-above-scale-threshold",
-      rationale: `ROAS ${s.roas.toFixed(2)}x ≥ ${p.scaleRoasAbove}x and stable — room to deploy more budget.`,
+      rationale: `ROAS ${s.roas.toFixed(2)}x ≥ ${p.scaleRoasAbove}x and stable, with room to deploy more budget.`,
       fromBudget: s.budgetDaily, toBudget });
     return actions;
   }
@@ -44,7 +44,7 @@ export function evaluateCampaign(s: CampaignSnapshot, p: AgentPolicy): AgentActi
     const toBudget = Math.round(s.budgetDaily * (1 - p.declineStepPct));
     actions.push({ ...base, type: "scale_down", risk: "low", confidence: 0.6,
       rule: "declining-mid-performer",
-      rationale: `ROAS ${s.roas.toFixed(2)}x is soft and trending down from ${s.prevRoas.toFixed(2)}x — trim to protect efficiency.`,
+      rationale: `ROAS ${s.roas.toFixed(2)}x is soft and trending down from ${s.prevRoas.toFixed(2)}x. Trim to protect efficiency.`,
       fromBudget: s.budgetDaily, toBudget });
   }
   return actions;

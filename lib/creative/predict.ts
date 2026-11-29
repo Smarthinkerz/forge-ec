@@ -13,7 +13,7 @@ export function predictPerformance(copy: CreativeCopy): PerformancePrediction {
   const text = `${copy.headline} ${copy.body}`.toLowerCase();
 
   if (hl.length >= 15 && hl.length <= 50) { score += 15; reasoning.push("Headline length in the high-CTR range."); }
-  else { score -= 8; reasoning.push("Headline length outside the ideal 15–50 chars."); }
+  else { score -= 8; reasoning.push("Headline length outside the ideal 15 to 50 characters."); }
 
   if (copy.cta && copy.cta.length <= 18) { score += 10; reasoning.push("Clear, concise call to action."); }
   else { reasoning.push("Weak or missing call to action."); }

@@ -22,7 +22,7 @@ function hostOf(u: string): string {
 async function asError(res: Response, platform: string): Promise<never> {
   let detail = "";
   try { detail = (await res.text()).slice(0, 300); } catch { /* ignore */ }
-  throw new Error(`${platform} API ${res.status} ${res.statusText}${detail ? ` — ${detail}` : ""}`);
+  throw new Error(`${platform} API ${res.status} ${res.statusText}${detail ? `: ${detail}` : ""}`);
 }
 
 abstract class RealAdapterBase implements StoreAdapter {

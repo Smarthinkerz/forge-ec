@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const labels = Object.fromEntries(NAV_KEYS.map((k) => [k, t(locale, k)]));
 
   const org = await getOrgContext();
-  const orgLabel = org?.orgName ?? (isSupabaseConfigured() ? "—" : "Demo workspace");
+  const orgLabel = org?.orgName ?? (isSupabaseConfigured() ? "Workspace" : "Demo workspace");
 
   return (
     <LocaleProvider locale={locale}>
