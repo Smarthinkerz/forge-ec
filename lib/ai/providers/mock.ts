@@ -43,14 +43,14 @@ export class MockAIProvider implements AIProvider {
     const hooks = ["Premium", "Best-selling", "Limited-edition", "Editor's pick", "New season"];
     return {
       title: `${pick(hooks, seed)} ${base}`,
-      description: `${base} — reframed for this channel with a benefit-led hook, social proof, and a clear call to action.`,
+      description: `${base}, reframed for this channel with a benefit-led hook, social proof, and a clear call to action.`,
       bullets: ["Benefit-led opening line", "Concrete differentiator", "Urgency / scarcity cue", "Channel-appropriate CTA"],
     };
   }
 
   private campaign(seed: number) {
     return {
-      name: pick(["Prospecting — Core Audience", "Retargeting — Warm", "Lookalike Expansion"], seed),
+      name: pick(["Prospecting: Core Audience", "Retargeting: Warm", "Lookalike Expansion"], seed),
       objective: "conversions",
       budgetDaily: 50 + (seed % 150),
       audience: "Inferred from your catalog and past buyers.",

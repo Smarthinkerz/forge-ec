@@ -10,7 +10,7 @@ const CATALOG: Omit<AdapterProduct, "externalId">[] = [
   { title: "Ceramic Pour-Over Set", description: "Single-origin brewing, café at home.", price: 54, currency: "USD", tags: ["home", "kitchen"], imageUrl: "" },
   { title: "Linen Oversized Shirt", description: "Breathable warm-weather staple.", price: 72, currency: "USD", tags: ["apparel"], imageUrl: "" },
   { title: "Recycled Daypack 20L", description: "Made from ocean-bound plastics.", price: 98, currency: "USD", tags: ["bags", "sustainable"], imageUrl: "" },
-  { title: "Aroma Diffuser — Walnut", description: "Quiet ultrasonic mist, 8h runtime.", price: 63, currency: "USD", tags: ["home"], imageUrl: "" },
+  { title: "Aroma Diffuser, Walnut", description: "Quiet ultrasonic mist, 8h runtime.", price: 63, currency: "USD", tags: ["home"], imageUrl: "" },
   { title: "Performance Yoga Mat", description: "Grippy, non-slip, 6mm cushioning.", price: 48, currency: "USD", tags: ["fitness"], imageUrl: "" },
   { title: "Stainless Travel Bottle", description: "Keeps cold 24h / hot 12h.", price: 34, currency: "USD", tags: ["accessories"], imageUrl: "" },
 ];

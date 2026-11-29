@@ -29,7 +29,7 @@ export function runABTest(variants: ABVariant[], impressionsEach = 20000): ABRes
   const confidence: ABResult["confidence"] = liftPct >= 20 ? "high" : liftPct >= 8 ? "medium" : "low";
   const recommendation =
     confidence === "low"
-      ? "Difference is within noise — keep testing or extend the window before scaling."
+      ? "Difference is within noise. Keep testing or extend the window before scaling."
       : `Scale "${winner.label}" and pause the others; reallocate budget to the winner.`;
 
   return { variants: rows, winnerId: winner.id, liftPct, confidence, recommendation };

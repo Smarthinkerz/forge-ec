@@ -38,7 +38,7 @@ export function generateInsights(channels: ChannelPeriod[]): Insight[] {
     if (cvr > 0 && cvr < CVR_BENCHMARK) out.push({
       title: `${c.channel}: conversion rate below benchmark`, direction: "down", severity: "medium",
       detail: `CVR is ${(cvr * 100).toFixed(1)}% vs a ${(CVR_BENCHMARK * 100).toFixed(0)}% benchmark.`,
-      reasoning: "Clicks are arriving but not converting — likely a landing-page or offer issue.",
+      reasoning: "Clicks are arriving but not converting. Likely a landing page or offer issue.",
       action: "Run a landing-page audit and test the offer/price.",
     });
     if (roas >= 4 && roasDelta >= 0) out.push({
