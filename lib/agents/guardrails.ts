@@ -7,7 +7,7 @@ export interface GuardrailOutcome { action: AgentAction; vetoed: boolean; reason
 export function applyGuardrails(action: AgentAction, snapshot: CampaignSnapshot, cfg: GuardrailConfig): GuardrailOutcome {
   // Cooldown: never act twice on the same campaign within the window.
   if (cfg.cooldownActedIds.includes(action.campaignId)) {
-    return { action, vetoed: true, reason: "cooldown — campaign acted on recently" };
+    return { action, vetoed: true, reason: "cooldown: campaign acted on recently" };
   }
 
   if (action.type === "scale_up" || action.type === "scale_down") {

@@ -8,9 +8,9 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb" });
 
 export const metadata: Metadata = {
-  title: "ForgeEC — The autonomous growth OS for global commerce",
+  title: "ForgeEC: The autonomous growth OS for global commerce",
   description:
-    "ForgeEC is an AI-powered E-commerce Growth Operating System: multi-channel ads, creative generation, attribution, and autonomous optimization — global-first and privacy-first.",
+    "ForgeEC is an AI-powered E-commerce Growth Operating System: multi-channel ads, creative generation, attribution, and autonomous optimization, global-first and privacy-first.",
   openGraph: { title: "ForgeEC", description: "The autonomous growth OS for global commerce.", type: "website" },
 };
 

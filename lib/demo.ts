@@ -36,9 +36,9 @@ export function demoTotals(series: DayMetric[]) {
 }
 
 export const demoCampaigns: DemoCampaign[] = [
-  { name: "Summer Apparel — EU Prospecting", channel: "meta", status: "active", spend: 4200, revenue: 19800, roas: 4.7 },
-  { name: "Branded Search — Global", channel: "google", status: "active", spend: 2100, revenue: 13650, roas: 6.5 },
-  { name: "UGC Video — TikTok 18-34", channel: "tiktok", status: "active", spend: 3100, revenue: 9920, roas: 3.2 },
-  { name: "Retargeting — Cart Abandoners", channel: "meta", status: "active", spend: 980, revenue: 8330, roas: 8.5 },
-  { name: "Pinterest — Home & Decor", channel: "pinterest", status: "paused", spend: 540, revenue: 1180, roas: 2.2 },
+  { name: "Summer Apparel: EU Prospecting", channel: "meta", status: "active", spend: 4200, revenue: 19800, roas: 4.7 },
+  { name: "Branded Search: Global", channel: "google", status: "active", spend: 2100, revenue: 13650, roas: 6.5 },
+  { name: "UGC Video: TikTok 18 to 34", channel: "tiktok", status: "active", spend: 3100, revenue: 9920, roas: 3.2 },
+  { name: "Retargeting: Cart Abandoners", channel: "meta", status: "active", spend: 980, revenue: 8330, roas: 8.5 },
+  { name: "Pinterest: Home & Decor", channel: "pinterest", status: "paused", spend: 540, revenue: 1180, roas: 2.2 },
 ];

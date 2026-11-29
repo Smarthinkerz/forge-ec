@@ -49,7 +49,7 @@ export async function generateCreative(input: GenerateInput): Promise<Creative &
   const img = getImageProvider();
   if (img) {
     try {
-      const { assetUrl } = await img.generate(`${copy.headline} — ${input.productTitle}, ${brand.tone}`);
+      const { assetUrl } = await img.generate(`${copy.headline}: ${input.productTitle}, ${brand.tone}`);
       creative.assetUrl = assetUrl;
       creative.provider = img.name;
     } catch {
