@@ -19,35 +19,5 @@ export function getAdapter(platform: Platform, creds: StoreCredentials = {}): St
   return new MockStoreAdapter(platform);             // sandbox path otherwise
 }
 
-export const PLATFORMS: { id: Platform; label: string }[] = [
-  { id: "shopify", label: "Shopify" },
-  { id: "woocommerce", label: "WooCommerce" },
-  { id: "bigcommerce", label: "BigCommerce" },
-  { id: "magento", label: "Magento" },
-  { id: "custom", label: "Custom store" },
-];
-
-/** Per-platform credential fields rendered by the Stores connect form.
- *  Labels are kept in English (standard API terminology). `secret` masks input. */
-export interface CredentialField { key: string; label: string; placeholder: string; secret?: boolean }
-
-export const CREDENTIAL_FIELDS: Record<Platform, CredentialField[]> = {
-  shopify: [
-    { key: "shop", label: "Store domain", placeholder: "your-store.myshopify.com" },
-    { key: "accessToken", label: "Admin API access token", placeholder: "shpat_…", secret: true },
-  ],
-  woocommerce: [
-    { key: "siteUrl", label: "Site URL", placeholder: "https://yourstore.com" },
-    { key: "consumerKey", label: "Consumer key", placeholder: "ck_…", secret: true },
-    { key: "consumerSecret", label: "Consumer secret", placeholder: "cs_…", secret: true },
-  ],
-  bigcommerce: [
-    { key: "storeHash", label: "Store hash", placeholder: "abc123" },
-    { key: "accessToken", label: "API access token", placeholder: "API token", secret: true },
-  ],
-  magento: [
-    { key: "baseUrl", label: "Base URL", placeholder: "https://yourstore.com" },
-    { key: "accessToken", label: "Integration access token", placeholder: "Bearer token", secret: true },
-  ],
-  custom: [],
-};
+export { PLATFORMS, CREDENTIAL_FIELDS } from "@/lib/stores/fields";
+export type { CredentialField } from "@/lib/stores/fields";

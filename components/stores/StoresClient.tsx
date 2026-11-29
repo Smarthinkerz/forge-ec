@@ -9,7 +9,7 @@ import {
   connectStore, optimizeProduct, listSavedStores, resyncStore, deleteStore,
   type ConnectResult, type SavedStore,
 } from "@/app/(app)/stores/actions";
-import { CREDENTIAL_FIELDS, PLATFORMS } from "@/lib/stores/registry";
+import { CREDENTIAL_FIELDS, PLATFORMS } from "@/lib/stores/fields";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { formatMoney } from "@/lib/utils/format";
 import { Store, Sparkles, CheckCircle2, AlertTriangle, Loader2, KeyRound, RefreshCw, Trash2, X } from "lucide-react";
