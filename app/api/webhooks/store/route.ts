@@ -1,34 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
+import { gate } from "@/lib/api/respond";
+import { handleStoreWebhook } from "@/lib/ingest/handlers";
+import { supabaseIngestStore } from "@/lib/ingest/supabase-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Generic store webhook (e.g. Shopify products/update). In production, verify
-// the platform's HMAC header before trusting the payload (see docs/INTEGRATIONS.md).
-const schema = z.object({
-  org_id: z.string().uuid(),
-  store_id: z.string().uuid(),
-  product: z.object({
-    external_id: z.string(), title: z.string(),
-    price: z.number().optional(), currency: z.string().optional(), image_url: z.string().optional(),
-  }),
-});
-
+// Generic store product webhook. Requires an API key when the database is
+// configured; the organization comes from the key and the store must belong
+// to it. Native platform HMAC verification (e.g. Shopify) is documented in
+// docs/INTEGRATIONS.md for when real platform apps are connected.
 export async function POST(req: NextRequest) {
+  const g = await gate(req, 300); if (g.error) return g.error;
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "invalid json" }, { status: 400 }); }
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: "validation failed" }, { status: 422 });
-  if (!isAdminConfigured()) return NextResponse.json({ ok: true, note: "demo mode — not persisted" }, { status: 200 });
-
-  const { org_id, store_id, product } = parsed.data;
-  const db = createAdminClient();
-  await db.from("products").upsert({
-    org_id, store_id, external_id: product.external_id, title: product.title,
-    price: product.price ?? null, currency: product.currency ?? "USD", image_url: product.image_url ?? null,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: "id" });
-  return NextResponse.json({ ok: true }, { status: 200 });
+  const persist = isAdminConfigured();
+  const res = await handleStoreWebhook(body, {
+    persist, keyOrgId: g.ctx!.orgId, store: persist ? supabaseIngestStore(createAdminClient()) : undefined,
+  });
+  return NextResponse.json(res.body, { status: res.status });
 }
