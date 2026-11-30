@@ -7,9 +7,12 @@ import { getOrgContext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authorize } from "@/lib/authz";
 
+const AUTONOMY_LEVELS: readonly AutonomyLevel[] = ["suggest", "supervised", "autonomous"];
+
 export async function runAgentAction(level: AutonomyLevel): Promise<{ run: AgentRun; isReal: boolean; downgraded?: boolean }> {
   // Supervised and autonomous levels apply actions, which needs agent.configure.
   // Members without it get suggestions only.
+  if (!AUTONOMY_LEVELS.includes(level)) throw new Error("Unknown autonomy level.");
   let downgraded = false;
   if (level !== "suggest") {
     const authz = await authorize("agent.configure", { allowSignedOutDemo: true });
