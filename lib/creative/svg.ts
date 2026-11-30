@@ -4,6 +4,10 @@ import type { BrandProfile, CreativeCopy } from "@/lib/creative/types";
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+/** Only plain hex colors reach SVG attributes; anything else falls back. */
+export function safeColor(c: unknown, fallback = "#111827"): string {
+  return typeof c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : fallback;
+}
 function wrap(text: string, max: number, maxLines: number): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
@@ -20,7 +24,8 @@ function wrap(text: string, max: number, maxLines: number): string[] {
 export function bannerSVG(opts: {
   brand: BrandProfile; copy: CreativeCopy; productTitle: string; price?: string; w?: number; h?: number;
 }): string {
-  const { brand, copy, productTitle, price } = opts;
+  const { copy, productTitle, price } = opts;
+  const brand = { ...opts.brand, primaryColor: safeColor(opts.brand.primaryColor), accentColor: safeColor(opts.brand.accentColor, "#ff6b2c") };
   const w = opts.w ?? 600, h = opts.h ?? 500;
   const headlineLines = wrap(copy.headline, 22, 3);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">
