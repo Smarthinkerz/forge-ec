@@ -36,7 +36,6 @@ test("prediction is deterministic and in range", () => {
 });
 
 test("A/B test picks the stronger variant and recommends", () => {
-  const mk = (id: string, score: number) => ({ id, label: id, copy: { headline: id, body: "b", cta: "Shop now" }, prediction: predictPerformance({ headline: "Save today now", body: "b", cta: "Shop now" }) , });
   const strong = { id: "A", label: "A", copy: { headline: "Save 20% today — limited", body: "Premium results", cta: "Shop now" }, prediction: predictPerformance({ headline: "Save 20% today — limited", body: "Premium results", cta: "Shop now" }) };
   const weak = { id: "B", label: "B", copy: { headline: "x", body: "y".repeat(200), cta: "" }, prediction: predictPerformance({ headline: "x", body: "y".repeat(200), cta: "" }) };
   const r = runABTest([strong, weak]);

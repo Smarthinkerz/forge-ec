@@ -8,14 +8,15 @@ const STORE = "33333333-3333-4333-8333-333333333333";
 const CONV = "44444444-4444-4444-8444-444444444444";
 
 function memStore(stores: Record<string, string> = { [STORE]: ORG }) {
-  const audit: any[] = [], touch: any[] = [], products: any[] = [];
+  type Row = Record<string, unknown> & { meta?: Record<string, unknown> };
+  const audit: Row[] = [], touch: Row[] = [], products: Row[] = [];
   const s: IngestStore = {
-    async insertAuditLog(r) { audit.push(r); },
-    async insertTouchpoint(r) { touch.push(r); },
+    async insertAuditLog(r) { audit.push(r as unknown as Row); },
+    async insertTouchpoint(r) { touch.push(r as unknown as Row); },
     async storeBelongsToOrg(id, org) { return stores[id] === org; },
     async upsertProduct(r) {
       const i = products.findIndex((p) => p.org_id === r.org_id && p.store_id === r.store_id && p.external_id === r.external_id);
-      if (i >= 0) products[i] = { ...products[i], ...r }; else products.push(r);
+      if (i >= 0) products[i] = { ...products[i], ...r }; else products.push(r as unknown as Row);
     },
   };
   return { s, audit, touch, products };
@@ -56,8 +57,8 @@ test("track: writes are scoped to the key's org and meta cannot override trusted
   );
   assert.equal(r.status, 200);
   assert.equal(m.audit[0].org_id, ORG);
-  assert.equal(m.audit[0].meta.event, "purchase");
-  assert.equal(m.audit[0].meta.extra, 1);
+  assert.equal(m.audit[0].meta?.event, "purchase");
+  assert.equal(m.audit[0].meta?.extra, 1);
   assert.deepEqual(m.touch[0], { org_id: ORG, conversion_id: CONV, channel: "google", days_before: 0, revenue: 42, converted: true });
 });
 

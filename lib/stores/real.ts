@@ -35,6 +35,26 @@ abstract class RealAdapterBase implements StoreAdapter {
   abstract listProducts(creds: StoreCredentials, limit?: number): Promise<AdapterProduct[]>;
 }
 
+// Shapes of the third party JSON we read. Every field is optional because the
+// payload comes from outside; callers fall back to safe defaults.
+interface ShopifyProductNode {
+  id: string | number; title?: string; description?: string;
+  featuredImage?: { url?: string } | null;
+  variants?: { edges?: { node?: { price?: string | number } }[] };
+}
+interface WooSetting { id?: string; value?: string }
+interface WooProduct {
+  id: string | number; name?: string; short_description?: string; description?: string;
+  price?: string | number; images?: { src?: string }[]; tags?: { name?: string }[];
+}
+interface BigCommerceImage { is_thumbnail?: boolean; url_standard?: string; url_thumbnail?: string }
+interface BigCommerceProduct { id: string | number; name?: string; description?: string; price?: string | number; images?: BigCommerceImage[] }
+interface MagentoAttribute { attribute_code?: string; value?: unknown }
+interface MagentoProduct {
+  id?: string | number; sku?: string; name?: string; price?: string | number;
+  custom_attributes?: MagentoAttribute[]; media_gallery_entries?: { file?: string }[];
+}
+
 // ---- Shopify (Admin GraphQL API) -------------------------------------------
 // Creds: shop (your-store.myshopify.com), accessToken (Admin API access token).
 export class ShopifyAdapter extends RealAdapterBase {
@@ -79,7 +99,7 @@ export class ShopifyAdapter extends RealAdapterBase {
       { n: Math.min(limit, 250) },
     );
     const currency = data.shop?.currencyCode || "USD";
-    return (data.products?.edges ?? []).map((e: any) => {
+    return (data.products?.edges ?? []).map((e: { node: ShopifyProductNode }) => {
       const n = e.node;
       const price = Number(n.variants?.edges?.[0]?.node?.price ?? 0);
       return {
@@ -112,7 +132,7 @@ export class WooCommerceAdapter extends RealAdapterBase {
       });
       if (!res.ok) return "USD";
       const arr = await res.json();
-      const row = Array.isArray(arr) ? arr.find((x: any) => x.id === "woocommerce_currency") : null;
+      const row = Array.isArray(arr) ? (arr as WooSetting[]).find((x) => x.id === "woocommerce_currency") : null;
       return row?.value || "USD";
     } catch { return "USD"; }
   }
@@ -134,14 +154,14 @@ export class WooCommerceAdapter extends RealAdapterBase {
     if (!res.ok) await asError(res, "WooCommerce");
     const items = await res.json();
     const currency = await this.currency(creds);
-    return (Array.isArray(items) ? items : []).map((p: any) => ({
+    return (Array.isArray(items) ? (items as WooProduct[]) : []).map((p) => ({
       externalId: String(p.id),
       title: p.name ?? "",
       description: stripHtml(p.short_description || p.description),
       price: Number(p.price || 0) || 0,
       currency,
       imageUrl: p.images?.[0]?.src || "",
-      tags: (p.tags ?? []).map((t: any) => t.name).filter(Boolean),
+      tags: (p.tags ?? []).map((t) => t.name).filter(Boolean),
     } as AdapterProduct));
   }
 }
@@ -183,8 +203,8 @@ export class BigCommerceAdapter extends RealAdapterBase {
     if (!res.ok) await asError(res, "BigCommerce");
     const j = await res.json();
     const currency = (await this.store(creds).catch(() => ({ currency: "USD" }))).currency;
-    return (j.data ?? []).map((p: any) => {
-      const img = (p.images ?? []).find((i: any) => i.is_thumbnail) ?? p.images?.[0];
+    return ((j.data ?? []) as BigCommerceProduct[]).map((p) => {
+      const img = (p.images ?? []).find((i) => i.is_thumbnail) ?? p.images?.[0];
       return {
         externalId: String(p.id),
         title: p.name ?? "",
@@ -235,8 +255,8 @@ export class MagentoAdapter extends RealAdapterBase {
     const j = await res.json();
     const currency = await this.currency(creds);
     const base = normalizeUrl(creds.baseUrl);
-    return (j.items ?? []).map((p: any) => {
-      const attrs: any[] = p.custom_attributes ?? [];
+    return ((j.items ?? []) as MagentoProduct[]).map((p) => {
+      const attrs: MagentoAttribute[] = p.custom_attributes ?? [];
       const desc = attrs.find((a) => a.attribute_code === "short_description" || a.attribute_code === "description")?.value;
       const file = p.media_gallery_entries?.[0]?.file;
       return {
