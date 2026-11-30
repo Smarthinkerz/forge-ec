@@ -1,51 +1,49 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-11-30 18:39 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-11-30 12:40 Muscat (UTC+4)
-- Finished: 2026-11-30 13:06 Muscat (UTC+4)
+- Started: 2026-11-30 18:39 Muscat (UTC+4)
+- Finished: 2026-11-30 18:56 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 14c6d33 (merge of PR #18)
+- Main at end of run: 4e650ca (merge of PR #22)
 
 ## Audited
-- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing), tests (96/96 at start, 132/132 at end), production build (green).
-- Main CI on a9da553 (green). Deployments: none since 2026-06-19 (Railway, f93561b). No live URL known.
-- npm audit --omit=dev: 1 critical and 5 high at start (next, postcss, nanoid, source-map-js, zod); 0 at end.
-- CSP and security headers, /api-docs asset loading, settings, campaign and agent server actions for authorization and input validation, checkout server action.
+- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (132/132 at start, 148/148 at end), production build (green), npm audit --omit=dev (0).
+- Main CI on 14c6d33 (green) and on 4e650ca (green, now including the audit step). No open PRs at start.
+- Deployments: still none since 2026-06-19 (Railway, f93561b). No live URL known.
+- Server actions for creative (generateCreativeAction) and orchestration (simulateFlowAction, generateLandingAction).
+- README and docs/INTEGRATIONS.md against the adapter code (channels, messaging, image, GA4, billing).
 
 ## Fixed and merged
-1. PR #13 agent/20261130-deps-security (700bf9d). next and eslint-config-next 15.5.19 to 15.5.29 (server action DoS, image optimizer RCE, cache poisoning, SSRF advisories), postcss 8.5.34 with an override for the copy under next, nanoid and source-map-js patched. tests/deps.test.ts guards minimum versions from the lockfile.
-2. PR #14 agent/20261130-csp-header (754468f). lib/security/csp.mjs: enforced CSP frame-ancestors none, object-src none, base-uri self; full policy sent as Content-Security-Policy-Report-Only (allows unpkg for Swagger and the Supabase origin). Chromium on a production build: 0 violations on /, /login, /dashboard. 5 tests.
-3. PR #15 agent/20261130-action-input-validation (9c6ef73). zod validation for launchCampaignAction (channel and objective enums, budget positive and at most 1,000,000, ISO currency, clipped name and audience) and saveBrandingAction (name 1 to 80, accent #rrggbb); API key names clipped. Campaigns screen keeps the draft if a launch is rejected. 14 authz and validation tests.
-4. PR #16 agent/20261130-zod4 (8591909). zod 3.25.76 to 4.6.7 (GHSA-mrhx-c7xc-m3w5). Only change needed: z.record with explicit key schema in lib/ingest/handlers.ts. npm audit --omit=dev now 0.
-5. PR #17 agent/20261130-api-docs-sri (8052121). /api-docs pinned to swagger-ui-dist 5.35.0 with sha384 SRI and crossOrigin; fallback link to /api/v1/openapi.json if the viewer cannot load. Chromium: renders with hashes enforced; fallback shows with CDN blocked. 4 tests.
-6. PR #18 agent/20261130-agent-action-authz (14c6d33). runAgentAction rejects unknown autonomy levels. Test seam moved into getOrgContext (setOrgContextForTests); authz.setOrgResolverForTests delegates to it. Tests: viewer, analyst, editor downgraded to suggest with nothing applied.
+1. PR #19 agent/20261130-creative-flow-validation (8a2b57f). Security: generateCreativeAction took a caller supplied brand profile whose colors were written unescaped into SVG rendered with dangerouslySetInnerHTML. Brand is now dropped, channel and format are enums, text clipped. bannerSVG only writes hex colors (safeColor). simulateFlowAction accepts only the 4 listed flows and known providers. Landing bullets must be strings. 8 tests, zero outbound requests.
+2. PR #20 agent/20261130-ci-audit (a4343ae). CI runs npm audit --omit=dev --audit-level=high after npm ci. tests/ci-workflow.test.ts guards the audit and verify steps.
+3. PR #21 agent/20261130-campaign-launch-error (46446c8). Campaigns screen shows a translated alert (en, ar, ja) when a launch is rejected; clears on edit. Checked in Chromium on a production build (budget 0 shows alert, budget 40 launches). 2 tests.
+4. PR #22 agent/20261130-docs-honest-integrations (4e650ca). INTEGRATIONS.md status table: live = store catalog sync, AI copy; sandbox only = ad channels, email and SMS, image generation, GA4; not implemented = Stripe and Tap checkout. README no longer says real providers activate with credentials. getGA4Summary no longer throws (which would take /analytics down) when GA4 env vars are set; it logs a warning and keeps the sample labeled mock. 4 tests.
 
 ## Verified live
-- Not verified. No live URL known and no deployment of main since 2026-06-19. Merges do not trigger any deployment.
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production build of 4e650ca: 200 on /, /login, /dashboard, /creative, /orchestration, /analytics, /campaigns, /api-docs, /api/health, /api/v1/health. Chromium: creative SVG renders, flow simulation runs, 0 page errors.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-1. Payments, free plan upgrade: /api/checkout grants any paid plan for free ("simulated") when Tap keys are missing but the Supabase service role is set. Gate simulation behind an explicit flag (for example BILLING_SIMULATE=1), never in production. Not changed.
-2. Payments, NEW: the startCheckout server action (app/(app)/settings/actions.ts) has no authorization. With Stripe or Tap configured, a signed out caller can create provider checkout sessions that are not tied to an org. Suggest authorize("billing.manage" or settings.manage) and passing the org id into the session metadata. Not changed (payments).
-3. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC. Use processed_webhook_events like the Tap webhook. Not changed.
-4. Payments copy: dashes remain in app/checkout/success/page.tsx (simulated notice), lib/billing/providers/index.ts (Stripe and Tap errors) and the billing webhook demo note.
-5. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; SSO and performance fee billing are not implemented. Decide: build, relabel as coming soon, or remove. "Upgrade or cancel anytime" on the landing depends on the subscription flow.
-6. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
-7. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics with their own session. Role aware policies need a production migration.
-8. Deploy: Railway has not deployed main since June. Confirm hosting, live URL and auto deploy. Today's security upgrades (Next.js critical advisories) only reach users after a deploy. Supabase org restore and csb-fra untouched.
-9. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1/campaigns and /api/v1/sustainability need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is now also read at build time for the CSP connect-src.
-10. Multi instance: rate limits (API and AI quota) are in memory per instance. For more than one instance set up Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) and the limiter needs wiring.
+1. Payments, NEW finding: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production today. Building them is payments work and needs your go, keys and test accounts. The landing and plans copy should not promise paid upgrades until then.
+2. Payments, free plan upgrade: /api/checkout grants any paid plan for free ("simulated") when no billing provider key is set but the Supabase service role is set. Gate simulation behind an explicit flag (for example BILLING_SIMULATE=1), never in production. Not changed.
+3. Payments: the startCheckout server action (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage" or settings.manage) and passing the org id into session metadata. Not changed.
+4. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC. Use processed_webhook_events like the Tap webhook. Not changed.
+5. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+6. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing is implemented. Decide: build, relabel as coming soon, or remove.
+7. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+8. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics with their own session. Role aware policies need a production migration.
+9. Deploy: Railway has not deployed main since June. Confirm hosting, live URL and auto deploy. All security fixes since (Next.js critical advisories, action validation) only reach users after a deploy. Supabase org restore and csb-fra untouched.
+10. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+11. Multi instance: rate limits (API and AI quota) are in memory per instance. For more than one instance set up Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) and the limiter needs wiring.
+12. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only. Going live needs developer accounts and app review (Meta, Google), so tell the agent which channel to build first.
 
 ## Next steps for the next run (in order)
-1. Re check main CI for 14c6d33 and any deployment of main; if a live URL is known, smoke test /, /login, /dashboard, /api-docs, /api/health, /api/v1/health and read the CSP report only console output.
-2. Security: input validation and authz review for the remaining actions (creative generateCreativeAction, orchestration simulateFlowAction and generateLandingAction): length limits and enums, AI budget applied.
-3. Security: add npm audit --omit=dev --audit-level=high to CI (workflow change, code only).
-4. Advertised features: docs/INTEGRATIONS.md and README match what is live (channel adapters are sandbox only; say so plainly).
-5. Quality: show a visible error on the campaigns screen when a launch is rejected (i18n en, ar, ja).
+1. Re check main CI for 4e650ca and any deployment of main; if a live URL is known, smoke test /, /login, /dashboard, /api-docs, /api/health, /api/v1/health and read the CSP report only console output.
+2. Public site copy: audit the landing and marketing pages against the new INTEGRATIONS.md status table (no claims of live ad channels, messaging, image generation or paid checkout); fix non payments copy, list payments copy under Needs Fathi.
+3. Security: review remaining server actions (stores, auth, draftCampaignAction) and API routes for input limits; check the auth actions for open redirects on the next parameter.
+4. Quality: creative and orchestration screens have no visible error when an action is rejected; add translated alerts like campaigns (en, ar, ja).
+5. Missing tests: API route tests for /api/track and /api/webhooks/store error paths if not already covered.
 6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available to check.
