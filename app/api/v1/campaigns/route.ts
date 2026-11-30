@@ -3,7 +3,7 @@ import { demoCampaigns } from "@/lib/demo";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
-  const g = await gate(req); if (g.error) return g.error;
+  const g = await gate(req, 60, { requireKey: true }); if (g.error) return g.error;
   const { orgId, demo } = g.ctx!;
   if (orgId && isAdminConfigured()) {
     try {
