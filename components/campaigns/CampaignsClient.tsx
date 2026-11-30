@@ -25,15 +25,18 @@ export function CampaignsClient() {
   const [channel, setChannel] = useState<AdChannel>("meta");
   const [draft, setDraft] = useState<CampaignDraft | null>(null);
   const [campaigns, setCampaigns] = useState<LiveCampaign[]>([]);
+  const [launchError, setLaunchError] = useState(false);
   const [drafting, startDraft] = useTransition();
   const [launching, startLaunch] = useTransition();
 
   function doDraft() {
     setDraft(null);
+    setLaunchError(false);
     startDraft(async () => setDraft(await draftCampaignAction(text, channel)));
   }
   function doLaunch() {
     if (!draft) return;
+    setLaunchError(false);
     startLaunch(async () => {
       try {
         const c = await launchCampaignAction(draft);
@@ -41,6 +44,7 @@ export function CampaignsClient() {
         setDraft(null);
       } catch {
         // Invalid draft (for example a budget of 0): keep it so the user can fix it.
+        setLaunchError(true);
       }
     });
   }
@@ -78,12 +82,15 @@ export function CampaignsClient() {
               <div className="flex items-center gap-3">
                 <label className="text-xs text-dim">{t("campaigns.dailyBudget")}
                   <input type="number" value={draft.budgetDaily} min={1}
-                    onChange={(e) => setDraft({ ...draft, budgetDaily: Number(e.target.value) })}
+                    onChange={(e) => { setLaunchError(false); setDraft({ ...draft, budgetDaily: Number(e.target.value) }); }}
                     className="ms-2 w-20 rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm tnum outline-none" />
                 </label>
                 <Button onClick={doLaunch}>{launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />} {t("campaigns.launchSandbox")}</Button>
               </div>
             </div>
+            {launchError && (
+              <p role="alert" className="mt-3 text-sm text-red-400">{t("campaigns.launchRejected")}</p>
+            )}
           </div>
         )}
       </Card>
