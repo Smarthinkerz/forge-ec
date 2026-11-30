@@ -13,9 +13,18 @@ export async function getUser(): Promise<SessionUser | null> {
   return { id: data.user.id, email: data.user.email ?? null };
 }
 
+type OrgResolver = () => Promise<OrgContext | null>;
+let orgResolverForTests: OrgResolver | null = null;
+
+/** Tests only: replace the session lookup (no cookies or network). Call with no argument to restore. */
+export function setOrgContextForTests(r?: OrgResolver): void {
+  orgResolverForTests = r ?? null;
+}
+
 /** The user's primary org + role. Null in demo mode or when not signed in. */
 export async function getOrgContext(): Promise<OrgContext | null> {
   if (!isSupabaseConfigured()) return null;
+  if (orgResolverForTests) return orgResolverForTests();
   const user = await getUser();
   if (!user) return null;
   const supabase = await createClient();
