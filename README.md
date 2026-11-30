@@ -33,10 +33,12 @@ npm run build       # production build (standalone output)
 This is a **modular monolith**, not the literal microservices/Kafka/Pinecone
 stack from the original brief — that's the buildable, testable, self-hostable
 choice, with clean seams to extract services later. Things that require *your*
-accounts or platform approval (Shopify Partner app, Meta/Google/TikTok Ads API
-access, generation APIs, Stripe) are built behind **adapters with working mock
-providers**, so the full flow runs now and real providers activate when you add
-credentials. Marketing outcomes (ROAS multiples, SOC2, uptime %) are not code
+accounts or platform approval are built behind **adapters with working sandbox
+providers**, so the full flow runs now. Live today: store catalog sync
+(Shopify, WooCommerce, BigCommerce, Magento) and AI copy (OpenAI, Anthropic,
+Gemini) when their keys are set. Sandbox only, even with credentials: ad
+channels, email and SMS, image generation and GA4. Not implemented: Stripe and
+Tap checkout. The full table is in docs/INTEGRATIONS.md. Marketing outcomes (ROAS multiples, SOC2, uptime %) are not code
 artifacts and aren't claimed as "done."
 
 ## Tech stack

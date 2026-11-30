@@ -46,3 +46,50 @@ but you'll re-enter credentials each time.
 - Re-sync re-pulls the catalog using the saved (encrypted) credentials.
 - One-time DB step: run `supabase/migrations/0001_store_credentials.sql` so the
   `stores` table has the `credentials_enc` and `last_synced_at` columns.
+
+# What is live today and what is sandbox
+
+This list matches the code. When an adapter is marked sandbox, ForgeEC uses
+simulated data for it even if credentials are present, and the screen labels it
+sandbox, sample or mock.
+
+| Area | Provider | Status |
+| --- | --- | --- |
+| Stores | Shopify, WooCommerce, BigCommerce, Magento 2 | Live (read only catalog pull, see above) |
+| AI copy | OpenAI, Anthropic, Gemini | Live when the provider key is set; mock otherwise |
+| Ad channels | Google Ads, Meta, TikTok, Pinterest, Amazon | Sandbox only. Campaign launch and results are simulated |
+| Email and SMS | Klaviyo, Mailchimp, Twilio | Sandbox only. Audience sizes and flow results are simulated |
+| Creative images | Replicate, OpenAI Images | Sandbox only. Creatives render as SVG banners |
+| Web analytics | GA4 | Sandbox only. Sample sessions and engagement |
+| Billing | Stripe, Tap | Not implemented. Paid checkout does not work yet |
+
+## Ad channels (sandbox)
+`lib/channels/real.ts` holds one class per channel with the credentials each
+platform needs. `createCampaign` and `getResults` are not implemented yet, and
+the server actions never pass channel credentials, so the registry always uses
+the sandbox adapter (`lib/channels/mock.ts`). Going live needs a developer
+account per platform (Meta and Google also need app review), an OAuth connect
+flow that stores the tokens encrypted like store credentials, and the two
+methods implemented.
+
+## Email and SMS (sandbox)
+`lib/messaging/real.ts` holds Klaviyo, Mailchimp and Twilio classes.
+`getAudienceSize` is not implemented, so flow simulations use the sandbox
+audience. Nothing is ever sent to customers.
+
+## Creative images (sandbox)
+`lib/creative/providers/image.ts` defines Replicate (`REPLICATE_API_TOKEN`)
+and OpenAI Images (`OPENAI_API_KEY` plus `ENABLE_OPENAI_IMAGES=1`). Their
+`generate` calls are not implemented; when one is configured the creative falls
+back to the SVG banner.
+
+## GA4 (sandbox)
+`lib/analytics-engine/ga4.ts` reads `GA4_PROPERTY_ID` and
+`GA4_CREDENTIALS_JSON`. The Data API call is not implemented, so the analytics
+page shows the sample summary, labeled mock, and logs a warning.
+
+## Billing (not implemented)
+`lib/billing/providers/index.ts` selects Stripe (`STRIPE_SECRET_KEY`) or Tap
+(`TAP_SECRET_KEY`). Neither creates a real checkout yet; with no provider key
+the checkout is simulated. Do not advertise paid upgrades as live until this is
+built and tested.
