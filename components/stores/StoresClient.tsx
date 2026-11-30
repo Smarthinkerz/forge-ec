@@ -232,7 +232,13 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
   const [channel, setChannel] = useState("meta");
   const [pending, start] = useTransition();
   const [copy, setCopy] = useState<{ title: string; description: string; bullets: string[] } | null>(null);
-  function optimize() { start(async () => setCopy(await optimizeProduct(product, channel))); }
+  const [failed, setFailed] = useState(false);
+  function optimize() {
+    setFailed(false);
+    start(async () => {
+      try { setCopy(await optimizeProduct(product, channel)); } catch { setFailed(true); }
+    });
+  }
   return (
     <div className="border-t border-line pt-3">
       <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -250,6 +256,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
           </Button>
         </div>
       </div>
+      {failed && <p role="alert" className="mt-2 text-xs text-red-400">{t("creative.generateFailed")}</p>}
       {copy && (
         <div className="mt-2 rounded-lg bg-surface-2 p-3 text-xs">
           <div className="font-medium text-forge">{copy.title}</div>
