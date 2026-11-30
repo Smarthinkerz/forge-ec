@@ -10,7 +10,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb" });
 export const metadata: Metadata = {
   title: "ForgeEC: The autonomous growth OS for global commerce",
   description:
-    "ForgeEC is an AI-powered E-commerce Growth Operating System: multi-channel ads, creative generation, attribution, and autonomous optimization, global-first and privacy-first.",
+    "ForgeEC is an AI powered ecommerce growth operating system: campaign planning across ad channels, creative generation, attribution and agent driven budget recommendations. Built for global commerce, privacy first.",
   openGraph: { title: "ForgeEC", description: "The autonomous growth OS for global commerce.", type: "website" },
 };
 
