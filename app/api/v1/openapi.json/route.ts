@@ -7,12 +7,12 @@ const spec = {
   components: { securitySchemes: { bearerAuth: { type: "http", scheme: "bearer" } } },
   security: [{ bearerAuth: [] }],
   paths: {
-    "/health": { get: { summary: "Health check", responses: { "200": { description: "OK" } } } },
-    "/campaigns": { get: { summary: "List campaigns", responses: { "200": { description: "Campaigns" }, "429": { description: "Rate limited" } } } },
+    "/health": { get: { summary: "Health check", security: [], responses: { "200": { description: "OK" } } } },
+    "/campaigns": { get: { summary: "List campaigns", responses: { "200": { description: "Campaigns" }, "401": { description: "Missing or invalid API key" }, "429": { description: "Rate limited" } } } },
     "/sustainability": { post: {
       summary: "Score campaign delivery carbon",
       requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { channel: { type: "string" }, impressions: { type: "number" }, conversions: { type: "number" } }, required: ["channel", "impressions", "conversions"] } } } },
-      responses: { "200": { description: "Sustainability score" }, "422": { description: "Validation error" } } } },
+      responses: { "200": { description: "Sustainability score" }, "401": { description: "Missing or invalid API key" }, "422": { description: "Validation error" } } } },
   },
 };
 export async function GET() { return NextResponse.json(spec); }
