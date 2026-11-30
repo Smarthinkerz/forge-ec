@@ -6,7 +6,6 @@ export interface LogEntry { level: Level; msg: string; ts: string; [k: string]: 
 
 export function log(level: Level, msg: string, meta: Record<string, unknown> = {}): LogEntry {
   const entry: LogEntry = { level, msg, ts: new Date().toISOString(), ...meta };
-  // eslint-disable-next-line no-console
   (console[level] ?? console.log)(JSON.stringify(entry));
   return entry;
 }

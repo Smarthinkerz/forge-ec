@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PLANS, getPlan, displayPrice } from "../lib/billing/plans";
+import { getPlan, displayPrice } from "../lib/billing/plans";
 import { withinLimit, canUseAgents, aiCreditsRemaining, checkAction } from "../lib/billing/entitlements";
 
 test("plan limits are monotonic across tiers", () => {

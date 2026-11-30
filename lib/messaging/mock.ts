@@ -1,4 +1,4 @@
-import type { MessagingAdapter, MessagingChannel, MessagingProvider, MessagingCredentials } from "@/lib/messaging/types";
+import type { MessagingAdapter, MessagingChannel, MessagingProvider } from "@/lib/messaging/types";
 export class MockMessagingAdapter implements MessagingAdapter {
   provider: MessagingProvider = "mock";
   channel: MessagingChannel;
