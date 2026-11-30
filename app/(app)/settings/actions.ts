@@ -19,6 +19,7 @@ export async function startCheckout(plan: PlanId, currency: string): Promise<Che
 import { generateApiKey } from "@/lib/api/keys";
 import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { authorize } from "@/lib/authz";
+import { brandingSchema, BRANDING_INVALID, parseKeyName } from "@/lib/validation/actions";
 
 export async function generateKeyAction(name: string): Promise<{ key: string; prefix: string; persisted: boolean; error?: string }> {
   // API keys grant org wide API access, so creating one needs settings.manage.
@@ -29,7 +30,7 @@ export async function generateKeyAction(name: string): Promise<{ key: string; pr
   if (authz.mode === "member" && isAdminConfigured()) {
     try {
       const org = authz.org;
-      { const db = createAdminClient(); await db.from("api_keys").insert({ org_id: org.orgId, name: name || "API key", prefix, key_hash: hash }); persisted = true; }
+      { const db = createAdminClient(); await db.from("api_keys").insert({ org_id: org.orgId, name: parseKeyName(name), prefix, key_hash: hash }); persisted = true; }
     } catch { /* non-fatal */ }
   }
   return { key, prefix, persisted };
@@ -38,10 +39,12 @@ export async function generateKeyAction(name: string): Promise<{ key: string; pr
 export async function saveBrandingAction(brandName: string, brandAccent: string): Promise<{ ok: boolean; error?: string }> {
   const authz = await authorize("settings.manage", { allowSignedOutDemo: true });
   if (!authz.allowed) return { ok: false, error: authz.reason };
+  const input = brandingSchema.safeParse({ brandName, brandAccent });
+  if (!input.success) return { ok: false, error: BRANDING_INVALID };
   if (authz.mode === "member" && isAdminConfigured()) {
     try {
       const org = authz.org;
-      { const db = createAdminClient(); await db.from("organizations").update({ brand_name: brandName.slice(0, 80), brand_accent: brandAccent.slice(0, 32) }).eq("id", org.orgId); return { ok: true }; }
+      { const db = createAdminClient(); await db.from("organizations").update({ brand_name: input.data.brandName, brand_accent: input.data.brandAccent }).eq("id", org.orgId); return { ok: true }; }
     } catch { /* non-fatal */ }
   }
   return { ok: false };

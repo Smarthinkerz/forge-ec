@@ -7,12 +7,16 @@ import { launchCampaign, type LaunchedCampaign } from "@/lib/campaigns/service";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
 import { authorize } from "@/lib/authz";
 import { createClient } from "@/lib/supabase/server";
+import { parseCampaignDraft } from "@/lib/validation/actions";
 
 export async function draftCampaignAction(text: string, channel: AdChannel): Promise<CampaignDraft> {
   return withAiBudget(() => draftCampaign(clip(text), channel));
 }
 
-export async function launchCampaignAction(draft: CampaignDraft): Promise<LaunchedCampaign & { persisted: boolean }> {
+export async function launchCampaignAction(input: CampaignDraft): Promise<LaunchedCampaign & { persisted: boolean }> {
+  const parsed = parseCampaignDraft(input);
+  if (!parsed.ok) throw new Error(parsed.error);
+  const draft = parsed.draft;
   const launched = await launchCampaign(draft);
   let persisted = false;
 

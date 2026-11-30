@@ -35,9 +35,13 @@ export function CampaignsClient() {
   function doLaunch() {
     if (!draft) return;
     startLaunch(async () => {
-      const c = await launchCampaignAction(draft);
-      setCampaigns((prev) => [c, ...prev]);
-      setDraft(null);
+      try {
+        const c = await launchCampaignAction(draft);
+        setCampaigns((prev) => [c, ...prev]);
+        setDraft(null);
+      } catch {
+        // Invalid draft (for example a budget of 0): keep it so the user can fix it.
+      }
     });
   }
   function togglePause(id: string) {
