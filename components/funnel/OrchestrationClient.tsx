@@ -43,7 +43,14 @@ function FlowsPanel() {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ template: FlowTemplate; projection: FlowProjection; provider: string } | null>(null);
 
-  function run() { start(async () => setResult(await simulateFlowAction(flowId, provider))); }
+  const [failed, setFailed] = useState(false);
+
+  function run() {
+    setFailed(false);
+    start(async () => {
+      try { setResult(await simulateFlowAction(flowId, provider)); } catch { setFailed(true); }
+    });
+  }
 
   return (
     <Card className="p-5">
@@ -61,6 +68,7 @@ function FlowsPanel() {
         </label>
         <Button onClick={run}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Workflow className="h-4 w-4" />} {t("orch.simulateFlow")}</Button>
       </div>
+      {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("orch.actionFailed")}</p>}
 
       {result && (
         <div>
@@ -121,7 +129,15 @@ function LandingPanel() {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<LandingResult | null>(null);
 
-  function gen() { const p = PRODUCTS[pi]; start(async () => setResult(await generateLandingAction(p.title, p.description))); }
+  const [failed, setFailed] = useState(false);
+
+  function gen() {
+    const p = PRODUCTS[pi];
+    setFailed(false);
+    start(async () => {
+      try { setResult(await generateLandingAction(p.title, p.description)); } catch { setFailed(true); }
+    });
+  }
 
   return (
     <Card className="p-5">
@@ -134,6 +150,7 @@ function LandingPanel() {
         </label>
         <Button onClick={gen}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
       </div>
+      {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("creative.generateFailed")}</p>}
       {result && (
         <div className="space-y-3">
           {result.variants.map((v, i) => (
