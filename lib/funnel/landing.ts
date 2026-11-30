@@ -24,7 +24,7 @@ export async function generateLandingVariants(input: { productTitle: string; pro
     const headline = raw.title ?? input.productTitle;
     const subhead = raw.description ?? input.productDescription;
     const cta = "Shop now";
-    variants.push({ headline, subhead, cta, bullets: raw.bullets ?? [], prediction: predictPerformance({ headline, body: subhead, cta }) });
+    variants.push({ headline, subhead, cta, bullets: Array.isArray(raw.bullets) ? raw.bullets.filter((b): b is string => typeof b === "string").slice(0, 6) : [], prediction: predictPerformance({ headline, body: subhead, cta }) });
   }
   let winnerIndex = 0;
   variants.forEach((v, i) => { if (v.prediction.score > variants[winnerIndex].prediction.score) winnerIndex = i; });

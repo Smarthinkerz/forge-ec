@@ -34,3 +34,39 @@ export function parseKeyName(input: unknown): string {
   const name = typeof input === "string" ? input.trim().slice(0, 80) : "";
   return name || "API key";
 }
+
+// Creative generation. The brand profile is never taken from the caller: the
+// UI does not send one and its colors end up inside rendered SVG markup.
+export const CREATIVE_CHANNELS = ["meta", "google", "tiktok", "pinterest", "amazon"] as const;
+export const CREATIVE_FORMATS = ["static", "carousel", "video", "ugc"] as const;
+
+export const creativeInputSchema = z.object({
+  productTitle: clipped(200).refine((s) => s.length > 0, "Product title is required."),
+  productDescription: clipped(2000),
+  price: clipped(32).optional(),
+  channel: z.enum(CREATIVE_CHANNELS),
+  format: z.enum(CREATIVE_FORMATS),
+});
+
+export type CreativeInput = z.infer<typeof creativeInputSchema>;
+export const CREATIVE_INVALID = "Please pick a product, channel and format and try again.";
+
+export function parseCreativeInput(input: unknown): { ok: true; input: CreativeInput } | { ok: false; error: string } {
+  const r = creativeInputSchema.safeParse(input);
+  return r.success ? { ok: true, input: r.data } : { ok: false, error: CREATIVE_INVALID };
+}
+
+// Lifecycle flow simulation.
+export const FLOW_IDS = ["welcome", "abandoned_cart", "post_purchase", "winback"] as const;
+export const MESSAGING_PROVIDER_IDS = ["klaviyo", "mailchimp", "twilio", "mock"] as const;
+export const FLOW_INVALID = "Please pick a flow and a messaging provider and try again.";
+
+export const flowSimSchema = z.object({
+  flowId: z.enum(FLOW_IDS),
+  provider: z.enum(MESSAGING_PROVIDER_IDS),
+});
+
+export function parseFlowSim(flowId: unknown, provider: unknown) {
+  const r = flowSimSchema.safeParse({ flowId, provider });
+  return r.success ? ({ ok: true, ...r.data } as const) : ({ ok: false, error: FLOW_INVALID } as const);
+}
