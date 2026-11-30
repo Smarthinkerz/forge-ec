@@ -27,3 +27,13 @@ test("action failure messages exist in every locale without dashes", () => {
     }
   }
 });
+
+test("campaign drafting and product optimization catch rejected actions", () => {
+  const campaigns = src("components/campaigns/CampaignsClient.tsx");
+  assert.match(campaigns, /try \{ setDraft\(await draftCampaignAction/);
+  assert.match(campaigns, /draftError && <p role="alert"/);
+  const stores = src("components/stores/StoresClient.tsx");
+  assert.match(stores, /try \{ setCopy\(await optimizeProduct/);
+  assert.match(stores, /failed && <p role="alert"/);
+  assert.doesNotMatch(campaigns + stores, /=> set(Draft|Copy)\(await/);
+});
