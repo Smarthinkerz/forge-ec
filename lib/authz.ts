@@ -29,9 +29,17 @@ export function decide(
   return { allowed: true, mode: "member", org };
 }
 
+type OrgResolver = () => Promise<OrgContext | null>;
+let orgResolverOverride: OrgResolver | null = null;
+
+/** Tests only: replace the session lookup (no cookies or network). Call with no argument to restore. */
+export function setOrgResolverForTests(r?: OrgResolver): void {
+  orgResolverOverride = r ?? null;
+}
+
 export async function authorize(perm: Permission, opts: { allowSignedOutDemo?: boolean } = {}): Promise<AuthzDecision> {
   const { isSupabaseConfigured } = await import("@/lib/supabase/config");
   if (!isSupabaseConfigured()) return { allowed: true, mode: "demo" };
-  const { getOrgContext } = await import("@/lib/auth");
-  return decide(true, await getOrgContext(), perm, opts);
+  const resolve = orgResolverOverride ?? (await import("@/lib/auth")).getOrgContext;
+  return decide(true, await resolve(), perm, opts);
 }
