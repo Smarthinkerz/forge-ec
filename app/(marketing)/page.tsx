@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { LangSwitch } from "@/components/marketing/LangSwitch";
@@ -16,7 +17,14 @@ const FEATURES = [
   { icon: ShieldCheck, titleKey: "landing.feat6Title", descKey: "landing.feat6Desc" },
 ];
 
-export default async function Landing() {
+export default async function Landing({ searchParams }: { searchParams: Promise<{ code?: string; plan?: string }> }) {
+  // Supabase sends confirmation links to the Site URL by default; finish them on the callback route.
+  const sp = await searchParams;
+  if (typeof sp.code === "string" && sp.code) {
+    const q = new URLSearchParams({ code: sp.code });
+    if (typeof sp.plan === "string" && sp.plan) q.set("plan", sp.plan);
+    redirect(`/auth/callback?${q.toString()}`);
+  }
   const jar = await cookies();
   const lc = jar.get("locale")?.value;
   const locale: Locale = isLocale(lc) ? lc : DEFAULT_LOCALE;

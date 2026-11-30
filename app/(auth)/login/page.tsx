@@ -3,8 +3,8 @@ import { AuthForm } from "./AuthForm";
 import { LangSwitch } from "@/components/marketing/LangSwitch";
 import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 export const metadata = { title: "Sign in · ForgeEC" };
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ checkEmail?: string; plan?: string }> }) {
-  const { checkEmail, plan } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ checkEmail?: string; plan?: string; confirm?: string }> }) {
+  const { checkEmail, plan, confirm } = await searchParams;
   const jar = await cookies();
   const lc = jar.get("locale")?.value;
   const locale: Locale = isLocale(lc) ? lc : DEFAULT_LOCALE;
@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <LangSwitch locale={locale} />
       </div>
       <div className="flex items-center justify-center p-8">
-        <AuthForm checkEmail={Boolean(checkEmail)} plan={plan} locale={locale} />
+        <AuthForm checkEmail={Boolean(checkEmail)} confirmFailed={confirm === "failed"} plan={plan} locale={locale} />
       </div>
       <div className="hidden lg:flex relative items-center justify-center overflow-hidden border-s border-line bg-surface">
         <div className="absolute h-96 w-96 rounded-full bg-forge/20 blur-[130px]" />
