@@ -1,16 +1,19 @@
 // app/(app)/campaigns/actions.ts
 "use server";
-import { withAiBudget, clip } from "@/lib/ai/budget";
+import { withAiBudget } from "@/lib/ai/budget";
 
 import { draftCampaign } from "@/lib/campaigns/builder";
 import { launchCampaign, type LaunchedCampaign } from "@/lib/campaigns/service";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
 import { authorize } from "@/lib/authz";
 import { createClient } from "@/lib/supabase/server";
-import { parseCampaignDraft } from "@/lib/validation/actions";
+import { parseCampaignDraft, parseDraftInput } from "@/lib/validation/actions";
 
-export async function draftCampaignAction(text: string, channel: AdChannel): Promise<CampaignDraft> {
-  return withAiBudget(() => draftCampaign(clip(text), channel));
+export async function draftCampaignAction(textIn: unknown, channelIn: unknown): Promise<CampaignDraft> {
+  const parsed = parseDraftInput(textIn, channelIn);
+  if (!parsed.ok) throw new Error(parsed.error);
+  const { text, channel } = parsed;
+  return withAiBudget(() => draftCampaign(text, channel as AdChannel));
 }
 
 export async function launchCampaignAction(input: CampaignDraft): Promise<LaunchedCampaign & { persisted: boolean }> {

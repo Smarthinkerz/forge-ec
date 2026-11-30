@@ -8,7 +8,8 @@ import { encryptJSON, decryptJSON, credentialsEncryptionAvailable } from "@/lib/
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authorize } from "@/lib/authz";
-import { withAiBudget, clip } from "@/lib/ai/budget";
+import { withAiBudget } from "@/lib/ai/budget";
+import { parseOptimizeInput } from "@/lib/validation/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ConnectResult {
@@ -214,6 +215,10 @@ export async function deleteStore(storeId: string): Promise<{ ok: boolean; error
   }
 }
 
-export async function optimizeProduct(product: AdapterProduct, channel: string) {
-  return withAiBudget(() => optimizeForChannel({ ...product, title: clip(product.title, 200), description: clip(product.description) }, clip(channel, 40)));
+export async function optimizeProduct(productIn: unknown, channelIn: unknown) {
+  // Only the fields the prompt uses are passed on; everything else is dropped.
+  const parsed = parseOptimizeInput(productIn, channelIn);
+  if (!parsed.ok) throw new Error(parsed.error);
+  const { product, channel } = parsed;
+  return withAiBudget(() => optimizeForChannel(product, channel));
 }

@@ -70,3 +70,33 @@ export function parseFlowSim(flowId: unknown, provider: unknown) {
   const r = flowSimSchema.safeParse({ flowId, provider });
   return r.success ? ({ ok: true, ...r.data } as const) : ({ ok: false, error: FLOW_INVALID } as const);
 }
+
+// Campaign drafting and product copy optimization: both feed an AI prompt, so
+// every field is an enum, a finite number or clipped text.
+export const AI_INPUT_INVALID = "Please check your input and try again.";
+
+export const draftInputSchema = z.object({
+  text: clipped(2000).refine((s) => s.length > 0, "Brief is required."),
+  channel: z.enum(CREATIVE_CHANNELS),
+});
+
+export function parseDraftInput(text: unknown, channel: unknown) {
+  const r = draftInputSchema.safeParse({ text, channel });
+  return r.success ? ({ ok: true, ...r.data } as const) : ({ ok: false, error: AI_INPUT_INVALID } as const);
+}
+
+export const optimizeInputSchema = z.object({
+  product: z.object({
+    externalId: clipped(200).catch(""),
+    title: clipped(200).refine((s) => s.length > 0, "Product title is required."),
+    description: clipped(2000).catch(""),
+    price: z.number().finite().min(0).max(100_000_000).catch(0),
+    currency: z.string().trim().regex(/^[A-Za-z]{3}$/).transform((s) => s.toUpperCase()).catch("USD"),
+  }),
+  channel: z.enum(CREATIVE_CHANNELS),
+});
+
+export function parseOptimizeInput(product: unknown, channel: unknown) {
+  const r = optimizeInputSchema.safeParse({ product, channel });
+  return r.success ? ({ ok: true, ...r.data } as const) : ({ ok: false, error: AI_INPUT_INVALID } as const);
+}
