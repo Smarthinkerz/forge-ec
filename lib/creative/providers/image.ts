@@ -8,7 +8,7 @@ export interface ImageProvider {
 }
 
 class NotImplemented extends Error {
-  constructor(n: string) { super(`${n} image generation not implemented — add API key and implement generate(). See docs/INTEGRATIONS.md`); }
+  constructor(n: string) { super(`${n} image generation not implemented yet. Use the sandbox for now; to go live, add an API key and implement generate (see docs/INTEGRATIONS.md).`); }
 }
 
 /** Replicate — set REPLICATE_API_TOKEN. POST https://api.replicate.com/v1/predictions */

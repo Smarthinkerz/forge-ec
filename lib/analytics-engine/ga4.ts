@@ -9,7 +9,7 @@ export function isGA4Configured(): boolean {
 export async function getGA4Summary(): Promise<GA4Summary> {
   if (isGA4Configured()) {
     // TODO: call GA4 Data API runReport; map to GA4Summary.
-    throw new Error("GA4 live integration not implemented — see docs/INTEGRATIONS.md");
+    throw new Error("GA4 live integration not implemented yet (see docs/INTEGRATIONS.md).");
   }
   return { sessions: 48230, engagedSessions: 31420, engagementRate: 0.651, conversions: 1840, source: "mock" };
 }

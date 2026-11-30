@@ -34,7 +34,7 @@ export function evaluateCampaign(s: CampaignSnapshot, p: AgentPolicy): AgentActi
     actions.push({ ...base, type: "scale_up", risk: "high",
       confidence: clamp01(0.5 + (s.roas - p.scaleRoasAbove) / 10),
       rule: "roas-above-scale-threshold",
-      rationale: `ROAS ${s.roas.toFixed(2)}x ≥ ${p.scaleRoasAbove}x and stable, with room to deploy more budget.`,
+      rationale: `ROAS ${s.roas.toFixed(2)}x, at or above ${p.scaleRoasAbove}x and stable, with room to deploy more budget.`,
       fromBudget: s.budgetDaily, toBudget });
     return actions;
   }

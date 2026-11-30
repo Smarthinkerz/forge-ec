@@ -4,7 +4,7 @@
 import type { ChannelAdapter, AdChannel, CampaignDraft, CampaignResult, ChannelCredentials } from "@/lib/channels/types";
 
 class NotImplemented extends Error {
-  constructor(c: string) { super(`${c} live channel adapter not implemented — supply credentials and implement createCampaign/getResults. See docs/INTEGRATIONS.md`); }
+  constructor(c: string) { super(`${c} live channel adapter not implemented yet. Use the sandbox for now; to go live, supply credentials and implement createCampaign and getResults (see docs/INTEGRATIONS.md).`); }
 }
 abstract class Base implements ChannelAdapter {
   abstract channel: AdChannel;

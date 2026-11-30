@@ -1,7 +1,7 @@
 // Real email/SMS provider skeletons. Activate when credentials are present and
 // the calls are implemented; until then the registry uses the sandbox adapter.
 import type { MessagingAdapter, MessagingChannel, MessagingProvider, MessagingCredentials } from "@/lib/messaging/types";
-class NotImplemented extends Error { constructor(n: string) { super(`${n} messaging adapter not implemented — add credentials & implement getAudienceSize(). See docs/INTEGRATIONS.md`); } }
+class NotImplemented extends Error { constructor(n: string) { super(`${n} messaging adapter not implemented yet. Use the sandbox for now; to go live, add credentials and implement getAudienceSize (see docs/INTEGRATIONS.md).`); } }
 abstract class Base implements MessagingAdapter {
   abstract provider: MessagingProvider; abstract channel: MessagingChannel; abstract requiredCredentials: string[];
   isConfigured(c: MessagingCredentials): boolean { return this.requiredCredentials.every((k) => Boolean(c[k])); }
