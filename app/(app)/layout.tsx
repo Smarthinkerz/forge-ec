@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { signOut } from "@/app/(auth)/actions";
 import { Sidebar } from "@/components/app/Sidebar";
 import { Controls } from "@/components/app/Controls";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
-import { getOrgContext } from "@/lib/auth";
+import { getOrgContext, getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const NAV_KEYS = ["nav.dashboard", "nav.stores", "nav.campaigns", "nav.creative", "nav.analytics", "nav.agents", "nav.orchestration", "nav.settings"];
@@ -13,6 +16,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const lc = jar.get("locale")?.value;
   const locale: Locale = isLocale(lc) ? lc : DEFAULT_LOCALE;
   const labels = Object.fromEntries(NAV_KEYS.map((k) => [k, t(locale, k)]));
+
+  // With accounts enabled, app pages are for signed in users only. Demo mode stays open.
+  if (isSupabaseConfigured() && !(await getUser())) redirect("/login");
 
   const org = await getOrgContext();
   const orgLabel = org?.orgName ?? (isSupabaseConfigured() ? "Workspace" : "Demo workspace");
@@ -30,9 +36,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             <div className="flex items-center gap-3">
               <Controls locale={locale} />
-              <span className="h-8 w-8 rounded-full bg-surface-2 grid place-items-center text-xs text-dim">
-                {isSupabaseConfigured() ? "U" : "D"}
-              </span>
+              {isSupabaseConfigured() ? (
+                <form action={signOut}>
+                  <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-dim hover:text-ink hover:bg-surface-2 transition-colors">
+                    <LogOut className="h-4 w-4" />
+                    <span>{t(locale, "app.signOut")}</span>
+                  </button>
+                </form>
+              ) : (
+                <span className="h-8 w-8 rounded-full bg-surface-2 grid place-items-center text-xs text-dim">D</span>
+              )}
             </div>
           </header>
           {!isSupabaseConfigured() && (

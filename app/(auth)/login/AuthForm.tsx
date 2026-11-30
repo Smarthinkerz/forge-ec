@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { getPlan } from "@/lib/billing/plans";
 import { t, type Locale } from "@/lib/i18n";
 
-export function AuthForm({ checkEmail, plan, locale }: { checkEmail?: boolean; plan?: string; locale: Locale }) {
+export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEmail?: boolean; confirmFailed?: boolean; plan?: string; locale: Locale }) {
   const planId = plan === "starter" || plan === "growth" || plan === "enterprise" || plan === "free" ? plan : undefined;
   const selected = planId ? getPlan(planId) : undefined;
   const [mode, setMode] = useState<"in" | "up">(planId ? "up" : "in");
@@ -31,6 +31,12 @@ export function AuthForm({ checkEmail, plan, locale }: { checkEmail?: boolean; p
       {selected && selected.id !== "free" && (
         <p className="mb-6 text-sm rounded-xl bg-forge/10 text-forge border border-forge/20 px-4 py-3">
           {t(locale, "auth.pickedPre")}<strong>{selected.name}</strong>{t(locale, "auth.pickedPost")}
+        </p>
+      )}
+
+      {confirmFailed && (
+        <p role="alert" className="mb-6 text-sm rounded-xl bg-neg/10 text-neg border border-neg/20 px-4 py-3">
+          {t(locale, "auth.confirmFailed")}
         </p>
       )}
 
