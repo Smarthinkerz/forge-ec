@@ -37,7 +37,7 @@ export const trackSchema = z.object({
   value: z.number().optional(),
   currency: z.string().max(8).optional(),
   event_id: z.string().max(128).optional(),
-  meta: z.record(z.unknown()).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
   // Attribution touchpoint (optional):
   conversion_id: z.string().uuid().optional(),
   channel: z.string().max(32).optional(),
