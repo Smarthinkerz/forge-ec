@@ -28,13 +28,19 @@ export function CreativeClient() {
   const [pending, start] = useTransition();
   const [creatives, setCreatives] = useState<GenCreative[]>([]);
   const [ab, setAb] = useState<ABResult | null>(null);
+  const [failed, setFailed] = useState(false);
 
   function generate() {
     const p = PRODUCTS[pi];
+    setFailed(false);
     start(async () => {
-      const c = await generateCreativeAction({ productTitle: p.title, productDescription: p.description, price: p.price, channel, format });
-      setCreatives((prev) => [c, ...prev].slice(0, 4));
-      setAb(null);
+      try {
+        const c = await generateCreativeAction({ productTitle: p.title, productDescription: p.description, price: p.price, channel, format });
+        setCreatives((prev) => [c, ...prev].slice(0, 4));
+        setAb(null);
+      } catch {
+        setFailed(true);
+      }
     });
   }
 
@@ -74,6 +80,7 @@ export function CreativeClient() {
             <Button variant="ghost" onClick={runTest}><FlaskConical className="h-4 w-4" /> {t("creative.runAb")}</Button>
           )}
         </div>
+        {failed && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.generateFailed")}</p>}
       </Card>
 
       {ab && <ABPanel ab={ab} />}
