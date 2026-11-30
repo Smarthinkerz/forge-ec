@@ -3,7 +3,7 @@
 // deterministic performance so the full launch→results flow works with no
 // ad-account credentials.
 
-import type { ChannelAdapter, AdChannel, CampaignDraft, CampaignResult, ChannelCredentials } from "@/lib/channels/types";
+import type { ChannelAdapter, AdChannel, CampaignDraft, CampaignResult } from "@/lib/channels/types";
 
 function hash(s: string): number {
   let h = 2166136261;

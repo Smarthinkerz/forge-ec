@@ -133,13 +133,18 @@ export async function listSavedStores(): Promise<SavedStore[]> {
       .select("id, platform, name, domain, status, credentials_enc, last_synced_at")
       .eq("org_id", org.orgId)
       .order("last_synced_at", { ascending: false });
-    return (data ?? []).map((s: any) => ({
+    return ((data ?? []) as StoreRow[]).map((s) => ({
       id: s.id, platform: s.platform, name: s.name, domain: s.domain, status: s.status,
       hasCredentials: Boolean(s.credentials_enc), lastSyncedAt: s.last_synced_at ?? null,
     }));
   } catch {
     return [];
   }
+}
+
+interface StoreRow {
+  id: string; platform: Platform; name: string; domain: string; status: string;
+  credentials_enc: string | null; last_synced_at: string | null;
 }
 
 /** Re-pull the catalog for a saved store using its stored (encrypted) credentials. */
@@ -157,8 +162,9 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
     const { data: s } = await supabase
       .from("stores").select("platform, credentials_enc").eq("id", storeId).eq("org_id", org.orgId).single();
     if (!s) return { ok: false, error: "Store not found." };
-    platform = (s as any).platform;
-    creds = decryptJSON<StoreCredentials>((s as any).credentials_enc);
+    const row = s as Pick<StoreRow, "platform" | "credentials_enc">;
+    platform = row.platform;
+    creds = decryptJSON<StoreCredentials>(row.credentials_enc);
   } catch {
     return { ok: false, error: "Could not load store." };
   }

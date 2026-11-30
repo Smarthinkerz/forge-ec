@@ -9,7 +9,7 @@ const realFetch = globalThis.fetch;
 let calls: string[] = [];
 function stubFetch(res: () => Response) {
   calls = [];
-  globalThis.fetch = (async (input: any) => { calls.push(String(input)); return res(); }) as typeof fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => { calls.push(String(input)); return res(); }) as typeof fetch;
 }
 afterEach(() => { globalThis.fetch = realFetch; setResolverForTests(); calls = []; });
 
