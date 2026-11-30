@@ -29,3 +29,22 @@ test("landing copy only claims what the product does today", () => {
   for (const claim of [/24\/7/, /real time/i, /on the roadmap/i, /phase \d/i, /100\+/]) assert.doesNotMatch(en, claim);
   assert.match(t("en", "landing.feat1Desc"), /sandbox/i);
 });
+
+test("landing copy makes no compliance claims the code does not back", () => {
+  for (const locale of ["en", "ar", "ja"] as const) {
+    assert.doesNotMatch(t(locale, "landing.feat6Desc"), /GDPR|CCPA/);
+  }
+});
+
+test("english landing and page metadata use no dash characters", async () => {
+  const { readFileSync } = await import("node:fs");
+  const keys = ["landing.badge", "landing.heroSub", "landing.feat1Title", "landing.feat1Desc", "landing.feat2Desc",
+    "landing.feat3Desc", "landing.feat4Desc", "landing.feat5Title", "landing.feat5Desc", "landing.feat6Desc",
+    "landing.featuresTitle", "marketing.tagline"];
+  for (const k of keys) assert.doesNotMatch(t("en", k), /[-–—]/, k);
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  const desc = layout.match(/description:\s*\n?\s*"([^"]+)"/);
+  assert.ok(desc, "layout metadata description found");
+  assert.doesNotMatch(desc![1], /[-–—]/);
+  assert.doesNotMatch(desc![1], /multi.?channel ads/i);
+});
