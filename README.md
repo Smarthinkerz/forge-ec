@@ -48,10 +48,10 @@ Next.js 15 (App Router) · TypeScript · Tailwind · Recharts · Supabase
 
 - **Phase 1 — Foundation ✅** multi-tenant schema + org-scoped RLS, auth & orgs
   with roles (RBAC), app shell (sidebar + topbar), dashboard with charts + KPIs,
-  marketing site, i18n + RTL (English/Arabic), dark/light themes, health
+  marketing site, i18n + RTL (English, Arabic, Japanese), dark/light themes, health
   endpoint, Docker, CI, unit tests.
 - **Phase 2 — Store integrations ✅** `StoreAdapter` pattern with a working
-  sandbox provider + documented real skeletons (Shopify/Woo/BigCommerce/Magento),
+  sandbox provider + live adapters (Shopify/Woo/BigCommerce/Magento, SSRF guarded),
   product sync, per-channel AI copy optimization, AI site audit, store webhook,
   and an interactive Stores UI (connect → sync → audit → optimize). AI layer
   (router + mock/OpenAI/Anthropic/Gemini) added. See docs/INTEGRATIONS.md.
@@ -103,7 +103,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind · Recharts · Supabase
 
 ---
 
-**All 10 phases complete.** 20 routes · 48 unit tests · typecheck clean · production build green. See `docs/` for deployment.
+**All 10 phases complete.** CI runs lint, typecheck, unit tests and a production build on every push. Ad channel and messaging adapters are sandbox only until live connections are implemented. See `docs/` for deployment.
 
 ## Architecture (Phase 1)
 

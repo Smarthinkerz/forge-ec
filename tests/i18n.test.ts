@@ -18,3 +18,14 @@ test("customer facing translations contain no em or en dashes", async () => {
   const offenders = src.split("\n").filter((l) => /^\s*"[^"]+":\s*"/.test(l) && /[–—]/.test(l));
   assert.deepEqual(offenders, []);
 });
+
+test("landing copy only claims what the product does today", () => {
+  for (const locale of ["en", "ar", "ja"] as const) {
+    const keys = ["landing.heroSub", "landing.feat1Desc", "landing.feat2Desc", "landing.feat5Desc", "landing.footerNote"];
+    for (const k of keys) assert.notEqual(t(locale, k), k, `${locale} ${k} missing`);
+  }
+  const en = ["landing.heroSub", "landing.feat1Desc", "landing.feat2Desc", "landing.feat5Desc", "landing.footerNote"].map((k) => t("en", k)).join(" ");
+  // Agents run on demand, channel adapters are sandbox only, RTL ships today.
+  for (const claim of [/24\/7/, /real time/i, /on the roadmap/i, /phase \d/i, /100\+/]) assert.doesNotMatch(en, claim);
+  assert.match(t("en", "landing.feat1Desc"), /sandbox/i);
+});
