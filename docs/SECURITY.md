@@ -5,7 +5,7 @@ ForgeEC is built with a SOC2-readiness posture (not a certification claim).
 ## Implemented
 - **Multi-tenant isolation** — every business table is org-scoped with Postgres RLS; access requires membership (`my_org_ids()`).
 - **AuthN/Z** — Supabase Auth; role-based access control (`lib/rbac`) with five roles.
-- **API auth** — Bearer API keys; only a SHA-256 hash is stored, raw key shown once.
+- **API auth** — Bearer API keys; only a SHA-256 hash is stored, raw key shown once. With the database connected, `/api/v1/campaigns` and `/api/v1/sustainability` answer 401 without a valid key; `/api/v1/health` stays open for uptime checks.
 - **Rate limiting** — `lib/security/ratelimit` (in-memory; Upstash-ready) applied to the public API.
 - **Input validation** — Zod on all API/webhook inputs.
 - **Webhook integrity** — billing webhook verifies an HMAC-SHA256 over the raw body (constant-time), idempotent on `event_id`.
