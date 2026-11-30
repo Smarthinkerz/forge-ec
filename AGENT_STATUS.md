@@ -1,10 +1,61 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-01 00:39 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
+- Started: 2026-12-01 00:39 Muscat (UTC+4)
+- Finished: 2026-12-01 01:03 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: df7516d (merge of PR #28), CI green
+
+## Audited
+- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (148/148 at start, 168/168 at end), production build (green), npm audit --omit=dev (0 vulnerabilities).
+- Main CI on 4e650ca and on every merge this run: green. No open PRs at start.
+- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Landing page, page metadata and i18n copy against docs/INTEGRATIONS.md.
+- Auth flow: sign in, sign up, session middleware, app layout.
+- All server actions for input limits; AI action call sites for error handling.
+- /api/track and /api/webhooks/store route layer.
+
+## Fixed and merged
+1. PR #23 agent/20261201-landing-copy-honest (74ce7d9). Landing privacy card claimed GDPR/CCPA awareness and RBAC throughout; there is no consent or data deletion flow and database policies are not role aware. Removed in en, ar, ja; card now lists what exists. English landing strings and the meta description no longer use dashes; the description no longer advertises multi channel ads (sandbox only). 2 tests.
+2. PR #24 agent/20261201-auth-session-flow (a7451fa). There was no sign out anywhere and nothing completed email confirmation (the Supabase code was never exchanged). Added /auth/callback (fails closed to a translated notice), home page forwards ?code to it, signOut action and header button (en, ar, ja), and app pages redirect signed out visitors to /login when Supabase is configured (demo mode unchanged). Post auth redirects come from a fixed allowlist; sign up clips email, name and org lengths. 6 tests.
+3. PR #25 agent/20261201-creative-orch-errors (c108887). Rejected creative, flow simulation and landing actions crashed the screen to the error boundary; now a translated alert. 2 tests. Chromium checked on a production build.
+4. PR #26 agent/20261201-ingest-route-tests (0d9ecff). Route tests for /api/track and /api/webhooks/store: bad JSON 400, non object bodies rejected, rate limit 429 per client, demo mode. 6 tests, tests only.
+5. PR #27 agent/20261201-ai-action-input-limits (412e035). Security: draftCampaignAction put an unchecked channel string of any length into the AI prompt; optimizeProduct passed unchecked price, currency and extra fields. Now enums, clipped text, bounded price, 3 letter currency, only prompt fields forwarded. 3 tests with the in process mock provider.
+6. PR #28 agent/20261201-draft-optimize-errors (df7516d). Campaign draft and product optimize buttons now show the translated alert instead of crashing on rejection. 1 test.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production build of df7516d: 200 on /, /login, /dashboard, /campaigns, /creative, /orchestration, /stores, /analytics, /api-docs, /api/health, /api/v1/health; /auth/callback without a code redirects to /login?confirm=failed. Chromium: creative, flow simulation, landing generation and campaign draft run with no page errors.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production. Building them needs your go, keys and test accounts.
+2. Payments copy, NEW detail: landing still says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja, while checkout does not exist. Decide the wording; not changed because it is payments copy.
+3. Payments, free plan upgrade: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag (for example BILLING_SIMULATE=1), never in production. Note: signups with plan starter or growth are routed to /api/checkout after sign in and now also after email confirmation (same behavior as before). Not changed.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and the org id in session metadata. Not changed.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC. Use processed_webhook_events like the Tap webhook. Not changed.
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists. Free lists "Sandbox campaigns" (accurate). Decide: build, relabel as coming soon, or remove.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics with their own session. Role aware policies need a production migration.
+10. Deploy: nothing has deployed main since June (Railway, f93561b). Confirm hosting, live URL and auto deploy. All fixes since then only reach users after a deploy. Supabase org restore and csb-fra untouched.
+11. Supabase auth settings, NEW (when the org is restored): add <app url>/auth/callback to the allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https) so confirmation emails return straight to the callback. Without it the home page forwards the code, which also works if the Site URL is the app root.
+12. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+13. Multi instance: rate limits (API and AI quota) are in memory per instance. For more than one instance set up Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) and the limiter needs wiring.
+14. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only. Going live needs developer accounts and app review (Meta, Google); tell the agent which channel to build first.
+15. Product note: with Supabase configured, the landing "View demo" button now leads to sign in (app pages require an account). If a public demo is wanted in production, decide whether to keep a demo route open.
+
+## Next steps for the next run (in order)
+1. Re check main CI for df7516d and any deployment; if a live URL is known, smoke test /, /login, /dashboard, /auth/callback, /api-docs, /api/health, /api/v1/health and read CSP report only console output.
+2. Quality: remaining client calls to server actions without error handling (stores connect, resync, delete; agents run; settings key and branding); add translated alerts where a rejection would crash the screen.
+3. Security: request body size limits for /api/track, /api/webhooks/store and /api/v1 POST routes (reject large bodies before req.json()).
+4. Copy: audit the login, auth and in app empty states for dashes and claims in English (outside payments).
+5. Missing tests: stores actions (connectStore SSRF guard via netguard, resync, delete authorization) if not fully covered.
+6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-11-30 18:39)
 - Started: 2026-11-30 18:39 Muscat (UTC+4)
 - Finished: 2026-11-30 18:56 Muscat (UTC+4)
 - State: FINISHED
@@ -29,25 +80,3 @@
 
 ## Open pull requests
 - None.
-
-## Needs Fathi
-1. Payments, NEW finding: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production today. Building them is payments work and needs your go, keys and test accounts. The landing and plans copy should not promise paid upgrades until then.
-2. Payments, free plan upgrade: /api/checkout grants any paid plan for free ("simulated") when no billing provider key is set but the Supabase service role is set. Gate simulation behind an explicit flag (for example BILLING_SIMULATE=1), never in production. Not changed.
-3. Payments: the startCheckout server action (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage" or settings.manage) and passing the org id into session metadata. Not changed.
-4. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC. Use processed_webhook_events like the Tap webhook. Not changed.
-5. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
-6. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing is implemented. Decide: build, relabel as coming soon, or remove.
-7. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
-8. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics with their own session. Role aware policies need a production migration.
-9. Deploy: Railway has not deployed main since June. Confirm hosting, live URL and auto deploy. All security fixes since (Next.js critical advisories, action validation) only reach users after a deploy. Supabase org restore and csb-fra untouched.
-10. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
-11. Multi instance: rate limits (API and AI quota) are in memory per instance. For more than one instance set up Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) and the limiter needs wiring.
-12. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only. Going live needs developer accounts and app review (Meta, Google), so tell the agent which channel to build first.
-
-## Next steps for the next run (in order)
-1. Re check main CI for 4e650ca and any deployment of main; if a live URL is known, smoke test /, /login, /dashboard, /api-docs, /api/health, /api/v1/health and read the CSP report only console output.
-2. Public site copy: audit the landing and marketing pages against the new INTEGRATIONS.md status table (no claims of live ad channels, messaging, image generation or paid checkout); fix non payments copy, list payments copy under Needs Fathi.
-3. Security: review remaining server actions (stores, auth, draftCampaignAction) and API routes for input limits; check the auth actions for open redirects on the next parameter.
-4. Quality: creative and orchestration screens have no visible error when an action is rejected; add translated alerts like campaigns (en, ar, ja).
-5. Missing tests: API route tests for /api/track and /api/webhooks/store error paths if not already covered.
-6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available to check.
