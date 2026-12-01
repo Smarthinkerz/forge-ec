@@ -1,8 +1,53 @@
 # ForgeEC agent status
 
-## Current run
+## Last run
 - Started: 2026-12-01 12:39 Muscat (UTC+4)
-- State: IN PROGRESS
+- Finished: 2026-12-01 13:15 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: 0dde9bf (merge of PR #32), CI green
+
+## Audited
+- PRs #29 and #30 from the previous run: still open, CI green, code only. Merged this run (merge was permitted).
+- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (182/182 after merging #29 and #30; 193/193 at end), production build (green). Main CI green on 069f106 and 0dde9bf.
+- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Store server actions (connectStore, resyncStore, deleteStore, listSavedStores) for input validation and error handling. Existing coverage: authorization tests in store-actions-authz.test.ts, SSRF guard tests in netguard.test.ts.
+
+## Fixed and merged
+1. PR #29 agent/20261201-api-body-limits (0eb956a). From the previous run: 64 KB JSON body cap (413) on /api/track, /api/webhooks/store, /api/v1/sustainability.
+2. PR #30 agent/20261201-stores-agents-settings-errors (069f106). From the previous run: translated alerts for store, agent and settings action failures.
+3. PR #31 agent/20261201-store-action-inputs (b7289c2). Security: store actions took platform, credentials and store id unchecked; an unknown platform such as "constructor" crashed the adapter lookup, credentials of any type or size reached the live adapters, any value went into store id filters. Now platform enum, only that platform's credential fields (strings up to 512 characters), mode defaults to sandbox, store ids must be UUIDs. 8 tests, zero outbound requests.
+4. PR #32 agent/20261201-stores-list-error (0dde9bf). listSavedStores turned database errors into an empty list and the screen swallowed rejections, so an outage looked like no stores. Now throws on a database error (signed out and demo still get an empty list) and /stores shows a translated alert (en, ar, ja). 3 tests.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production build (branch of #32): Chromium /stores 200, sample Shopify connect syncs products, 0 page errors. Merged main builds and passes 193/193.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts from PR #29 can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics. Role aware policies need a production migration.
+10. Deploy: nothing has deployed main since June (f93561b). Confirm hosting, live URL and auto deploy; every fix since June only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+12. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+13. Multi instance: rate limits are in memory per instance; Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+14. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first.
+15. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+
+## Next steps for the next run (in order)
+1. Re check main CI and deployments; if a live URL is known, smoke test /, /login, /dashboard, /stores, /auth/callback, /api-docs, /api/health, /api/v1/health.
+2. Security: audit the remaining server actions (campaigns launch and pause, settings key revoke, agents) for id arguments that are not checked as UUIDs, like the store fix in PR #31.
+3. Security: review /api/v1 GET routes for query parameter validation and response size limits (pagination caps).
+4. Quality: other client screens that load data on mount with silent catches (grep for catch(() => {}) and empty catch blocks outside lib/api/body.ts).
+5. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
 ## Previous run (2026-12-01 06:39)
 - Started: 2026-12-01 06:39 Muscat (UTC+4)
