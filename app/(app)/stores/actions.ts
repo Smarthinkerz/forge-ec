@@ -121,7 +121,9 @@ export async function connectStore(
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted, credentialsSaved, mode: opts.mode } };
 }
 
-/** List stores already saved for the current org. */
+/** List stores already saved for the current org. Signed out visitors and
+ *  demo mode get an empty list; a database failure throws so the screen can
+ *  say the list could not be loaded instead of showing it as empty. */
 export async function listSavedStores(): Promise<SavedStore[]> {
   if (!isSupabaseConfigured()) return [];
   const authz = await authorize("analytics.view");
@@ -129,17 +131,18 @@ export async function listSavedStores(): Promise<SavedStore[]> {
   const org = authz.org;
   try {
     const supabase = await createClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("stores")
       .select("id, platform, name, domain, status, credentials_enc, last_synced_at")
       .eq("org_id", org.orgId)
       .order("last_synced_at", { ascending: false });
+    if (error) throw new Error("Could not load connected stores.");
     return ((data ?? []) as StoreRow[]).map((s) => ({
       id: s.id, platform: s.platform, name: s.name, domain: s.domain, status: s.status,
       hasCredentials: Boolean(s.credentials_enc), lastSyncedAt: s.last_synced_at ?? null,
     }));
   } catch {
-    return [];
+    throw new Error("Could not load connected stores.");
   }
 }
 
