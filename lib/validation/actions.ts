@@ -100,3 +100,50 @@ export function parseOptimizeInput(product: unknown, channel: unknown) {
   const r = optimizeInputSchema.safeParse({ product, channel });
   return r.success ? ({ ok: true, ...r.data } as const) : ({ ok: false, error: AI_INPUT_INVALID } as const);
 }
+
+// Store actions. Platform must be a listed one, only the credential fields
+// of that platform are kept (strings, clipped), and store ids must be UUIDs.
+export const STORE_PLATFORMS = ["shopify", "woocommerce", "bigcommerce", "magento", "custom"] as const;
+export const STORE_CREDENTIAL_KEYS: Record<(typeof STORE_PLATFORMS)[number], readonly string[]> = {
+  shopify: ["shop", "accessToken"],
+  woocommerce: ["siteUrl", "consumerKey", "consumerSecret"],
+  bigcommerce: ["storeHash", "accessToken"],
+  magento: ["baseUrl", "accessToken"],
+  custom: [],
+};
+export const MAX_CREDENTIAL_LENGTH = 512;
+export const STORE_INVALID = "Please pick a platform and check the credential fields.";
+export const STORE_ID_INVALID = "Store not found.";
+
+export function parseStoreConnect(
+  platformIn: unknown,
+  credsIn: unknown,
+  optsIn: unknown,
+):
+  | { ok: true; platform: (typeof STORE_PLATFORMS)[number]; creds: Record<string, string>; mode: "live" | "sandbox"; save: boolean }
+  | { ok: false; error: string } {
+  const p = z.enum(STORE_PLATFORMS).safeParse(platformIn);
+  if (!p.success) return { ok: false, error: STORE_INVALID };
+  const platform = p.data;
+  const creds: Record<string, string> = {};
+  if (credsIn !== undefined && credsIn !== null) {
+    if (typeof credsIn !== "object" || Array.isArray(credsIn)) return { ok: false, error: STORE_INVALID };
+    const src = credsIn as Record<string, unknown>;
+    for (const key of STORE_CREDENTIAL_KEYS[platform]) {
+      if (!Object.prototype.hasOwnProperty.call(src, key)) continue;
+      const v = src[key];
+      if (v === undefined || v === null) continue;
+      if (typeof v !== "string" || v.length > MAX_CREDENTIAL_LENGTH) return { ok: false, error: STORE_INVALID };
+      const t = v.trim();
+      if (t) creds[key] = t;
+    }
+  }
+  const o = optsIn && typeof optsIn === "object" ? (optsIn as Record<string, unknown>) : {};
+  const mode = o.mode === "live" ? "live" : "sandbox";
+  return { ok: true, platform, creds, mode, save: o.save === true };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isStoreId(input: unknown): input is string {
+  return typeof input === "string" && UUID.test(input);
+}
