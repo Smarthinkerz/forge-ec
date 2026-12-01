@@ -8,7 +8,7 @@
 - Started: 2026-12-01 06:39 Muscat (UTC+4)
 - Finished: 2026-12-01 06:49 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: df7516d (unchanged; see merge note below), CI green
+- Main after this run: 069f106 (PRs #29 and #30 merged by Smarthinkerz at 12:39 Muscat), CI green
 
 ## Audited
 - npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (168/168 on main), production build (green) on both new branches.
@@ -17,21 +17,20 @@
 - Client calls to server actions: stores (connect, resync, delete), agents (run), settings (API key, branding).
 - English auth, login, common and empty state strings: no dashes found.
 
-## Fixed (PRs open, CI green, NOT merged)
-Merging was refused this run by the session's permission check (the merge call was denied, not a CI failure). Per the standing go both PRs qualify (code only, build and all tests pass); they are waiting for a merge.
-1. PR #29 agent/20261201-api-body-limits. Security: new lib/api/body.ts readJsonBody caps JSON bodies at 64 KB (413) by Content-Length and by counted streamed bytes, before parsing. Wired into /api/track, /api/webhooks/store, /api/v1/sustainability. OpenAPI documents 400 and 413. Payment webhooks untouched. 11 tests. Local production build: oversized body 413 on all three routes, normal track event 200.
-2. PR #30 agent/20261201-stores-agents-settings-errors. Store connect, agent run, API key generation and branding save crashed to the error boundary on rejection; store resync and delete ignored failures. All now show translated alerts (en, ar, ja, no dashes); resync and delete clear the busy state in finally. 3 tests. Chromium on a production build: /stores, /agents, /settings 200, agent run renders, branding save shows sandbox status, 0 page errors.
+## Fixed and merged
+The agent's merge call was refused by the session's permission check; Smarthinkerz merged both PRs at 12:39 Muscat. Main CI on 069f106: green.
+1. PR #29 agent/20261201-api-body-limits (0eb956a). Security: new lib/api/body.ts readJsonBody caps JSON bodies at 64 KB (413) by Content-Length and by counted streamed bytes, before parsing. Wired into /api/track, /api/webhooks/store, /api/v1/sustainability. OpenAPI documents 400 and 413. Payment webhooks untouched. 11 tests. Local production build: oversized body 413 on all three routes, normal track event 200.
+2. PR #30 agent/20261201-stores-agents-settings-errors (069f106). Store connect, agent run, API key generation and branding save crashed to the error boundary on rejection; store resync and delete ignored failures. All now show translated alerts (en, ar, ja, no dashes); resync and delete clear the busy state in finally. 3 tests. Chromium on a production build: /stores, /agents, /settings 200, agent run renders, branding save shows sandbox status, 0 page errors.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
 - Local production builds of both branches: 200 on /, /login, /dashboard, /stores, /agents, /settings, /api-docs, /api/health, /api/v1/health.
 
 ## Open pull requests
-- #29 agent/20261201-api-body-limits (draft, CI green, ready to merge)
-- #30 agent/20261201-stores-agents-settings-errors (draft, CI green, ready to merge). Independent of #29; no file overlap.
+- None.
 
 ## Needs Fathi
-0. NEW: merge PRs #29 and #30 (or restore the agent's ability to merge; the merge API call was denied in this run's session). Both are code only with green CI.
+0. The agent's merge call was denied by the session permission check this run; you merged #29 and #30 by hand. If the agent should keep merging under the standing go, check that merging is allowed for these runs.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
@@ -49,7 +48,7 @@ Merging was refused this run by the session's permission check (the merge call w
 15. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
 
 ## Next steps for the next run (in order)
-1. Check PRs #29 and #30: if still open with green CI, merge with a merge commit (if merging is permitted), then re check main CI.
+1. Main is 069f106 with CI green; confirm nothing regressed.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /dashboard, /auth/callback, /api-docs, /api/health, /api/v1/health.
 3. Missing tests: stores actions (connectStore SSRF guard via netguard, resync, delete authorization) if not fully covered.
 4. Quality: listSavedStores failures are swallowed silently on /stores (catch(() => {})); consider a translated notice.
