@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { gate } from "@/lib/api/respond";
+import { readJsonBody } from "@/lib/api/body";
 import { handleStoreWebhook } from "@/lib/ingest/handlers";
 import { supabaseIngestStore } from "@/lib/ingest/supabase-store";
 
@@ -13,8 +14,8 @@ export const dynamic = "force-dynamic";
 // docs/INTEGRATIONS.md for when real platform apps are connected.
 export async function POST(req: NextRequest) {
   const g = await gate(req, 300); if (g.error) return g.error;
-  let body: unknown;
-  try { body = await req.json(); } catch { return NextResponse.json({ error: "invalid json" }, { status: 400 }); }
+  const parsed = await readJsonBody(req); if (!parsed.ok) return parsed.response;
+  const body = parsed.body;
   const persist = isAdminConfigured();
   const res = await handleStoreWebhook(body, {
     persist, keyOrgId: g.ctx!.orgId, store: persist ? supabaseIngestStore(createAdminClient()) : undefined,

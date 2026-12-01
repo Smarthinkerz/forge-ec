@@ -12,7 +12,7 @@ const spec = {
     "/sustainability": { post: {
       summary: "Score campaign delivery carbon",
       requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { channel: { type: "string" }, impressions: { type: "number" }, conversions: { type: "number" } }, required: ["channel", "impressions", "conversions"] } } } },
-      responses: { "200": { description: "Sustainability score" }, "401": { description: "Missing or invalid API key" }, "422": { description: "Validation error" } } } },
+      responses: { "200": { description: "Sustainability score" }, "400": { description: "Invalid JSON" }, "401": { description: "Missing or invalid API key" }, "413": { description: "Body larger than 64 KB" }, "422": { description: "Validation error" } } } },
   },
 };
 export async function GET() { return NextResponse.json(spec); }
