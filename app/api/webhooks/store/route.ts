@@ -20,5 +20,5 @@ export async function POST(req: NextRequest) {
   const res = await handleStoreWebhook(body, {
     persist, keyOrgId: g.ctx!.orgId, store: persist ? supabaseIngestStore(createAdminClient()) : undefined,
   });
-  return NextResponse.json(res.body, { status: res.status });
+  return NextResponse.json(res.body, { status: res.status, ...(res.headers ? { headers: res.headers } : {}) });
 }

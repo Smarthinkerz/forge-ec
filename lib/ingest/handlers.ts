@@ -29,7 +29,24 @@ export interface IngestContext {
   store?: IngestStore;
 }
 
-export interface IngestResult { status: number; body: Record<string, unknown>; }
+export interface IngestResult { status: number; body: Record<string, unknown>; headers?: Record<string, string>; }
+
+/** Thrown by an IngestStore when the database cannot complete a read or write. */
+export class IngestUnavailableError extends Error {
+  constructor() { super("ingest store unavailable"); this.name = "IngestUnavailableError"; }
+}
+
+/** Database trouble is reported as 503 with Retry-After so senders retry,
+ *  instead of 200 (event silently lost) or 404 (sender gives up). */
+const UNAVAILABLE: IngestResult = { status: 503, body: { error: "unavailable" }, headers: { "Retry-After": "30" } };
+
+async function guarded(fn: () => Promise<IngestResult>): Promise<IngestResult> {
+  try {
+    return await fn();
+  } catch {
+    return UNAVAILABLE;
+  }
+}
 
 export const trackSchema = z.object({
   org_id: z.string().uuid().optional(),
@@ -74,19 +91,22 @@ export async function handleTrack(body: unknown, ctx: IngestContext): Promise<In
   const auth = resolveOrg(ctx, p.org_id);
   if ("error" in auth) return auth.error;
   const orgId = auth.orgId;
+  const store = ctx.store;
 
-  // Caller meta first so it can never overwrite the trusted fields.
-  await ctx.store.insertAuditLog({
-    org_id: orgId, action: "track",
-    meta: { ...p.meta, event: p.event, value: p.value, currency: p.currency, event_id: p.event_id },
-  });
-  if (p.conversion_id && p.channel) {
-    await ctx.store.insertTouchpoint({
-      org_id: orgId, conversion_id: p.conversion_id, channel: p.channel,
-      days_before: p.days_before ?? 0, revenue: p.value ?? 0, converted: p.converted ?? true,
+  return guarded(async () => {
+    // Caller meta first so it can never overwrite the trusted fields.
+    await store.insertAuditLog({
+      org_id: orgId, action: "track",
+      meta: { ...p.meta, event: p.event, value: p.value, currency: p.currency, event_id: p.event_id },
     });
-  }
-  return { status: 200, body: { ok: true } };
+    if (p.conversion_id && p.channel) {
+      await store.insertTouchpoint({
+        org_id: orgId, conversion_id: p.conversion_id, channel: p.channel,
+        days_before: p.days_before ?? 0, revenue: p.value ?? 0, converted: p.converted ?? true,
+      });
+    }
+    return { status: 200, body: { ok: true } };
+  });
 }
 
 export async function handleStoreWebhook(body: unknown, ctx: IngestContext): Promise<IngestResult> {
@@ -98,14 +118,17 @@ export async function handleStoreWebhook(body: unknown, ctx: IngestContext): Pro
   const auth = resolveOrg(ctx, org_id);
   if ("error" in auth) return auth.error;
   const orgId = auth.orgId;
+  const store = ctx.store;
 
-  if (!(await ctx.store.storeBelongsToOrg(store_id, orgId))) {
-    return { status: 404, body: { error: "store not found" } };
-  }
-  await ctx.store.upsertProduct({
-    org_id: orgId, store_id, external_id: product.external_id, title: product.title,
-    price: product.price ?? null, currency: product.currency ?? "USD", image_url: product.image_url ?? null,
-    updated_at: new Date().toISOString(),
+  return guarded(async () => {
+    if (!(await store.storeBelongsToOrg(store_id, orgId))) {
+      return { status: 404, body: { error: "store not found" } };
+    }
+    await store.upsertProduct({
+      org_id: orgId, store_id, external_id: product.external_id, title: product.title,
+      price: product.price ?? null, currency: product.currency ?? "USD", image_url: product.image_url ?? null,
+      updated_at: new Date().toISOString(),
+    });
+    return { status: 200, body: { ok: true } };
   });
-  return { status: 200, body: { ok: true } };
 }
