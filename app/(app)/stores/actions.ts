@@ -11,6 +11,9 @@ import { authorize } from "@/lib/authz";
 import { withAiBudget } from "@/lib/ai/budget";
 import { parseOptimizeInput, parseStoreConnect, isStoreId, STORE_ID_INVALID } from "@/lib/validation/actions";
 import { createClient } from "@/lib/supabase/server";
+import { saveConnectedStore, replaceCatalog, removeStore } from "@/lib/stores/persist";
+
+const STORE_SYNC_SAVE_FAILED = "The catalog was fetched but could not be saved. Your previous catalog is unchanged. Please try again.";
 
 export interface ConnectResult {
   store: { name: string; domain: string; currency: string };
@@ -46,28 +49,9 @@ async function persistCatalog(
   creds: StoreCredentials | null,
 ): Promise<{ persisted: boolean; credentialsSaved: boolean }> {
   try {
-    const supabase = await createClient();
     const credentialsEnc = creds && credentialsEncryptionAvailable() ? encryptJSON(creds) : null;
-    const { data: row } = await supabase
-      .from("stores")
-      .insert({
-        org_id: orgId, platform, name: store.name, domain: store.domain, status: "connected",
-        ...(credentialsEnc ? { credentials_enc: credentialsEnc } : {}),
-        last_synced_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
-    if (!row) return { persisted: false, credentialsSaved: false };
-    const storeId = (row as { id: string }).id;
-    if (products.length) {
-      await supabase.from("products").insert(
-        products.map((p) => ({
-          org_id: orgId, store_id: storeId, external_id: p.externalId,
-          title: p.title, price: p.price, currency: p.currency, image_url: p.imageUrl ?? null,
-        })),
-      );
-    }
-    return { persisted: true, credentialsSaved: Boolean(credentialsEnc) };
+    const saved = await saveConnectedStore(await createClient(), orgId, platform, store, products, credentialsEnc);
+    return { persisted: saved, credentialsSaved: saved && Boolean(credentialsEnc) };
   } catch {
     return { persisted: false, credentialsSaved: false };
   }
@@ -188,21 +172,14 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
     return { ok: false, error: (e instanceof Error ? e.message : "Sync failed.").slice(0, 300) };
   }
 
+  let saved = false;
   try {
-    const supabase = await createClient();
-    await supabase.from("products").delete().eq("store_id", storeId).eq("org_id", org.orgId);
-    if (synced.products.length) {
-      await supabase.from("products").insert(
-        synced.products.map((p) => ({
-          org_id: org.orgId, store_id: storeId, external_id: p.externalId,
-          title: p.title, price: p.price, currency: p.currency, image_url: p.imageUrl ?? null,
-        })),
-      );
-    }
-    await supabase.from("stores").update({ last_synced_at: new Date().toISOString() }).eq("id", storeId).eq("org_id", org.orgId);
+    saved = await replaceCatalog(await createClient(), org.orgId, storeId, synced.products);
   } catch {
-    // products synced but DB write failed — still return what we pulled
+    saved = false;
   }
+  // The catalog was fetched but not stored; the previous catalog is kept.
+  if (!saved) return { ok: false, error: STORE_SYNC_SAVE_FAILED };
 
   const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted: true, credentialsSaved: true, mode: "live" } };
@@ -217,13 +194,12 @@ export async function deleteStore(storeId: string): Promise<{ ok: boolean; error
   if (authz.mode !== "member") return { ok: false };
   const org = authz.org;
   try {
-    const supabase = await createClient();
-    await supabase.from("products").delete().eq("store_id", storeId).eq("org_id", org.orgId);
-    await supabase.from("stores").delete().eq("id", storeId).eq("org_id", org.orgId);
-    return { ok: true };
+    if (await removeStore(await createClient(), org.orgId, storeId)) return { ok: true };
   } catch {
-    return { ok: false };
+    // reported below
   }
+  // No message: the screen shows its translated "action failed" alert.
+  return { ok: false };
 }
 
 export async function optimizeProduct(productIn: unknown, channelIn: unknown) {
