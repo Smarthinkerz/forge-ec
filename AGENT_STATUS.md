@@ -1,10 +1,54 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-01 18:39 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
+- Started: 2026-12-01 18:39 Muscat (UTC+4)
+- Finished: 2026-12-01 19:05 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: 72f4a0f (merge of PR #34), CI green
+
+## Audited
+- No open PRs at start; main 0dde9bf CI green. npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests 193/193 at start, 200/200 at end, production build green.
+- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Server actions for campaigns, agents and settings (ids, input checks, database error handling). Campaigns and agents take no id arguments; inputs are already validated.
+- /api/v1 routes: campaigns GET (error handling, limit 100 rows already), sustainability POST (input bounds).
+
+## Fixed and merged
+1. PR #33 agent/20261201-settings-db-errors (4188486). generateKeyAction ignored the Supabase insert error (supabase-js returns errors, it does not throw), so on a configured deployment a member was shown a key marked Saved that could never authenticate. saveBrandingAction ignored the update error. Both now report a clear error; an unsaved key is never shown. 3 tests, zero outbound requests.
+2. PR #34 agent/20261201-api-v1-campaigns-errors (72f4a0f). Security and data integrity: on a database error /api/v1/campaigns served the demo campaign list without the demo note to an authenticated org, as if it were real data. Now its own rows or 503 with Retry-After. Sustainability endpoint bounds channel (1 to 40 characters) and counts (finite, at most 1e12). OpenAPI updated. 4 tests with an in process database fake.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production build of 72f4a0f: 200 on /, /login, /dashboard, /settings, /stores, /api-docs, /api/health, /api/v1/health, /api/v1/campaigns (demo); oversized sustainability body returns 422.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration.
+10. API keys, NEW: there is no way to list or revoke API keys and the schema has no revoked_at column; a leaked key stays valid until the row is deleted by hand. Adding revoke needs a production migration (revoked_at) plus a settings screen; tell the agent to build it once migrations can be applied.
+11. Deploy: nothing has deployed main since June (f93561b). Confirm hosting, live URL and auto deploy; every fix since June only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+13. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+14. Multi instance: rate limits are in memory per instance; Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+15. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first.
+16. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+
+## Next steps for the next run (in order)
+1. Re check main CI and deployments; if a live URL is known, smoke test /, /login, /dashboard, /stores, /settings, /auth/callback, /api-docs, /api/health, /api/v1/health.
+2. Quality: launchCampaignAction ignores the channels upsert and metrics insert errors (persisted can be true while metrics were not saved) and upserts channels on "id" with no id, creating a new channel row per launch; look up the org's channel for the platform first.
+3. Quality: same supabase error pattern elsewhere (grep for awaited .insert/.update/.upsert whose { error } is not read), outside payments.
+4. Missing tests: agents audit_log write path and getAgentSnapshots with a database error.
+5. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-01 12:39)
 - Started: 2026-12-01 12:39 Muscat (UTC+4)
 - Finished: 2026-12-01 12:50 Muscat (UTC+4)
 - State: FINISHED
@@ -158,28 +202,3 @@ The agent's merge call was refused by the session's permission check; Smarthinke
 5. Missing tests: stores actions (connectStore SSRF guard via netguard, resync, delete authorization) if not fully covered.
 6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
-## Previous run (2026-11-30 18:39)
-- Started: 2026-11-30 18:39 Muscat (UTC+4)
-- Finished: 2026-11-30 18:56 Muscat (UTC+4)
-- State: FINISHED
-- Main at end of run: 4e650ca (merge of PR #22)
-
-## Audited
-- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (132/132 at start, 148/148 at end), production build (green), npm audit --omit=dev (0).
-- Main CI on 14c6d33 (green) and on 4e650ca (green, now including the audit step). No open PRs at start.
-- Deployments: still none since 2026-06-19 (Railway, f93561b). No live URL known.
-- Server actions for creative (generateCreativeAction) and orchestration (simulateFlowAction, generateLandingAction).
-- README and docs/INTEGRATIONS.md against the adapter code (channels, messaging, image, GA4, billing).
-
-## Fixed and merged
-1. PR #19 agent/20261130-creative-flow-validation (8a2b57f). Security: generateCreativeAction took a caller supplied brand profile whose colors were written unescaped into SVG rendered with dangerouslySetInnerHTML. Brand is now dropped, channel and format are enums, text clipped. bannerSVG only writes hex colors (safeColor). simulateFlowAction accepts only the 4 listed flows and known providers. Landing bullets must be strings. 8 tests, zero outbound requests.
-2. PR #20 agent/20261130-ci-audit (a4343ae). CI runs npm audit --omit=dev --audit-level=high after npm ci. tests/ci-workflow.test.ts guards the audit and verify steps.
-3. PR #21 agent/20261130-campaign-launch-error (46446c8). Campaigns screen shows a translated alert (en, ar, ja) when a launch is rejected; clears on edit. Checked in Chromium on a production build (budget 0 shows alert, budget 40 launches). 2 tests.
-4. PR #22 agent/20261130-docs-honest-integrations (4e650ca). INTEGRATIONS.md status table: live = store catalog sync, AI copy; sandbox only = ad channels, email and SMS, image generation, GA4; not implemented = Stripe and Tap checkout. README no longer says real providers activate with credentials. getGA4Summary no longer throws (which would take /analytics down) when GA4 env vars are set; it logs a warning and keeps the sample labeled mock. 4 tests.
-
-## Verified live
-- Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build of 4e650ca: 200 on /, /login, /dashboard, /creative, /orchestration, /analytics, /campaigns, /api-docs, /api/health, /api/v1/health. Chromium: creative SVG renders, flow simulation runs, 0 page errors.
-
-## Open pull requests
-- None.
