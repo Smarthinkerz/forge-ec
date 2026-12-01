@@ -1,8 +1,53 @@
 # ForgeEC agent status
 
-## Current run
+## Last run
 - Started: 2026-12-02 00:39 Muscat (UTC+4)
-- State: IN PROGRESS
+- Finished: 2026-12-02 01:25 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: bc82477 (merge of PR #37), CI green
+
+## Audited
+- No open PRs at start; main 72f4a0f CI green. npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests 200/200 at start, 224/224 at end, production build green.
+- Deployments: still none since 2026-06-19 (f93561b). The connected Vercel team has no ForgeEC project, so no live URL is known.
+- Every awaited Supabase insert, update, upsert and delete outside payments, for ignored { error } results: campaigns launch, stores connect, resync and delete, ingest (/api/track, /api/webhooks/store), agents audit log.
+
+## Fixed and merged
+1. PR #35 agent/20261202-campaign-launch-persist (d0e05e7). launchCampaignAction ignored all database errors (a launch could be badged Saved with no metrics) and upserted channels on "id" with no id, inserting a new channel row per launch. New lib/campaigns/persist.ts reuses the org's channel for the platform, reads every error, removes the campaign if its metrics insert fails. 7 tests.
+2. PR #36 agent/20261202-stores-db-errors (b5f00d6). Store connect showed Saved when the products insert failed; resync deleted the catalog before inserting, so a failed insert emptied the store and still reported success; delete reported ok on a database error. New lib/stores/persist.ts: connect removes the store row if the catalog fails; resync inserts first and prunes older rows by updated_at, keeping the previous catalog on failure and showing an error; delete relies on the cascade and reports failure (translated alert). 9 tests.
+3. PR #37 agent/20261202-ingest-db-errors (bc82477). /api/track and /api/webhooks/store answered 200 when the write failed (event lost, sender never retries), 404 when the store lookup failed (sender gives up), and a failed product update fell through to a duplicate insert. Now 503 with Retry-After: 30 on any database error; no duplicate insert. 8 tests.
+All tests use in memory fakes; zero outbound requests.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production build of the ingest branch with main merged: 200 on /, /login, /dashboard, /campaigns, /stores, /settings, /agents, /api-docs, /api/health, /api/v1/health; /api/track demo event 200 with the demo note.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration.
+10. API keys, NEW: there is no way to list or revoke API keys and the schema has no revoked_at column; a leaked key stays valid until the row is deleted by hand. Adding revoke needs a production migration (revoked_at) plus a settings screen; tell the agent to build it once migrations can be applied.
+11. Deploy: nothing has deployed main since June (f93561b). The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+13. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+14. Multi instance: rate limits are in memory per instance; Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+15. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first.
+16. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+
+## Next steps for the next run (in order)
+1. Re check main CI and deployments; if a live URL is known, smoke test /, /login, /dashboard, /campaigns, /stores, /settings, /auth/callback, /api-docs, /api/health, /api/v1/health.
+2. Quality: lib/billing/usage.ts counts ignore query errors (usage shows 0 on an outage); report unavailable instead. Not payments (read only usage display), but check it does not change plan enforcement.
+3. Missing tests: agents audit_log write path (runAgentAction with an admin client that errors) and getAgentSnapshots with a database error.
+4. Quality: resyncStore and connectStore return English only error strings; move them to i18n keys (en, ar, ja) like stores.actionFailed.
+5. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
 ## Previous run (2026-12-01 18:39)
 - Started: 2026-12-01 18:39 Muscat (UTC+4)
