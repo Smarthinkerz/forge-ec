@@ -19,21 +19,25 @@ export async function startCheckout(plan: PlanId, currency: string): Promise<Che
 import { generateApiKey } from "@/lib/api/keys";
 import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { authorize } from "@/lib/authz";
-import { brandingSchema, BRANDING_INVALID, parseKeyName } from "@/lib/validation/actions";
+import { brandingSchema, BRANDING_INVALID, BRANDING_SAVE_FAILED, KEY_SAVE_FAILED, parseKeyName } from "@/lib/validation/actions";
 
 export async function generateKeyAction(name: string): Promise<{ key: string; prefix: string; persisted: boolean; error?: string }> {
   // API keys grant org wide API access, so creating one needs settings.manage.
   const authz = await authorize("settings.manage", { allowSignedOutDemo: true });
   if (!authz.allowed) return { key: "", prefix: "", persisted: false, error: authz.reason };
   const { key, prefix, hash } = generateApiKey();
-  let persisted = false;
   if (authz.mode === "member" && isAdminConfigured()) {
+    // A key that was not stored can never authenticate, so never hand it out.
     try {
-      const org = authz.org;
-      { const db = createAdminClient(); await db.from("api_keys").insert({ org_id: org.orgId, name: parseKeyName(name), prefix, key_hash: hash }); persisted = true; }
-    } catch { /* non-fatal */ }
+      const db = createAdminClient();
+      const { error } = await db.from("api_keys").insert({ org_id: authz.org.orgId, name: parseKeyName(name), prefix, key_hash: hash });
+      if (error) return { key: "", prefix: "", persisted: false, error: KEY_SAVE_FAILED };
+      return { key, prefix, persisted: true };
+    } catch {
+      return { key: "", prefix: "", persisted: false, error: KEY_SAVE_FAILED };
+    }
   }
-  return { key, prefix, persisted };
+  return { key, prefix, persisted: false };
 }
 
 export async function saveBrandingAction(brandName: string, brandAccent: string): Promise<{ ok: boolean; error?: string }> {
@@ -43,9 +47,12 @@ export async function saveBrandingAction(brandName: string, brandAccent: string)
   if (!input.success) return { ok: false, error: BRANDING_INVALID };
   if (authz.mode === "member" && isAdminConfigured()) {
     try {
-      const org = authz.org;
-      { const db = createAdminClient(); await db.from("organizations").update({ brand_name: input.data.brandName, brand_accent: input.data.brandAccent }).eq("id", org.orgId); return { ok: true }; }
-    } catch { /* non-fatal */ }
+      const db = createAdminClient();
+      const { error } = await db.from("organizations").update({ brand_name: input.data.brandName, brand_accent: input.data.brandAccent }).eq("id", authz.org.orgId);
+      return error ? { ok: false, error: BRANDING_SAVE_FAILED } : { ok: true };
+    } catch {
+      return { ok: false, error: BRANDING_SAVE_FAILED };
+    }
   }
   return { ok: false };
 }
