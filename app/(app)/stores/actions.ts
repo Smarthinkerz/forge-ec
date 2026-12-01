@@ -9,7 +9,7 @@ import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/ty
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authorize } from "@/lib/authz";
 import { withAiBudget } from "@/lib/ai/budget";
-import { parseOptimizeInput } from "@/lib/validation/actions";
+import { parseOptimizeInput, parseStoreConnect, isStoreId, STORE_ID_INVALID } from "@/lib/validation/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ConnectResult {
@@ -76,12 +76,18 @@ async function persistCatalog(
 /** Connect a store. mode "live" uses the supplied credentials and real APIs;
  *  mode "sandbox" ignores them and runs the demo adapter. */
 export async function connectStore(
-  platform: Platform,
+  platformIn: Platform,
   credsInput: StoreCredentials,
-  opts: { mode: "live" | "sandbox"; save?: boolean } = { mode: "sandbox" },
+  optsIn: { mode: "live" | "sandbox"; save?: boolean } = { mode: "sandbox" },
 ): Promise<ConnectOutcome> {
+  // Server actions are public endpoints: check the platform and keep only the
+  // credential fields that platform uses before anything reaches an adapter.
+  const parsed = parseStoreConnect(platformIn, credsInput, optsIn);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  const platform: Platform = parsed.platform;
+  const opts = { mode: parsed.mode, save: parsed.save };
   const live = opts.mode === "live";
-  const creds = live ? credsInput : {};
+  const creds: StoreCredentials = live ? parsed.creds : {};
 
   // Live connections fetch from a caller supplied store URL with caller
   // credentials, so they need a member with store.connect. The sandbox demo
@@ -151,6 +157,7 @@ interface StoreRow {
 /** Re-pull the catalog for a saved store using its stored (encrypted) credentials. */
 export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
   if (!isSupabaseConfigured()) return { ok: false, error: "Database not connected." };
+  if (!isStoreId(storeId)) return { ok: false, error: STORE_ID_INVALID };
   const authz = await authorize("store.connect");
   if (!authz.allowed) return { ok: false, error: authz.reason };
   if (authz.mode !== "member") return { ok: false, error: "Not signed in." };
@@ -201,6 +208,7 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
 /** Remove a saved store and its products. */
 export async function deleteStore(storeId: string): Promise<{ ok: boolean; error?: string }> {
   if (!isSupabaseConfigured()) return { ok: false };
+  if (!isStoreId(storeId)) return { ok: false, error: STORE_ID_INVALID };
   const authz = await authorize("store.connect");
   if (!authz.allowed) return { ok: false, error: authz.reason };
   if (authz.mode !== "member") return { ok: false };
