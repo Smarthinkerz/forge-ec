@@ -27,8 +27,14 @@ export function StoresClient() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedStore[]>([]);
 
-  useEffect(() => { listSavedStores().then(setSaved).catch(() => {}); }, []);
-  function refreshSaved() { listSavedStores().then(setSaved).catch(() => {}); }
+  const [listFailed, setListFailed] = useState(false);
+
+  function refreshSaved() {
+    listSavedStores()
+      .then((rows) => { setSaved(rows); setListFailed(false); })
+      .catch(() => setListFailed(true));
+  }
+  useEffect(() => { refreshSaved(); }, []);
 
   function pick(p: Platform) {
     setSelected(p); setCreds({}); setError(null); setResult(null);
@@ -105,6 +111,8 @@ export function StoresClient() {
       )}
 
       {error && !selected && <p className="text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
+
+      {listFailed && <p role="alert" className="text-sm text-neg">{t("stores.listFailed")}</p>}
 
       {/* Saved stores */}
       {saved.length > 0 && <SavedStores saved={saved} onChange={refreshSaved} onResult={setResult} />}
