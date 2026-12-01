@@ -1,10 +1,57 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-01 06:39 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
+- Started: 2026-12-01 06:39 Muscat (UTC+4)
+- Finished: 2026-12-01 06:49 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: df7516d (unchanged; see merge note below), CI green
+
+## Audited
+- npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests (168/168 on main), production build (green) on both new branches.
+- Main CI on df7516d: green. No open PRs at start. Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Public API routes for request body handling: /api/track, /api/webhooks/store and /api/v1/sustainability read bodies of any size with req.json().
+- Client calls to server actions: stores (connect, resync, delete), agents (run), settings (API key, branding).
+- English auth, login, common and empty state strings: no dashes found.
+
+## Fixed (PRs open, CI green, NOT merged)
+Merging was refused this run by the session's permission check (the merge call was denied, not a CI failure). Per the standing go both PRs qualify (code only, build and all tests pass); they are waiting for a merge.
+1. PR #29 agent/20261201-api-body-limits. Security: new lib/api/body.ts readJsonBody caps JSON bodies at 64 KB (413) by Content-Length and by counted streamed bytes, before parsing. Wired into /api/track, /api/webhooks/store, /api/v1/sustainability. OpenAPI documents 400 and 413. Payment webhooks untouched. 11 tests. Local production build: oversized body 413 on all three routes, normal track event 200.
+2. PR #30 agent/20261201-stores-agents-settings-errors. Store connect, agent run, API key generation and branding save crashed to the error boundary on rejection; store resync and delete ignored failures. All now show translated alerts (en, ar, ja, no dashes); resync and delete clear the busy state in finally. 3 tests. Chromium on a production build: /stores, /agents, /settings 200, agent run renders, branding save shows sandbox status, 0 page errors.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production builds of both branches: 200 on /, /login, /dashboard, /stores, /agents, /settings, /api-docs, /api/health, /api/v1/health.
+
+## Open pull requests
+- #29 agent/20261201-api-body-limits (draft, CI green, ready to merge)
+- #30 agent/20261201-stores-agents-settings-errors (draft, CI green, ready to merge). Independent of #29; no file overlap.
+
+## Needs Fathi
+0. NEW: merge PRs #29 and #30 (or restore the agent's ability to merge; the merge API call was denied in this run's session). Both are code only with green CI.
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (left alone because it is payments; the readJsonBody pattern in PR #29 can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics. Role aware policies need a production migration.
+10. Deploy: nothing has deployed main since June (f93561b). Confirm hosting, live URL and auto deploy. Supabase org restore and csb-fra untouched.
+11. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+12. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+13. Multi instance: rate limits are in memory per instance; Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+14. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first.
+15. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+
+## Next steps for the next run (in order)
+1. Check PRs #29 and #30: if still open with green CI, merge with a merge commit (if merging is permitted), then re check main CI.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /dashboard, /auth/callback, /api-docs, /api/health, /api/v1/health.
+3. Missing tests: stores actions (connectStore SSRF guard via netguard, resync, delete authorization) if not fully covered.
+4. Quality: listSavedStores failures are swallowed silently on /stores (catch(() => {})); consider a translated notice.
+5. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-01 00:39)
 - Started: 2026-12-01 00:39 Muscat (UTC+4)
 - Finished: 2026-12-01 01:03 Muscat (UTC+4)
 - State: FINISHED
