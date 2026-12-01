@@ -25,12 +25,17 @@ export function AgentsClient() {
   const [isReal, setIsReal] = useState(false);
   const [approved, setApproved] = useState<DecidedAction[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [failed, setFailed] = useState(false);
 
   function go() {
-    setApproved([]); setDismissed(new Set());
+    setApproved([]); setDismissed(new Set()); setFailed(false);
     start(async () => {
-      const r = await runAgentAction(level);
-      setRun(r.run); setIsReal(r.isReal);
+      try {
+        const r = await runAgentAction(level);
+        setRun(r.run); setIsReal(r.isReal);
+      } catch {
+        setFailed(true);
+      }
     });
   }
   const key = (a: DecidedAction) => `${a.type}:${a.campaignId}`;
@@ -57,6 +62,7 @@ export function AgentsClient() {
           ))}
         </div>
         <Button onClick={go}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />} {t("agents.runAgent")}</Button>
+        {failed && <p role="alert" className="mt-3 text-sm text-neg">{t("agents.runFailed")}</p>}
       </Card>
 
       {run && (

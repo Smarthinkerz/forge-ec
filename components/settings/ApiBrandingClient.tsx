@@ -27,11 +27,15 @@ function ApiKeys() {
 
   function gen() {
     start(async () => {
-      const r = await generateKeyAction("API key");
-      setKeyError(r.error ?? null);
-      if (r.error) return;
-      setFresh(r.key);
-      setKeys((p) => [{ prefix: r.prefix, persisted: r.persisted }, ...p]);
+      try {
+        const r = await generateKeyAction("API key");
+        setKeyError(r.error ?? null);
+        if (r.error) return;
+        setFresh(r.key);
+        setKeys((p) => [{ prefix: r.prefix, persisted: r.persisted }, ...p]);
+      } catch {
+        setKeyError(t("settings.actionFailed"));
+      }
     });
   }
 
@@ -79,8 +83,12 @@ function Branding() {
 
   function save() {
     start(async () => {
-      const r = await saveBrandingAction(name, accent);
-      setStatus(r.error ?? (r.ok ? t("settings.brandingSaved") : t("settings.brandingSandbox")));
+      try {
+        const r = await saveBrandingAction(name, accent);
+        setStatus(r.error ?? (r.ok ? t("settings.brandingSaved") : t("settings.brandingSandbox")));
+      } catch {
+        setStatus(t("settings.actionFailed"));
+      }
     });
   }
 
@@ -96,7 +104,7 @@ function Branding() {
             <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="block mt-1 h-9 w-16 rounded-lg bg-surface-2 border border-line" />
           </label>
           <Button onClick={save}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("settings.saveBranding")}</Button>
-          {status && <p className="text-xs text-dim">{status}</p>}
+          {status && <p role="status" className="text-xs text-dim">{status}</p>}
         </div>
         <div className="rounded-xl border border-line p-4 flex flex-col items-center justify-center gap-3">
           <div className="text-xs text-dim">{t("settings.preview")}</div>
