@@ -29,6 +29,8 @@ export const brandingSchema = z.object({
 });
 
 export const BRANDING_INVALID = "Please enter a brand name and pick an accent color.";
+export const BRANDING_SAVE_FAILED = "We could not save your branding. Please try again.";
+export const KEY_SAVE_FAILED = "We could not create the API key. Please try again.";
 
 export function parseKeyName(input: unknown): string {
   const name = typeof input === "string" ? input.trim().slice(0, 80) : "";
