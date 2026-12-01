@@ -38,9 +38,13 @@ export function StoresClient() {
   function connect(platform: Platform, mode: "live" | "sandbox") {
     setError(null);
     start(async () => {
-      const out = await connectStore(platform, creds, { mode, save: saveCreds });
-      if (out.ok) { setResult(out.result); setSelected(null); refreshSaved(); }
-      else setError(out.error);
+      try {
+        const out = await connectStore(platform, creds, { mode, save: saveCreds });
+        if (out.ok) { setResult(out.result); setSelected(null); refreshSaved(); }
+        else setError(out.error);
+      } catch {
+        setError(t("stores.actionFailed"));
+      }
     });
   }
 
@@ -139,23 +143,37 @@ export function StoresClient() {
 function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onChange: () => void; onResult: (r: ConnectResult) => void }) {
   const t = useT();
   const [busy, setBusy] = useState<string | null>(null);
+  const [rowError, setRowError] = useState<string | null>(null);
 
   async function doResync(id: string) {
-    setBusy(id);
-    const out = await resyncStore(id);
-    setBusy(null);
-    if (out.ok) { onResult(out.result); onChange(); }
+    setBusy(id); setRowError(null);
+    try {
+      const out = await resyncStore(id);
+      if (out.ok) { onResult(out.result); onChange(); }
+      else setRowError(out.error || t("stores.actionFailed"));
+    } catch {
+      setRowError(t("stores.actionFailed"));
+    } finally {
+      setBusy(null);
+    }
   }
   async function doDelete(id: string) {
-    setBusy(id);
-    await deleteStore(id);
-    setBusy(null);
-    onChange();
+    setBusy(id); setRowError(null);
+    try {
+      const out = await deleteStore(id);
+      if (!out.ok) setRowError(out.error || t("stores.actionFailed"));
+    } catch {
+      setRowError(t("stores.actionFailed"));
+    } finally {
+      setBusy(null);
+      onChange();
+    }
   }
 
   return (
     <Card className="p-5">
       <h2 className="font-medium mb-4">{t("stores.savedStores")}</h2>
+      {rowError && <p role="alert" className="mb-3 text-sm text-neg">{rowError}</p>}
       <div className="space-y-2">
         {saved.map((s) => (
           <div key={s.id} className="flex items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">

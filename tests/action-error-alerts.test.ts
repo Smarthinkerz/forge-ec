@@ -37,3 +37,33 @@ test("campaign drafting and product optimization catch rejected actions", () => 
   assert.match(stores, /failed && <p role="alert"/);
   assert.doesNotMatch(campaigns + stores, /=> set(Draft|Copy)\(await/);
 });
+
+test("store connect, resync and delete surface failures instead of crashing or ignoring them", () => {
+  const stores = src("components/stores/StoresClient.tsx");
+  assert.match(stores, /try \{\s*const out = await connectStore/);
+  assert.match(stores, /try \{\s*const out = await resyncStore\(id\);[\s\S]*?else setRowError\(/);
+  assert.match(stores, /try \{\s*const out = await deleteStore\(id\);\s*if \(!out\.ok\) setRowError\(/);
+  assert.match(stores, /finally \{\s*setBusy\(null\)/);
+  assert.match(stores, /rowError && <p role="alert"/);
+  assert.doesNotMatch(stores, /^\s*await deleteStore\(id\);$/m);
+});
+
+test("agent runs and settings actions catch rejected calls", () => {
+  const agents = src("components/agents/AgentsClient.tsx");
+  assert.match(agents, /try \{\s*const r = await runAgentAction\(level\)/);
+  assert.match(agents, /failed && <p role="alert"[^>]*>\{t\("agents.runFailed"\)\}/);
+  const settings = src("components/settings/ApiBrandingClient.tsx");
+  assert.match(settings, /try \{\s*const r = await generateKeyAction/);
+  assert.match(settings, /try \{\s*const r = await saveBrandingAction/);
+  assert.equal((settings.match(/t\("settings.actionFailed"\)/g) ?? []).length, 2);
+});
+
+test("new store, agent and settings failure messages exist in every locale without dashes", () => {
+  for (const locale of ["en", "ar", "ja"] as const) {
+    for (const k of ["stores.actionFailed", "agents.runFailed", "settings.actionFailed"]) {
+      const v = t(locale, k);
+      assert.notEqual(v, k, `${locale} ${k}`);
+      assert.doesNotMatch(v, /[-–—]/, `${locale} ${k}`);
+    }
+  }
+});
