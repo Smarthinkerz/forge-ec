@@ -65,7 +65,7 @@ for (const role of ["viewer", "analyst", "editor"] as const) {
   test(`branding update is refused for a ${role}`, async () => {
     as(role);
     const r = await settings.saveBrandingAction("Acme", "#ff6b2c");
-    assert.deepEqual(r, { ok: false, error: DENY_ROLE });
+    assert.deepEqual(r, { ok: false, error: DENY_ROLE, code: "role" });
     assert.deepEqual(outbound, []);
   });
 }
@@ -82,10 +82,10 @@ test("branding rejects an accent that is not a hex color before any write", asyn
   as("owner");
   for (const accent of ["red; background:url(x)", "#fff", "", "#12345g"]) {
     const r = await settings.saveBrandingAction("Acme", accent);
-    assert.deepEqual(r, { ok: false, error: validation.BRANDING_INVALID });
+    assert.deepEqual(r, { ok: false, error: validation.BRANDING_INVALID, code: "brandingInvalid" });
   }
   const blank = await settings.saveBrandingAction("   ", "#ff6b2c");
-  assert.deepEqual(blank, { ok: false, error: validation.BRANDING_INVALID });
+  assert.deepEqual(blank, { ok: false, error: validation.BRANDING_INVALID, code: "brandingInvalid" });
   assert.deepEqual(outbound, []);
 });
 

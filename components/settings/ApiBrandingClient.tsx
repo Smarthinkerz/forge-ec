@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import type { BrandingState } from "@/lib/settings/branding";
+import { settingsErrorText } from "@/lib/settings/errors";
 import { generateKeyAction, saveBrandingAction } from "@/app/(app)/settings/actions";
 import { Key, Loader2, Copy, Check, Palette, ExternalLink } from "lucide-react";
 
@@ -30,7 +31,7 @@ function ApiKeys() {
     start(async () => {
       try {
         const r = await generateKeyAction("API key");
-        setKeyError(r.error ?? null);
+        setKeyError(r.error ? settingsErrorText(t, r) : null);
         if (r.error) return;
         setFresh(r.key);
         setKeys((p) => [{ prefix: r.prefix, persisted: r.persisted }, ...p]);
@@ -87,7 +88,7 @@ function Branding({ initial }: { initial: BrandingState }) {
     start(async () => {
       try {
         const r = await saveBrandingAction(name, accent);
-        setStatus(r.error ?? (r.ok ? t("settings.brandingSaved") : t("settings.brandingSandbox")));
+        setStatus(r.error ? settingsErrorText(t, r) : (r.ok ? t("settings.brandingSaved") : t("settings.brandingSandbox")));
       } catch {
         setStatus(t("settings.actionFailed"));
       }
