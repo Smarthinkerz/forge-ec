@@ -2,7 +2,55 @@
 
 ## Last run
 - Started: 2026-12-02 06:38 Muscat (UTC+4)
-- State: RUNNING
+- Finished: 2026-12-02 06:59 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: 6c6c12e (merge of PR #41), CI green
+
+## Audited
+- No open PRs at start; main bc82477 CI green. npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests 224/224 at start, 245/245 at end, production build green.
+- Deployments: still none since 2026-06-19 (f93561b). The connected Vercel team still has no ForgeEC project (searched "forge": only channel-forge-youtube). No live URL known.
+- Settings billing state loader (lib/billing/usage.ts), agents screen copy and audit write, store action error strings, README agent claims.
+- Entitlements: checkAction, withinLimit, canUseAgents and aiCreditsRemaining (lib/billing/entitlements.ts) are not called anywhere, while the settings subtitle says limits are enforced. Not changed (subscriptions); see Needs Fathi 17.
+
+## Fixed and merged
+1. PR #38 agent/20261202-billing-state-errors (693081c). The settings screen read a plan field that getOrgContext never sets, so every real org was shown Free even after an upgrade; count errors were ignored (zero usage on an outage) and a thrown error swapped in the Growth plan with sample usage. Now reads organizations.plan, reads every error, and shows a translated alert (en, ar, ja) on failure. Read only, no checkout, webhook or enforcement change. 7 tests.
+2. PR #39 agent/20261202-agents-honest-copy (304ddbd). Agents screen claimed "24/7 monitoring" and listed "Applied" actions; the engine runs on demand and changes nothing. Copy in en, ar, ja now describes on demand recommendations, "Approved changes", plus a note that ForgeEC does not change ad accounts yet. Landing feature 2 no longer promises an audit log; README matches. 4 tests.
+3. PR #40 agent/20261202-store-errors-i18n (0dfc057). Store connect, resync and delete errors were English only. Failures now carry a stable code translated on the stores screen (en, ar, ja); English text kept; platform messages kept in parentheses. Resync now reports a database error as "could not load" instead of "Store not found". 5 tests.
+4. PR #41 agent/20261202-agents-audit-log (6c6c12e). Agent audit_log insert ignored its error; now lib/agents/audit.ts reads it (audited: false, run still succeeds) and marks rows status "recommended". 5 tests.
+All tests use in memory fakes; zero outbound requests.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local production builds: 200 on /, /dashboard, /stores, /settings, /agents, /api/health. Chromium: agents note shown, "Approved changes" after a run, no "Applied", 0 page errors.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists.
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration.
+10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
+11. Deploy: nothing has deployed main since June (f93561b). The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy. Supabase org restore and csb-fra untouched.
+12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+13. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+14. Multi instance: rate limits are in memory per instance; Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+15. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first. Until one is live, agents can only recommend.
+16. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+17. NEW, plan limits: the settings subtitle (billing.subtitle, en, ar, ja) says "Limits are enforced across the app", but no plan limit is checked anywhere (entitlements helpers unused), so a Free org can add unlimited stores, campaigns and agent runs. Decide: enforce limits server side (subscription logic, needs your go) or change the copy.
+
+## Next steps for the next run (in order)
+1. Re check main CI and deployments; if a live URL is known, smoke test /, /login, /dashboard, /campaigns, /stores, /settings, /agents, /auth/callback, /api-docs, /api/health, /api/v1/health.
+2. If Fathi answers item 17, implement plan limit checks in store connect, campaign launch and agent runs (or fix the copy).
+3. Quality: analytics loaders (lib/analytics-engine/source.ts) fall back to badged sample data on a database error for a real org; consider an explicit "could not load" state like stores and settings.
+4. Quality: other server actions returning English only errors (campaigns, creative, settings) could use the same code plus translation pattern as lib/stores/errors.ts.
+5. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
 ## Previous run (2026-12-02 00:39)
 - Started: 2026-12-02 00:39 Muscat (UTC+4)
