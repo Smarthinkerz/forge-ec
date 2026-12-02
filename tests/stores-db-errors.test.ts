@@ -109,7 +109,7 @@ test("a thrown client error is reported as failure", async () => {
 test("resync no longer claims success after a failed write", () => {
   const src = readFileSync(new URL("../app/(app)/stores/actions.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /still return what we pulled/);
-  assert.match(src, /if \(!saved\) return \{ ok: false/);
+  assert.match(src, /if \(!saved\) return storeFail\("syncSaveFailed", STORE_SYNC_SAVE_FAILED\)/);
   const msg = src.match(/STORE_SYNC_SAVE_FAILED = "([^"]+)"/)?.[1] ?? "";
   assert.ok(msg.length > 20);
   assert.doesNotMatch(msg, /[‐-―-]/);
