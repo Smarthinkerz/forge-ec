@@ -3,8 +3,8 @@
 > The autonomous growth OS for global commerce.
 
 An AI-powered E-commerce Growth Operating System: unify every ad channel,
-generate creative, attribute revenue, and let autonomous agents optimize spend —
-global-first, privacy-first, explainable.
+generate creative, attribute revenue, and run growth agents that recommend
+budget changes you approve. Global first, privacy first, explainable.
 
 This repo is built **phase by phase**, each verified (typecheck + build + tests)
 before the next. It runs in **demo mode with zero setup**.
@@ -79,7 +79,8 @@ Next.js 15 (App Router) · TypeScript · Tailwind · Recharts · Supabase
   guardrails (max change %, budget caps/floors, cooldowns, data-sufficiency) +
   three autonomy levels (suggest / supervised / autonomous) with human approval
   queue, portfolio reallocation, and audit logging. Reads live channel metrics
-  via the analytics source (sample fallback).
+  via the analytics source (sample fallback). Agents run on demand and produce
+  recommendations only: they do not change campaigns or ad accounts yet.
 - **Phase 7 — Full-funnel orchestration ✅** email/SMS adapter layer
   (Klaviyo/Mailchimp/Twilio skeletons + sandbox), lifecycle flow templates
   (welcome, abandoned-cart, post-purchase, win-back) with deterministic funnel

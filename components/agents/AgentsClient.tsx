@@ -49,6 +49,7 @@ export function AgentsClient() {
           {run && <Badge tone={isReal ? "active" : "default"}>{isReal ? t("agents.liveData") : t("agents.sampleData")}</Badge>}
         </div>
         <p className="text-dim text-sm mt-1">{t("agents.subtitle")}</p>
+        <p className="text-dim text-xs mt-1">{t("agents.notExecuted")}</p>
       </div>
 
       <Card className="p-5">
