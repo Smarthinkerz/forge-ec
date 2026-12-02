@@ -19,7 +19,10 @@ export async function runAgentAction(level: AutonomyLevel): Promise<{ run: Agent
     const authz = await authorize("agent.configure", { allowSignedOutDemo: true });
     if (!authz.allowed) { level = "suggest"; downgraded = true; }
   }
-  const { snapshots, isReal } = await getAgentSnapshots();
+  const { snapshots, isReal, failed } = await getAgentSnapshots();
+  // The campaign data could not be read: fail the run (the screen shows a
+  // translated error) instead of recommending from nothing or from samples.
+  if (failed) throw new Error("Could not load campaign data.");
   const run = runAgent(snapshots, level);
 
   // Audit of approved recommendations when configured. A failed write does
