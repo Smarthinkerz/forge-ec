@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -11,40 +11,69 @@ import type { Insight } from "@/lib/analytics-engine/insights";
 import { formatMoney } from "@/lib/utils/format";
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 
+export type PanelSources = { forecast: boolean; attribution: boolean; insights: boolean };
+
+/** live: every panel is the org's data; sample: none is; mixed: some are. */
+export function dataState(real: PanelSources): "live" | "sample" | "mixed" {
+  const v = [real.forecast, real.attribution, real.insights];
+  return v.every(Boolean) ? "live" : v.some(Boolean) ? "mixed" : "sample";
+}
+
+/** Shown instead of the dashboard when the org's data could not be read. */
+export function AnalyticsLoadError() {
+  const t = useT();
+  return (
+    <div className="space-y-6 animate-fade-up">
+      <h1 className="text-2xl font-semibold tracking-tight">{t("analytics.title")}</h1>
+      <Card className="p-5"><p role="alert" className="text-sm text-neg">{t("analytics.loadFailed")}</p></Card>
+    </div>
+  );
+}
+
 const MODEL_IDS: AttributionModel[] = ["last", "first", "linear", "position", "time_decay"];
 
 export function AnalyticsClient({
-  journeys, forecast, ltv, cac, ltvCac, ga4, insights, isReal,
+  journeys, forecast, ltv, cac, ltvCac, ga4, insights, real,
 }: {
   journeys: Journey[]; forecast: ForecastPoint[]; ltv: number; cac: number; ltvCac: number;
-  ga4: { sessions: number; engagementRate: number; source: string }; insights: Insight[]; isReal: boolean;
+  ga4: { sessions: number; engagementRate: number; source: string }; insights: Insight[];
+  real: PanelSources;
 }) {
   const t = useT();
   const [model, setModel] = useState<AttributionModel>("position");
   const attribution = useMemo(() => attribute(journeys, model), [journeys, model]);
   const maxCredit = Math.max(...attribution.channels.map((c) => c.creditedRevenue), 1);
   const firstProjected = forecast.find((f) => f.projected)?.date;
+  const state = dataState(real);
+  // Per panel sample badge, only needed when the header does not already say
+  // that everything is sample data.
+  const sampleTag = (isReal: boolean) =>
+    state !== "sample" && !isReal ? <Badge tone="default">{t("agents.sampleData")}</Badge> : null;
 
   return (
     <div className="space-y-6 animate-fade-up">
       <div>
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t("analytics.title")}</h1>
-          <Badge tone={isReal ? "active" : "default"}>{isReal ? t("agents.liveData") : t("agents.sampleData")}</Badge>
+          <Badge tone={state === "live" ? "active" : "default"}>
+            {state === "live" ? t("agents.liveData") : state === "mixed" ? t("analytics.partlySample") : t("agents.sampleData")}
+          </Badge>
         </div>
-        <p className="text-dim text-sm mt-1">{isReal ? t("analytics.subtitleReal") : t("analytics.subtitleSample")}</p>
+        <p className="text-dim text-sm mt-1">
+          {state === "live" ? t("analytics.subtitleReal") : state === "mixed" ? t("analytics.subtitleMixed") : t("analytics.subtitleSample")}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kpi label={t("analytics.predictedLtv")} value={formatMoney(ltv)} />
-        <Kpi label={t("analytics.cac")} value={formatMoney(cac)} />
-        <Kpi label={t("analytics.ltvCac")} value={`${ltvCac}x`} accent={ltvCac >= 3} />
+        <Kpi label={t("analytics.predictedLtv")} value={formatMoney(ltv)} sub={t("analytics.ltvAssumed")} />
+        <Kpi label={t("analytics.cac")} value={formatMoney(cac)} tag={sampleTag(real.insights)} />
+        <Kpi label={t("analytics.ltvCac")} value={`${ltvCac}x`} accent={ltvCac >= 3} sub={t("analytics.ltvAssumed")} />
         <Kpi label={t("analytics.ga4Engagement")} value={`${Math.round(ga4.engagementRate * 100)}%`} sub={`${ga4.sessions.toLocaleString()} ${t("analytics.sessions")} · ${ga4.source}`} />
       </div>
 
       <Card className="p-5">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <h2 className="font-medium">{t("analytics.forecastTitle")}</h2>
+          <h2 className="font-medium flex items-center gap-2">{t("analytics.forecastTitle")} {sampleTag(real.forecast)}</h2>
           <span className="text-xs text-dim">{t("analytics.forecastLegend")}</span>
         </div>
         <div className="h-64 w-full">
@@ -64,7 +93,7 @@ export function AnalyticsClient({
       <div className="grid lg:grid-cols-2 gap-5">
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-            <h2 className="font-medium">{t("analytics.attribution")}</h2>
+            <h2 className="font-medium flex items-center gap-2">{t("analytics.attribution")} {sampleTag(real.attribution)}</h2>
             <select value={model} onChange={(e) => setModel(e.target.value as AttributionModel)}
               className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-1.5 outline-none">
               {MODEL_IDS.map((m) => <option key={m} value={m}>{t(`analytics.model.${m}`)}</option>)}
@@ -87,7 +116,7 @@ export function AnalyticsClient({
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-medium mb-4">{t("analytics.insightsTitle")}</h2>
+          <h2 className="font-medium mb-4 flex items-center gap-2">{t("analytics.insightsTitle")} {sampleTag(real.insights)}</h2>
           <div className="space-y-3">
             {insights.map((ins, i) => (
               <div key={i} className="border-t border-line pt-3 first:border-0 first:pt-0">
@@ -108,10 +137,10 @@ export function AnalyticsClient({
   );
 }
 
-function Kpi({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
+function Kpi({ label, value, sub, accent, tag }: { label: string; value: string; sub?: string; accent?: boolean; tag?: ReactNode }) {
   return (
     <Card className="p-5">
-      <div className="text-sm text-dim mb-2">{label}</div>
+      <div className="text-sm text-dim mb-2 flex items-center gap-2">{label} {tag}</div>
       <div className={`text-2xl font-semibold tnum ${accent ? "text-pos" : ""}`}>{value}</div>
       {sub && <div className="text-xs text-dim mt-1">{sub}</div>}
     </Card>

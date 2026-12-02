@@ -14,6 +14,15 @@ let outbound: string[] = [];
 
 let actions: typeof import("../app/(app)/agents/actions");
 let setOrg: (r?: () => Promise<OrgContext | null>) => void;
+let setDb: (db?: { from: (t: string) => unknown }) => void;
+
+// In memory analytics database with no rows: the agent uses the labeled sample.
+function emptyDb() {
+  const chain: Record<string, unknown> = {};
+  for (const m of ["select", "eq", "order", "limit"]) chain[m] = () => chain;
+  chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null });
+  return { from: () => chain };
+}
 
 const as = (role: OrgContext["role"] | null) =>
   setOrg(async () => (role ? { orgId: "11111111-1111-4111-8111-111111111111", orgName: "Acme", role } : null));
@@ -29,10 +38,13 @@ before(async () => {
   }) as typeof fetch;
   actions = await import("../app/(app)/agents/actions");
   ({ setOrgResolverForTests: setOrg } = await import("../lib/authz"));
+  ({ setAnalyticsDbForTests: setDb } = await import("../lib/analytics-engine/source"));
+  setDb(emptyDb());
 });
 
 after(() => {
   setOrg();
+  setDb();
   globalThis.fetch = realFetch;
   for (const k of ENV) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
 });
