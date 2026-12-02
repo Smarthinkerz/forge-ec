@@ -6,10 +6,11 @@ import { isAdminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { getOrgContext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authorize } from "@/lib/authz";
+import { recordAgentAudit } from "@/lib/agents/audit";
 
 const AUTONOMY_LEVELS: readonly AutonomyLevel[] = ["suggest", "supervised", "autonomous"];
 
-export async function runAgentAction(level: AutonomyLevel): Promise<{ run: AgentRun; isReal: boolean; downgraded?: boolean }> {
+export async function runAgentAction(level: AutonomyLevel): Promise<{ run: AgentRun; isReal: boolean; downgraded?: boolean; audited?: boolean }> {
   // Supervised and autonomous levels apply actions, which needs agent.configure.
   // Members without it get suggestions only.
   if (!AUTONOMY_LEVELS.includes(level)) throw new Error("Unknown autonomy level.");
@@ -21,18 +22,18 @@ export async function runAgentAction(level: AutonomyLevel): Promise<{ run: Agent
   const { snapshots, isReal } = await getAgentSnapshots();
   const run = runAgent(snapshots, level);
 
-  // Best-effort audit of auto-applied actions when configured.
+  // Audit of approved recommendations when configured. A failed write does
+  // not fail the run (nothing was executed), but it is reported to the caller.
+  let audited: boolean | undefined;
   if (isSupabaseConfigured() && isAdminConfigured() && run.applied.length) {
-    try {
-      const org = await getOrgContext();
-      if (org) {
-        const db = createAdminClient();
-        await db.from("audit_log").insert(run.applied.map((a) => ({
-          org_id: org.orgId, action: `agent.${a.type}`,
-          meta: { campaign: a.campaignName, rule: a.rule, rationale: a.rationale, toBudget: a.toBudget ?? null },
-        })));
+    const org = await getOrgContext().catch(() => null);
+    if (org) {
+      try {
+        audited = await recordAgentAudit(createAdminClient(), org.orgId, run.applied);
+      } catch {
+        audited = false;
       }
-    } catch { /* non-fatal */ }
+    }
   }
-  return { run, isReal, ...(downgraded ? { downgraded } : {}) };
+  return { run, isReal, ...(downgraded ? { downgraded } : {}), ...(audited === undefined ? {} : { audited }) };
 }
