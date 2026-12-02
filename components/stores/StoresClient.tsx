@@ -10,6 +10,7 @@ import {
   type ConnectResult, type SavedStore,
 } from "@/app/(app)/stores/actions";
 import { CREDENTIAL_FIELDS, PLATFORMS } from "@/lib/stores/fields";
+import { storeErrorText } from "@/lib/stores/errors";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { formatMoney } from "@/lib/utils/format";
 import { Store, Sparkles, CheckCircle2, AlertTriangle, Loader2, KeyRound, RefreshCw, Trash2, X } from "lucide-react";
@@ -47,7 +48,7 @@ export function StoresClient() {
       try {
         const out = await connectStore(platform, creds, { mode, save: saveCreds });
         if (out.ok) { setResult(out.result); setSelected(null); refreshSaved(); }
-        else setError(out.error);
+        else setError(storeErrorText(t, out));
       } catch {
         setError(t("stores.actionFailed"));
       }
@@ -158,7 +159,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
     try {
       const out = await resyncStore(id);
       if (out.ok) { onResult(out.result); onChange(); }
-      else setRowError(out.error || t("stores.actionFailed"));
+      else setRowError(storeErrorText(t, out));
     } catch {
       setRowError(t("stores.actionFailed"));
     } finally {
@@ -169,7 +170,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
     setBusy(id); setRowError(null);
     try {
       const out = await deleteStore(id);
-      if (!out.ok) setRowError(out.error || t("stores.actionFailed"));
+      if (!out.ok) setRowError(storeErrorText(t, out));
     } catch {
       setRowError(t("stores.actionFailed"));
     } finally {

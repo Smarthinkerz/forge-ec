@@ -70,14 +70,14 @@ test("isStoreId accepts UUIDs only", () => {
 test("connectStore with an unknown platform returns an error instead of crashing", async () => {
   // @ts-expect-error untrusted caller input
   const r = await actions.connectStore("constructor", {}, { mode: "live" });
-  assert.deepEqual(r, { ok: false, error: STORE_INVALID });
+  assert.deepEqual(r, { ok: false, error: STORE_INVALID, code: "invalid" });
   assert.deepEqual(outbound, []);
 });
 
 test("resync and delete refuse malformed store ids before the database", async () => {
-  assert.deepEqual(await actions.resyncStore("1 or 1=1"), { ok: false, error: STORE_ID_INVALID });
+  assert.deepEqual(await actions.resyncStore("1 or 1=1"), { ok: false, error: STORE_ID_INVALID, code: "notFound" });
   // @ts-expect-error untrusted caller input
-  assert.deepEqual(await actions.deleteStore({ id: 1 }), { ok: false, error: STORE_ID_INVALID });
+  assert.deepEqual(await actions.deleteStore({ id: 1 }), { ok: false, error: STORE_ID_INVALID, code: "notFound" });
   assert.deepEqual(outbound, []);
 });
 

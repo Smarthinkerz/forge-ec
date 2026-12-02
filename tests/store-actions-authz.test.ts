@@ -45,7 +45,7 @@ const liveShopify = { shop: "acme.myshopify.com", accessToken: "placeholder" };
 test("live connect is refused for signed out visitors", async () => {
   as(null);
   const r = await actions.connectStore("shopify", liveShopify, { mode: "live", save: true });
-  assert.deepEqual(r, { ok: false, error: DENY_SIGNED_OUT });
+  assert.deepEqual(r, { ok: false, error: DENY_SIGNED_OUT, code: "signedOut" });
   assert.deepEqual(outbound, []);
 });
 
@@ -53,22 +53,22 @@ for (const role of ["viewer", "editor"] as const) {
   test(`live connect is refused for a ${role}`, async () => {
     as(role);
     const r = await actions.connectStore("shopify", liveShopify, { mode: "live", save: true });
-    assert.deepEqual(r, { ok: false, error: DENY_ROLE });
+    assert.deepEqual(r, { ok: false, error: DENY_ROLE, code: "role" });
     assert.deepEqual(outbound, []);
   });
 
   test(`resync and delete are refused for a ${role}`, async () => {
     as(role);
-    assert.deepEqual(await actions.resyncStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_ROLE });
-    assert.deepEqual(await actions.deleteStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_ROLE });
+    assert.deepEqual(await actions.resyncStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_ROLE, code: "role" });
+    assert.deepEqual(await actions.deleteStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_ROLE, code: "role" });
     assert.deepEqual(outbound, []);
   });
 }
 
 test("resync and delete are refused for signed out visitors", async () => {
   as(null);
-  assert.deepEqual(await actions.resyncStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_SIGNED_OUT });
-  assert.deepEqual(await actions.deleteStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_SIGNED_OUT });
+  assert.deepEqual(await actions.resyncStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_SIGNED_OUT, code: "signedOut" });
+  assert.deepEqual(await actions.deleteStore("22222222-2222-4222-8222-222222222222"), { ok: false, error: DENY_SIGNED_OUT, code: "signedOut" });
   assert.deepEqual(outbound, []);
 });
 

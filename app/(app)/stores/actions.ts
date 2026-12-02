@@ -7,11 +7,17 @@ import { getAdapter } from "@/lib/stores/registry";
 import { encryptJSON, decryptJSON, credentialsEncryptionAvailable } from "@/lib/stores/crypto";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { authorize } from "@/lib/authz";
+import { authorize, DENY_SIGNED_OUT } from "@/lib/authz";
 import { withAiBudget } from "@/lib/ai/budget";
 import { parseOptimizeInput, parseStoreConnect, isStoreId, STORE_ID_INVALID } from "@/lib/validation/actions";
 import { createClient } from "@/lib/supabase/server";
 import { saveConnectedStore, replaceCatalog, removeStore } from "@/lib/stores/persist";
+import { storeFail, type StoreFailure } from "@/lib/stores/errors";
+
+/** Map an authorization denial to its code. */
+function authzFail(reason: string): StoreFailure {
+  return storeFail(reason === DENY_SIGNED_OUT ? "signedOut" : "role", reason);
+}
 
 const STORE_SYNC_SAVE_FAILED = "The catalog was fetched but could not be saved. Your previous catalog is unchanged. Please try again.";
 
@@ -23,7 +29,7 @@ export interface ConnectResult {
   credentialsSaved: boolean;
   mode: "live" | "sandbox";
 }
-export type ConnectOutcome = { ok: true; result: ConnectResult } | { ok: false; error: string };
+export type ConnectOutcome = { ok: true; result: ConnectResult } | StoreFailure;
 
 export interface SavedStore {
   id: string;
@@ -67,7 +73,7 @@ export async function connectStore(
   // Server actions are public endpoints: check the platform and keep only the
   // credential fields that platform uses before anything reaches an adapter.
   const parsed = parseStoreConnect(platformIn, credsInput, optsIn);
-  if (!parsed.ok) return { ok: false, error: parsed.error };
+  if (!parsed.ok) return storeFail("invalid", parsed.error);
   const platform: Platform = parsed.platform;
   const opts = { mode: parsed.mode, save: parsed.save };
   const live = opts.mode === "live";
@@ -78,7 +84,7 @@ export async function connectStore(
   // is open to everyone but only persists for members with that permission.
   let authz = await authorize("store.connect");
   if (!authz.allowed) {
-    if (live) return { ok: false, error: authz.reason };
+    if (live) return authzFail(authz.reason);
     authz = { allowed: true, mode: "demo" };
   }
 
@@ -86,7 +92,7 @@ export async function connectStore(
   if (live) {
     const adapter = getAdapter(platform, creds);
     if (!adapter.isConfigured(creds)) {
-      return { ok: false, error: "Please fill in all required credential fields." };
+      return storeFail("credentialsMissing", "Please fill in all required credential fields.");
     }
   }
 
@@ -95,7 +101,7 @@ export async function connectStore(
     synced = await syncProducts(platform, creds);
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Connection failed.";
-    return { ok: false, error: msg.slice(0, 300) };
+    return storeFail("connectionFailed", msg.slice(0, 300));
   }
 
   const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
@@ -143,33 +149,34 @@ interface StoreRow {
 
 /** Re-pull the catalog for a saved store using its stored (encrypted) credentials. */
 export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
-  if (!isSupabaseConfigured()) return { ok: false, error: "Database not connected." };
-  if (!isStoreId(storeId)) return { ok: false, error: STORE_ID_INVALID };
+  if (!isSupabaseConfigured()) return storeFail("databaseOff", "Database not connected.");
+  if (!isStoreId(storeId)) return storeFail("notFound", STORE_ID_INVALID);
   const authz = await authorize("store.connect");
-  if (!authz.allowed) return { ok: false, error: authz.reason };
-  if (authz.mode !== "member") return { ok: false, error: "Not signed in." };
+  if (!authz.allowed) return authzFail(authz.reason);
+  if (authz.mode !== "member") return storeFail("signedOut", "Not signed in.");
   const org = authz.org;
 
   let platform: Platform;
   let creds: StoreCredentials | null;
   try {
     const supabase = await createClient();
-    const { data: s } = await supabase
-      .from("stores").select("platform, credentials_enc").eq("id", storeId).eq("org_id", org.orgId).single();
-    if (!s) return { ok: false, error: "Store not found." };
+    const { data: s, error } = await supabase
+      .from("stores").select("platform, credentials_enc").eq("id", storeId).eq("org_id", org.orgId).maybeSingle();
+    if (error) return storeFail("loadFailed", "Could not load store.");
+    if (!s) return storeFail("notFound", "Store not found.");
     const row = s as Pick<StoreRow, "platform" | "credentials_enc">;
     platform = row.platform;
     creds = decryptJSON<StoreCredentials>(row.credentials_enc);
   } catch {
-    return { ok: false, error: "Could not load store." };
+    return storeFail("loadFailed", "Could not load store.");
   }
-  if (!creds) return { ok: false, error: "No saved credentials (or encryption key changed). Reconnect to re-enable sync." };
+  if (!creds) return storeFail("noCredentials", "No saved credentials (or encryption key changed). Reconnect to re-enable sync.");
 
   let synced;
   try {
     synced = await syncProducts(platform, creds);
   } catch (e) {
-    return { ok: false, error: (e instanceof Error ? e.message : "Sync failed.").slice(0, 300) };
+    return storeFail("syncFailed", (e instanceof Error ? e.message : "Sync failed.").slice(0, 300));
   }
 
   let saved = false;
@@ -179,18 +186,18 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
     saved = false;
   }
   // The catalog was fetched but not stored; the previous catalog is kept.
-  if (!saved) return { ok: false, error: STORE_SYNC_SAVE_FAILED };
+  if (!saved) return storeFail("syncSaveFailed", STORE_SYNC_SAVE_FAILED);
 
   const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted: true, credentialsSaved: true, mode: "live" } };
 }
 
 /** Remove a saved store and its products. */
-export async function deleteStore(storeId: string): Promise<{ ok: boolean; error?: string }> {
+export async function deleteStore(storeId: string): Promise<{ ok: true } | { ok: false; error?: string; code?: StoreFailure["code"] }> {
   if (!isSupabaseConfigured()) return { ok: false };
-  if (!isStoreId(storeId)) return { ok: false, error: STORE_ID_INVALID };
+  if (!isStoreId(storeId)) return storeFail("notFound", STORE_ID_INVALID);
   const authz = await authorize("store.connect");
-  if (!authz.allowed) return { ok: false, error: authz.reason };
+  if (!authz.allowed) return authzFail(authz.reason);
   if (authz.mode !== "member") return { ok: false };
   const org = authz.org;
   try {
