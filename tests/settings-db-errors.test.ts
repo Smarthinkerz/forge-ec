@@ -42,6 +42,7 @@ test("an API key that could not be stored is not handed out", async () => {
   assert.equal(r.key, "");
   assert.equal(r.persisted, false);
   assert.equal(r.error, validation.KEY_SAVE_FAILED);
+  assert.equal(r.code, "keySaveFailed");
   // The only request went to the placeholder host, which the stub refused.
   assert.ok(outbound.length > 0);
   assert.ok(outbound.every((u) => u.startsWith("https://placeholder.invalid/")));
@@ -49,7 +50,7 @@ test("an API key that could not be stored is not handed out", async () => {
 
 test("a branding update that fails is reported, not shown as sandbox", async () => {
   const r = await settings.saveBrandingAction("Acme", "#ff6b2c");
-  assert.deepEqual(r, { ok: false, error: validation.BRANDING_SAVE_FAILED });
+  assert.deepEqual(r, { ok: false, error: validation.BRANDING_SAVE_FAILED, code: "brandingSaveFailed" });
   assert.ok(outbound.every((u) => u.startsWith("https://placeholder.invalid/")));
 });
 
