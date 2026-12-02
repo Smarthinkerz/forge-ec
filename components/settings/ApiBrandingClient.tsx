@@ -5,14 +5,15 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
+import type { BrandingState } from "@/lib/settings/branding";
 import { generateKeyAction, saveBrandingAction } from "@/app/(app)/settings/actions";
 import { Key, Loader2, Copy, Check, Palette, ExternalLink } from "lucide-react";
 
-export function ApiBrandingClient() {
+export function ApiBrandingClient({ branding }: { branding: BrandingState }) {
   return (
     <div className="space-y-6">
       <ApiKeys />
-      <Branding />
+      <Branding initial={branding} />
     </div>
   );
 }
@@ -74,10 +75,11 @@ function ApiKeys() {
   );
 }
 
-function Branding() {
+function Branding({ initial }: { initial: BrandingState }) {
   const t = useT();
-  const [name, setName] = useState("Acme Growth");
-  const [accent, setAccent] = useState("#ff6b2c");
+  // Starts from the org's saved branding (or the sample brand in demo mode).
+  const [name, setName] = useState(initial.brandName);
+  const [accent, setAccent] = useState(initial.brandAccent);
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<string | null>(null);
 
@@ -95,6 +97,7 @@ function Branding() {
   return (
     <Card className="p-5">
       <h2 className="font-medium flex items-center gap-2 mb-3"><Palette className="h-4 w-4 text-forge" /> {t("settings.whiteLabel")}</h2>
+      {initial.unavailable && <p role="alert" className="text-sm text-neg mb-3">{t("settings.brandingLoadFailed")}</p>}
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-3">
           <label className="block text-xs text-dim">{t("settings.brandName")}
