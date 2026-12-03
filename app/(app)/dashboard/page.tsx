@@ -78,12 +78,16 @@ export default async function DashboardPage() {
             <h2 className="font-medium flex items-center gap-2"><Leaf className="h-4 w-4 text-pos" /> {t(locale, "dash.sustainability")}</h2>
             <p className="text-dim text-sm mt-1">{t(locale, "dash.sustainabilityDesc")}</p>
           </div>
-          <div className="text-right">
-            <div className="tnum text-2xl font-semibold">{sus.rating}</div>
-            <div className="text-xs text-dim">{sus.gPerConversion} {t(locale, "dash.perConversion")}</div>
-          </div>
+          {impressions > 0 && (
+            <div className="text-right">
+              <div className="tnum text-2xl font-semibold">{sus.rating}</div>
+              <div className="text-xs text-dim">{sus.gPerConversion} {t(locale, "dash.perConversion")}</div>
+            </div>
+          )}
         </div>
-        <p className="text-xs text-forge mt-3">{sus.suggestions[0]}</p>
+        {impressions > 0
+          ? <p className="text-xs text-forge mt-3">{t(locale, `sus.tip.${sus.tips[0]}`)}</p>
+          : <p className="text-xs text-dim mt-3">{t(locale, "dash.sustainabilityNoData")}</p>}
       </Card>
 
       <Card className="p-5">
