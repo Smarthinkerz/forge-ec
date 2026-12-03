@@ -9,6 +9,13 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "dash.vsPrev": "vs previous 30 days",
+  "dash.sampleData": "sample data",
+  "dash.subtitleSample": "All channels, one operating picture. Showing sample data until your campaigns report metrics.",
+  "dash.loadFailed": "We could not load your dashboard data right now. Please try again in a few minutes.",
+  "dash.noCampaigns": "No campaign metrics in the last 30 days.",
+  "status.draft": "draft",
+  "status.ended": "ended",
   "nav.dashboard": "Dashboard",
   "nav.stores": "Stores",
   "nav.campaigns": "Campaigns",
@@ -290,6 +297,13 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "dash.vsPrev": "مقارنة بالثلاثين يومًا السابقة",
+  "dash.sampleData": "بيانات تجريبية",
+  "dash.subtitleSample": "كل القنوات في صورة تشغيلية واحدة. تُعرض بيانات تجريبية حتى تبدأ حملاتك بإرسال المقاييس.",
+  "dash.loadFailed": "تعذّر تحميل بيانات لوحة التحكم الآن. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+  "dash.noCampaigns": "لا توجد مقاييس حملات خلال آخر 30 يومًا.",
+  "status.draft": "مسودة",
+  "status.ended": "منتهية",
   "nav.dashboard": "لوحة التحكم",
   "nav.stores": "المتاجر",
   "nav.campaigns": "الحملات",
@@ -571,6 +585,13 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "dash.vsPrev": "前の30日間との比較",
+  "dash.sampleData": "サンプルデータ",
+  "dash.subtitleSample": "すべてのチャネルを一つの画面で。キャンペーンの指標が届くまではサンプルデータを表示します。",
+  "dash.loadFailed": "現在、ダッシュボードのデータを読み込めません。数分後にもう一度お試しください。",
+  "dash.noCampaigns": "過去30日間のキャンペーン指標はありません。",
+  "status.draft": "下書き",
+  "status.ended": "終了",
   "nav.dashboard": "ダッシュボード",
   "nav.stores": "ストア",
   "nav.campaigns": "キャンペーン",
