@@ -5,12 +5,12 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
-import { generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
+import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
 import type { SavedCreative } from "@/lib/creatives/saved";
 import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
 import { runABTest } from "@/lib/creative/abtest";
 import type { Creative, CreativeFormat, PerformancePrediction, ABResult } from "@/lib/creative/types";
-import { Sparkles, Loader2, FlaskConical, Bookmark, Check } from "lucide-react";
+import { Sparkles, Loader2, FlaskConical, Bookmark, Check, Archive } from "lucide-react";
 
 type GenCreative = Creative & { prediction: PerformancePrediction };
 
@@ -35,6 +35,8 @@ export function CreativeClient({
   const [savedIds, setSavedIds] = useState<Record<string, true>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
+  const [archivingId, setArchivingId] = useState<string | null>(null);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
   const [pi, setPi] = useState(0);
   const [channel, setChannel] = useState("meta");
   const [format, setFormat] = useState<CreativeFormat>("static");
@@ -74,6 +76,21 @@ export function CreativeClient({
       setSaveError("db");
     } finally {
       setSavingId(null);
+    }
+  }
+
+  async function archive(id: string) {
+    if (archivingId) return;
+    setArchivingId(id);
+    setArchiveError(null);
+    try {
+      const r = await archiveCreativeAction(id);
+      if (r.ok || r.code === "not_found") setSaved((prev) => prev.filter((x) => x.id !== id));
+      else setArchiveError(r.code === "role" ? "creative.archiveRole" : r.code === "signed_out" ? "creative.saveSignedOut" : "creative.archiveFailed");
+    } catch {
+      setArchiveError("creative.archiveFailed");
+    } finally {
+      setArchivingId(null);
     }
   }
 
@@ -130,17 +147,20 @@ export function CreativeClient({
         </div>
       )}
 
-      {canSave && <SavedPanel saved={saved} loadFailed={loadFailed} />}
+      {canSave && <SavedPanel saved={saved} loadFailed={loadFailed} archivingId={archivingId} archiveError={archiveError} onArchive={archive} />}
     </div>
   );
 }
 
-function SavedPanel({ saved, loadFailed }: { saved: SavedCreative[]; loadFailed: boolean }) {
+function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }: {
+  saved: SavedCreative[]; loadFailed: boolean; archivingId: string | null; archiveError: string | null; onArchive: (id: string) => void;
+}) {
   const t = useT();
   return (
     <Card className="p-5">
       <h2 className="font-medium flex items-center gap-2"><Bookmark className="h-4 w-4 text-forge" /> {t("creative.savedTitle")}</h2>
       <p className="text-xs text-dim mt-1">{t("creative.savedNote")}</p>
+      {archiveError && <p role="alert" className="mt-3 text-sm text-red-400">{t(archiveError)}</p>}
       {loadFailed ? (
         <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.loadFailed")}</p>
       ) : saved.length === 0 ? (
@@ -153,7 +173,7 @@ function SavedPanel({ saved, loadFailed }: { saved: SavedCreative[]; loadFailed:
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.assetUrl} alt={s.headline} className="h-14 w-14 rounded-lg border border-line object-cover shrink-0" />
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium truncate">{s.headline}</span>
                   <Badge tone="draft">{t(`creative.status.${s.status}`)}</Badge>
@@ -161,6 +181,9 @@ function SavedPanel({ saved, loadFailed }: { saved: SavedCreative[]; loadFailed:
                 <p className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
                 <p className="text-xs text-dim mt-0.5 capitalize">{s.format} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
               </div>
+              <Button variant="ghost" onClick={() => onArchive(s.id)} disabled={archivingId !== null} aria-label={`${t("creative.archive")}: ${s.headline}`}>
+                {archivingId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />} {t("creative.archive")}
+              </Button>
             </li>
           ))}
         </ul>
