@@ -5,10 +5,10 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
-import { draftCampaignAction, launchCampaignAction } from "@/app/(app)/campaigns/actions";
+import { draftCampaignAction, launchCampaignAction, setCampaignPausedAction } from "@/app/(app)/campaigns/actions";
 import { allocateBudget, type Allocation } from "@/lib/campaigns/allocate";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
-import type { LaunchedCampaign } from "@/lib/campaigns/service";
+import type { CampaignView } from "@/lib/campaigns/list";
 import { formatMoney, formatCompact } from "@/lib/utils/format";
 import { Sparkles, Rocket, Loader2, Wand2, Pause, Play, TrendingUp } from "lucide-react";
 
@@ -17,14 +17,16 @@ const CHANNELS: { id: AdChannel; label: string }[] = [
   { id: "pinterest", label: "Pinterest" }, { id: "amazon", label: "Amazon" },
 ];
 
-type LiveCampaign = LaunchedCampaign & { persisted?: boolean; paused?: boolean };
+type LiveCampaign = CampaignView;
 
-export function CampaignsClient() {
+export function CampaignsClient({ initial = [], loadFailed = false }: { initial?: CampaignView[]; loadFailed?: boolean }) {
   const t = useT();
   const [text, setText] = useState(t("campaigns.defaultPrompt"));
   const [channel, setChannel] = useState<AdChannel>("meta");
   const [draft, setDraft] = useState<CampaignDraft | null>(null);
-  const [campaigns, setCampaigns] = useState<LiveCampaign[]>([]);
+  const [campaigns, setCampaigns] = useState<LiveCampaign[]>(initial);
+  const [pauseError, setPauseError] = useState(false);
+  const [pausing, startPause] = useTransition();
   const [launchError, setLaunchError] = useState(false);
   const [draftError, setDraftError] = useState(false);
   const [drafting, startDraft] = useTransition();
@@ -44,7 +46,11 @@ export function CampaignsClient() {
     startLaunch(async () => {
       try {
         const c = await launchCampaignAction(draft);
-        setCampaigns((prev) => [c, ...prev]);
+        const view: LiveCampaign = {
+          externalId: c.dbId ?? c.externalId, dbId: c.dbId, draft: c.draft, result: c.result,
+          persisted: c.persisted, paused: false, status: "active",
+        };
+        setCampaigns((prev) => [view, ...prev]);
         setDraft(null);
       } catch {
         // Invalid draft (for example a budget of 0): keep it so the user can fix it.
@@ -52,8 +58,23 @@ export function CampaignsClient() {
       }
     });
   }
-  function togglePause(id: string) {
-    setCampaigns((prev) => prev.map((c) => (c.externalId === id ? { ...c, paused: !c.paused } : c)));
+  function applyPaused(id: string, paused: boolean) {
+    setCampaigns((prev) => prev.map((c) => (c.externalId === id ? { ...c, paused, status: paused ? "paused" : "active" } : c)));
+  }
+  function togglePause(c: LiveCampaign) {
+    const next = !c.paused;
+    setPauseError(false);
+    // Unsaved sandbox launches only exist on this screen.
+    if (!c.dbId) { applyPaused(c.externalId, next); return; }
+    const dbId = c.dbId;
+    startPause(async () => {
+      try {
+        const r = await setCampaignPausedAction(dbId, next);
+        if (r.ok) applyPaused(c.externalId, next); else setPauseError(true);
+      } catch {
+        setPauseError(true);
+      }
+    });
   }
 
   return (
@@ -100,25 +121,32 @@ export function CampaignsClient() {
         )}
       </Card>
 
+      {loadFailed && (
+        <Card className="p-5"><p role="alert" className="text-sm text-red-400">{t("campaigns.loadFailed")}</p></Card>
+      )}
+
       {campaigns.length > 0 && <BudgetAllocator campaigns={campaigns} />}
 
       {/* Launched campaigns */}
       {campaigns.length > 0 && (
         <Card className="p-5">
           <h2 className="font-medium mb-4">{t("campaigns.launched")}</h2>
+          {pauseError && <p role="alert" className="mb-3 text-sm text-red-400">{t("campaigns.pauseFailed")}</p>}
           <div className="space-y-3">
             {campaigns.map((c) => (
               <div key={c.externalId} className="rounded-xl border border-line p-4">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{c.draft.name}</span>
-                    <Badge tone={c.paused ? "paused" : "active"}>{c.paused ? t("status.paused") : t("status.active")}</Badge>
+                    <Badge tone={c.status === "active" || c.status === "paused" ? c.status : "default"}>{t(`status.${c.status}`)}</Badge>
                     <span className="text-xs text-dim capitalize">{c.draft.channel}</span>
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}
                   </div>
-                  <button onClick={() => togglePause(c.externalId)} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1">
-                    {c.paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />} {c.paused ? t("campaigns.resume") : t("campaigns.pause")}
-                  </button>
+                  {(c.status === "active" || c.status === "paused") && (
+                    <button onClick={() => togglePause(c)} disabled={pausing} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1 disabled:opacity-50">
+                      {c.paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />} {c.paused ? t("campaigns.resume") : t("campaigns.pause")}
+                    </button>
+                  )}
                 </div>
                 <div className="grid grid-cols-3 md:grid-cols-6 gap-3 text-center">
                   <Metric label={t("metric.impr")} value={formatCompact(c.result.impressions)} />
