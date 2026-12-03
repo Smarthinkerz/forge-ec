@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { persistLaunchedCampaign } from "../lib/campaigns/persist";
+import { persistLaunchedCampaign, persistLaunchedCampaignId } from "../lib/campaigns/persist";
 import type { LaunchedCampaign } from "../lib/campaigns/service";
 
 // An in memory stand in for the supabase-js query builder. It records every
@@ -64,6 +64,14 @@ test("a launch saves one campaign and its metrics", async () => {
   assert.equal(tables.metrics_daily.length, 1);
 });
 
+test("persistLaunchedCampaignId returns the saved campaign id, or null when nothing was kept", async () => {
+  const ok = fakeDb();
+  assert.equal(await persistLaunchedCampaignId(ok.db, ORG, launched), ok.tables.campaigns[0].id);
+  const bad = fakeDb({ "metrics_daily.insert": true });
+  assert.equal(await persistLaunchedCampaignId(bad.db, ORG, launched), null);
+  assert.equal(bad.tables.campaigns.length, 0);
+});
+
 test("repeat launches on the same platform reuse the org's channel row", async () => {
   const { db, tables } = fakeDb();
   await persistLaunchedCampaign(db, ORG, launched);
@@ -101,5 +109,5 @@ test("the launch action no longer upserts channels on id", async () => {
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("../app/(app)/campaigns/actions.ts", import.meta.url), "utf8");
   assert.doesNotMatch(src, /onConflict:\s*"id"/);
-  assert.match(src, /persistLaunchedCampaign\(/);
+  assert.match(src, /persistLaunchedCampaign(Id)?\(/);
 });

@@ -28,10 +28,15 @@ async function channelIdFor(db: Db, orgId: string, platform: string): Promise<st
 }
 
 export async function persistLaunchedCampaign(db: Db, orgId: string, launched: LaunchedCampaign): Promise<boolean> {
+  return (await persistLaunchedCampaignId(db, orgId, launched)) !== null;
+}
+
+/** Same as persistLaunchedCampaign, returning the saved campaign id (null when not saved). */
+export async function persistLaunchedCampaignId(db: Db, orgId: string, launched: LaunchedCampaign): Promise<string | null> {
   const { draft, result } = launched;
   try {
     const channelId = await channelIdFor(db, orgId, draft.channel);
-    if (!channelId) return false;
+    if (!channelId) return null;
     const camp = await db
       .from("campaigns")
       .insert({
@@ -41,7 +46,7 @@ export async function persistLaunchedCampaign(db: Db, orgId: string, launched: L
       })
       .select("id")
       .single();
-    if (camp.error || !camp.data) return false;
+    if (camp.error || !camp.data) return null;
     const campaignId = (camp.data as { id: string }).id;
     const metrics = await db.from("metrics_daily").insert({
       org_id: orgId, campaign_id: campaignId, date: new Date().toISOString().slice(0, 10),
@@ -51,10 +56,10 @@ export async function persistLaunchedCampaign(db: Db, orgId: string, launched: L
     if (metrics.error) {
       // Do not leave a half saved campaign behind; a retry would duplicate it.
       await db.from("campaigns").delete().eq("id", campaignId).eq("org_id", orgId);
-      return false;
+      return null;
     }
-    return true;
+    return campaignId;
   } catch {
-    return false;
+    return null;
   }
 }
