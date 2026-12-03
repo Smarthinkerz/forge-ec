@@ -48,3 +48,13 @@ test("english landing and page metadata use no dash characters", async () => {
   assert.doesNotMatch(desc![1], /[-–—]/);
   assert.doesNotMatch(desc![1], /multi.?channel ads/i);
 });
+
+test("no translation in any locale uses a dash character, hyphens included", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../lib/i18n/index.ts", import.meta.url), "utf8");
+  const offenders = src.split("\n")
+    .map((l) => l.match(/^\s*"([^"]+)":\s*"(.*)",?\s*$/))
+    .filter((m): m is RegExpMatchArray => !!m && /[‐-―−-]/.test(m[2]))
+    .map((m) => m[1]);
+  assert.deepEqual(offenders, []);
+});
