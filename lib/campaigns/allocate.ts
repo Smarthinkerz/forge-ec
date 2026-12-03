@@ -16,3 +16,40 @@ export function allocateBudget(total: number, items: AllocItem[], floorPct = 0.0
     return { id: i.id, name: i.name, recommendedDaily, delta: recommendedDaily - i.currentDaily };
   });
 }
+
+export interface PoolCampaign {
+  externalId: string;
+  status: "active" | "paused" | "draft" | "ended";
+  paused: boolean;
+  draft: { name: string; budgetDaily: number; currency: string };
+  result: { roas: number };
+}
+
+export interface AllocationPool {
+  /** Currency of every campaign in the pool; null when nothing is active. */
+  currency: string | null;
+  items: AllocItem[];
+  /** Active campaigns left out because they spend in another currency. */
+  otherCurrencyCount: number;
+}
+
+/**
+ * Picks the campaigns the budget split covers: only active ones (paused,
+ * draft and ended campaigns do not spend), and only in one currency, since
+ * daily budgets in different currencies cannot be added. The currency with
+ * the most active campaigns wins; ties go to the newest campaign's currency.
+ */
+export function allocationPool(campaigns: PoolCampaign[]): AllocationPool {
+  const active = campaigns.filter((c) => c.status === "active" && !c.paused);
+  if (active.length === 0) return { currency: null, items: [], otherCurrencyCount: 0 };
+  const counts = new Map<string, number>();
+  for (const c of active) counts.set(c.draft.currency, (counts.get(c.draft.currency) ?? 0) + 1);
+  let currency = active[0].draft.currency;
+  for (const [cur, n] of counts) if (n > (counts.get(currency) ?? 0)) currency = cur;
+  const inPool = active.filter((c) => c.draft.currency === currency);
+  return {
+    currency,
+    items: inPool.map((c) => ({ id: c.externalId, name: c.draft.name, roas: c.result.roas, currentDaily: c.draft.budgetDaily })),
+    otherCurrencyCount: active.length - inPool.length,
+  };
+}
