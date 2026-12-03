@@ -1,9 +1,9 @@
 "use server";
 import { withAiBudget } from "@/lib/ai/budget";
 import { generateCreative } from "@/lib/creative/generate";
-import { parseCreativeInput } from "@/lib/validation/actions";
+import { parseCreativeInput, isStoreId as isUuid } from "@/lib/validation/actions";
 import { authorize, DENY_ROLE } from "@/lib/authz";
-import { creativesDb, insertCreative, parseSaveCreative, type SavedCreative } from "@/lib/creatives/saved";
+import { archiveCreative, creativesDb, insertCreative, parseSaveCreative, type SavedCreative } from "@/lib/creatives/saved";
 
 /**
  * Generates one ad creative. Arguments are untrusted: channel and format must
@@ -41,6 +41,26 @@ export async function saveCreativeAction(input: unknown): Promise<SaveCreativeRe
   if (authz.mode === "demo") return { ok: false, code: "demo" };
   try {
     return { ok: true, creative: await insertCreative(await creativesDb(), authz.org.orgId, parsed.input) };
+  } catch {
+    return { ok: false, code: "db" };
+  }
+}
+
+export type ArchiveCreativeResult =
+  | { ok: true }
+  | { ok: false; code: "invalid" | "demo" | "signed_out" | "role" | "not_found" | "db" };
+
+/**
+ * Archives a saved creative so it leaves the studio list. Needs creative.edit
+ * and only touches the signed in org's rows. In demo mode nothing is stored.
+ */
+export async function archiveCreativeAction(idIn: unknown): Promise<ArchiveCreativeResult> {
+  if (!isUuid(idIn)) return { ok: false, code: "invalid" };
+  const authz = await authorize("creative.edit");
+  if (!authz.allowed) return { ok: false, code: authz.reason === DENY_ROLE ? "role" : "signed_out" };
+  if (authz.mode === "demo") return { ok: false, code: "demo" };
+  try {
+    return (await archiveCreative(await creativesDb(), authz.org.orgId, idIn)) ? { ok: true } : { ok: false, code: "not_found" };
   } catch {
     return { ok: false, code: "db" };
   }

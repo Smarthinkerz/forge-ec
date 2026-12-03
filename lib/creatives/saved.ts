@@ -98,6 +98,22 @@ export async function insertCreative(db: QueryDb, orgId: string, input: SaveCrea
   return toSavedCreative(data as SavedCreativeRow);
 }
 
+/**
+ * Archives a saved creative, scoped to the org. Already archived rows are left
+ * alone. Returns true only when a row was updated. Throws on a database error.
+ */
+export async function archiveCreative(db: QueryDb, orgId: string, id: string): Promise<boolean> {
+  const { data, error } = await db
+    .from("creatives")
+    .update({ status: "archived" })
+    .eq("id", id)
+    .eq("org_id", orgId)
+    .neq("status", "archived")
+    .select("id");
+  if (error) throw new Error(`creatives: ${error.message ?? "update failed"}`);
+  return Array.isArray(data) && data.length > 0;
+}
+
 // Tests replace the request scoped client with an in memory fake.
 let dbForTests: QueryDb | null = null;
 export function setCreativesDbForTests(db?: QueryDb): void { dbForTests = db ?? null; }
