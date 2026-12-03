@@ -7,17 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import { generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
 import type { SavedCreative } from "@/lib/creatives/saved";
+import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
 import { runABTest } from "@/lib/creative/abtest";
 import type { Creative, CreativeFormat, PerformancePrediction, ABResult } from "@/lib/creative/types";
 import { Sparkles, Loader2, FlaskConical, Bookmark, Check } from "lucide-react";
 
 type GenCreative = Creative & { prediction: PerformancePrediction };
 
-const PRODUCTS = [
-  { title: "Merino Wool Crew Sweater", description: "Soft, breathable everyday knit.", price: "$89" },
-  { title: "Trailrunner GTX Shoes", description: "All-terrain waterproof running shoe.", price: "$145" },
-  { title: "Ceramic Pour-Over Set", description: "Single-origin brewing, café at home.", price: "$54" },
-];
 const CHANNELS = ["meta", "google", "tiktok", "pinterest", "amazon"];
 const FORMATS: CreativeFormat[] = ["static", "carousel", "video", "ugc"];
 
@@ -27,8 +23,12 @@ const SAVE_ERROR_KEY: Record<SaveError, string> = {
   role: "creative.saveRole", signed_out: "creative.saveSignedOut",
 };
 
-export function CreativeClient({ initialSaved = [], loadFailed = false, canSave = false }: {
+export function CreativeClient({
+  initialSaved = [], loadFailed = false, canSave = false,
+  products = SAMPLE_PRODUCTS, sampleProducts = true, productsFailed = false,
+}: {
   initialSaved?: SavedCreative[]; loadFailed?: boolean; canSave?: boolean;
+  products?: StudioProduct[]; sampleProducts?: boolean; productsFailed?: boolean;
 }) {
   const t = useT();
   const [saved, setSaved] = useState<SavedCreative[]>(initialSaved);
@@ -44,7 +44,8 @@ export function CreativeClient({ initialSaved = [], loadFailed = false, canSave 
   const [failed, setFailed] = useState(false);
 
   function generate() {
-    const p = PRODUCTS[pi];
+    const p = products[pi] ?? products[0];
+    if (!p) return;
     setFailed(false);
     start(async () => {
       try {
@@ -94,7 +95,7 @@ export function CreativeClient({ initialSaved = [], loadFailed = false, canSave 
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs text-dim">{t("creative.product")}
             <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
-              {PRODUCTS.map((p, i) => <option key={p.title} value={i}>{p.title}</option>)}
+              {products.map((p, i) => <option key={`${i}-${p.title}`} value={i}>{p.title}{p.price ? ` · ${p.price}` : ""}</option>)}
             </select>
           </label>
           <label className="text-xs text-dim">{t("creative.channel")}
@@ -112,6 +113,8 @@ export function CreativeClient({ initialSaved = [], loadFailed = false, canSave 
             <Button variant="ghost" onClick={runTest}><FlaskConical className="h-4 w-4" /> {t("creative.runAb")}</Button>
           )}
         </div>
+        {sampleProducts && !productsFailed && <p className="mt-3 text-xs text-dim">{t("creative.sampleProducts")}</p>}
+        {productsFailed && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.productsFailed")}</p>}
         {failed && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.generateFailed")}</p>}
       </Card>
 
