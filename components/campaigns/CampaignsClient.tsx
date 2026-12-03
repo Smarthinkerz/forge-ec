@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import { draftCampaignAction, launchCampaignAction, setCampaignPausedAction } from "@/app/(app)/campaigns/actions";
-import { allocateBudget, type Allocation } from "@/lib/campaigns/allocate";
+import { allocateBudget, allocationPool, type Allocation, type AllocationPool } from "@/lib/campaigns/allocate";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
 import type { CampaignView } from "@/lib/campaigns/list";
 import { formatMoney, formatCompact } from "@/lib/utils/format";
@@ -25,6 +25,10 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
   const [channel, setChannel] = useState<AdChannel>("meta");
   const [draft, setDraft] = useState<CampaignDraft | null>(null);
   const [campaigns, setCampaigns] = useState<LiveCampaign[]>(initial);
+  const pool = allocationPool(campaigns);
+  // Sandbox ids come from the campaign name, so two unsaved launches of the
+  // same draft would share one. Each unsaved launch gets its own screen key.
+  const localSeq = useRef(0);
   const [pauseError, setPauseError] = useState(false);
   const [pausing, startPause] = useTransition();
   const [launchError, setLaunchError] = useState(false);
@@ -47,7 +51,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
       try {
         const c = await launchCampaignAction(draft);
         const view: LiveCampaign = {
-          externalId: c.dbId ?? c.externalId, dbId: c.dbId, draft: c.draft, result: c.result,
+          externalId: c.dbId ?? `local-${++localSeq.current}-${c.externalId}`, dbId: c.dbId, draft: c.draft, result: c.result,
           persisted: c.persisted, paused: false, status: "active",
         };
         setCampaigns((prev) => [view, ...prev]);
@@ -125,7 +129,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
         <Card className="p-5"><p role="alert" className="text-sm text-red-400">{t("campaigns.loadFailed")}</p></Card>
       )}
 
-      {campaigns.length > 0 && <BudgetAllocator campaigns={campaigns} />}
+      {pool.currency && <BudgetAllocator key={pool.items.map((i) => i.id).join(",")} pool={pool} />}
 
       {/* Launched campaigns */}
       {campaigns.length > 0 && (
@@ -174,16 +178,15 @@ function Metric({ label, value, highlight }: { label: string; value: string; hig
   );
 }
 
-function BudgetAllocator({ campaigns }: { campaigns: LiveCampaign[] }) {
+function BudgetAllocator({ pool }: { pool: AllocationPool }) {
   const t = useT();
-  const totalCurrent = campaigns.reduce((s, c) => s + c.draft.budgetDaily, 0);
+  const currency = pool.currency ?? "USD";
+  const totalCurrent = pool.items.reduce((s, i) => s + i.currentDaily, 0);
   const [total, setTotal] = useState(totalCurrent);
   const [alloc, setAlloc] = useState<Allocation[] | null>(null);
 
   function recommend() {
-    setAlloc(allocateBudget(total, campaigns.map((c) => ({
-      id: c.externalId, name: c.draft.name, roas: c.result.roas, currentDaily: c.draft.budgetDaily,
-    }))));
+    setAlloc(allocateBudget(total, pool.items));
   }
 
   return (
@@ -198,14 +201,17 @@ function BudgetAllocator({ campaigns }: { campaigns: LiveCampaign[] }) {
           <Button variant="ghost" onClick={recommend} className="text-xs py-1.5">{t("campaigns.recommendSplit")}</Button>
         </div>
       </div>
-      <p className="text-xs text-dim mb-3">{t("campaigns.allocNote")}</p>
+      <p className="text-xs text-dim mb-3">{t("campaigns.allocNote")} {t("campaigns.allocActiveOnly")}</p>
+      {pool.otherCurrencyCount > 0 && (
+        <p className="text-xs text-dim mb-3">{t("campaigns.allocOtherCurrency").replace("{currency}", currency).replace("{count}", String(pool.otherCurrencyCount))}</p>
+      )}
       {alloc && (
         <div className="space-y-1.5">
           {alloc.map((a) => (
             <div key={a.id} className="flex items-center justify-between text-sm border-t border-line pt-2">
               <span className="truncate pe-4">{a.name}</span>
               <span className="flex items-center gap-3">
-                <span className="tnum">{formatMoney(a.recommendedDaily)}</span>
+                <span className="tnum">{formatMoney(a.recommendedDaily, currency)}</span>
                 <span className={`tnum text-xs ${a.delta > 0 ? "text-pos" : a.delta < 0 ? "text-neg" : "text-dim"}`}>
                   {a.delta > 0 ? "+" : ""}{a.delta}
                 </span>
