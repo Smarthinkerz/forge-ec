@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
-import { demoSeries, demoTotals, demoCampaigns } from "@/lib/demo";
+import { getDashboard } from "@/lib/dashboard/source";
 import { formatMoney, formatCompact, pct } from "@/lib/utils/format";
 import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { TrendingUp, DollarSign, ShoppingCart, Target, Leaf } from "lucide-react";
@@ -10,7 +10,7 @@ import { sustainabilityScore } from "@/lib/sustainability";
 
 export const metadata = { title: "Dashboard · ForgeEC" };
 
-function Kpi({ icon: Icon, label, value, delta }: { icon: React.ElementType; label: string; value: string; delta?: number }) {
+function Kpi({ icon: Icon, label, value, delta, vsPrev }: { icon: React.ElementType; label: string; value: string; delta: number | null; vsPrev: string }) {
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between mb-3">
@@ -18,8 +18,8 @@ function Kpi({ icon: Icon, label, value, delta }: { icon: React.ElementType; lab
         <Icon className="h-4 w-4 text-dim" />
       </div>
       <div className="text-2xl font-semibold tnum">{value}</div>
-      {delta !== undefined && (
-        <div className={`mt-1 text-xs ${delta >= 0 ? "text-pos" : "text-neg"}`}>{pct(delta)} vs prev. 30d</div>
+      {delta !== null && (
+        <div className={`mt-1 text-xs ${delta >= 0 ? "text-pos" : "text-neg"}`}>{pct(delta)} {vsPrev}</div>
       )}
     </Card>
   );
@@ -30,22 +30,35 @@ export default async function DashboardPage() {
   const lc = jar.get("locale")?.value;
   const locale: Locale = isLocale(lc) ? lc : DEFAULT_LOCALE;
 
-  const series = demoSeries(30);
-  const totals = demoTotals(series);
-  const sus = sustainabilityScore({ channel: "meta", impressions: 1_200_000, conversions: totals.conversions });
+  const source = await getDashboard();
+  // A database error for a real org: show an error, never sample numbers.
+  if (source.failed) {
+    return (
+      <div className="space-y-6 animate-fade-up">
+        <h1 className="text-2xl font-semibold tracking-tight">{t(locale, "dash.title")}</h1>
+        <Card className="p-5"><p role="alert" className="text-sm text-neg">{t(locale, "dash.loadFailed")}</p></Card>
+      </div>
+    );
+  }
+  const { series, totals, deltas, campaigns, impressions, mainChannel } = source.data;
+  const vsPrev = t(locale, "dash.vsPrev");
+  const sus = sustainabilityScore({ channel: mainChannel, impressions, conversions: totals.conversions });
 
   return (
     <div className="space-y-6 animate-fade-up">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t(locale, "dash.title")}</h1>
-        <p className="text-dim text-sm mt-1">{t(locale, "dash.subtitle")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
+          {t(locale, "dash.title")}
+          {!source.isReal && <Badge tone="draft">{t(locale, "dash.sampleData")}</Badge>}
+        </h1>
+        <p className="text-dim text-sm mt-1">{t(locale, source.isReal ? "dash.subtitle" : "dash.subtitleSample")}</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kpi icon={TrendingUp} label={t(locale, "kpi.roas")} value={`${totals.roas}x`} delta={12.4} />
-        <Kpi icon={DollarSign} label={t(locale, "kpi.spend")} value={formatMoney(totals.spend)} delta={-3.1} />
-        <Kpi icon={Target} label={t(locale, "kpi.revenue")} value={formatMoney(totals.revenue)} delta={18.9} />
-        <Kpi icon={ShoppingCart} label={t(locale, "kpi.conversions")} value={formatCompact(totals.conversions)} delta={9.7} />
+        <Kpi icon={TrendingUp} label={t(locale, "kpi.roas")} value={`${totals.roas}x`} delta={deltas.roas} vsPrev={vsPrev} />
+        <Kpi icon={DollarSign} label={t(locale, "kpi.spend")} value={formatMoney(totals.spend)} delta={deltas.spend} vsPrev={vsPrev} />
+        <Kpi icon={Target} label={t(locale, "kpi.revenue")} value={formatMoney(totals.revenue)} delta={deltas.revenue} vsPrev={vsPrev} />
+        <Kpi icon={ShoppingCart} label={t(locale, "kpi.conversions")} value={formatCompact(totals.conversions)} delta={deltas.conversions} vsPrev={vsPrev} />
       </div>
 
       <Card className="p-5">
@@ -88,7 +101,10 @@ export default async function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {demoCampaigns.map((c) => (
+              {campaigns.length === 0 && (
+                <tr><td colSpan={6} className="py-3 text-dim">{t(locale, "dash.noCampaigns")}</td></tr>
+              )}
+              {campaigns.map((c) => (
                 <tr key={c.name} className="border-b border-line/60 last:border-0">
                   <td className="py-3 pe-4">{c.name}</td>
                   <td className="py-3 capitalize text-dim">{c.channel}</td>
