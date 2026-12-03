@@ -9,6 +9,10 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "sus.tip.shift_channel": "Shift some budget to lower carbon channels (search or display) for prospecting.",
+  "sus.tip.tighten_targeting": "Tighten targeting to cut wasted impressions per conversion.",
+  "sus.tip.schedule_clean_hours": "Schedule more delivery in hours and regions with lower grid carbon intensity.",
+  "dash.sustainabilityNoData": "No impressions reported in the last 30 days, so there is no estimate yet.",
   "dash.vsPrev": "vs previous 30 days",
   "dash.sampleData": "sample data",
   "dash.subtitleSample": "All channels, one operating picture. Showing sample data until your campaigns report metrics.",
@@ -297,6 +301,10 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "sus.tip.shift_channel": "انقل جزءًا من الميزانية إلى قنوات أقل كربونًا (البحث أو الإعلانات المصورة) لجذب عملاء جدد.",
+  "sus.tip.tighten_targeting": "حسّن الاستهداف لتقليل مرات الظهور المهدرة لكل تحويل.",
+  "sus.tip.schedule_clean_hours": "جدول مزيدًا من العرض في الساعات والمناطق ذات الكثافة الكربونية الأقل لشبكة الكهرباء.",
+  "dash.sustainabilityNoData": "لم تُسجَّل مرات ظهور خلال آخر 30 يومًا، لذلك لا يوجد تقدير بعد.",
   "dash.vsPrev": "مقارنة بالثلاثين يومًا السابقة",
   "dash.sampleData": "بيانات تجريبية",
   "dash.subtitleSample": "كل القنوات في صورة تشغيلية واحدة. تُعرض بيانات تجريبية حتى تبدأ حملاتك بإرسال المقاييس.",
@@ -585,6 +593,10 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "sus.tip.shift_channel": "新規顧客向けの予算の一部を、炭素排出の少ないチャネル（検索またはディスプレイ）に移しましょう。",
+  "sus.tip.tighten_targeting": "ターゲティングを絞り込み、コンバージョンあたりの無駄なインプレッションを減らしましょう。",
+  "sus.tip.schedule_clean_hours": "電力網の炭素強度が低い時間帯と地域での配信を増やしましょう。",
+  "dash.sustainabilityNoData": "過去30日間のインプレッションが報告されていないため、まだ推定できません。",
   "dash.vsPrev": "前の30日間との比較",
   "dash.sampleData": "サンプルデータ",
   "dash.subtitleSample": "すべてのチャネルを一つの画面で。キャンペーンの指標が届くまではサンプルデータを表示します。",
