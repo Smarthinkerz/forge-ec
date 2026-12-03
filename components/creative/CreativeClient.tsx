@@ -5,10 +5,11 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
-import { generateCreativeAction } from "@/app/(app)/creative/actions";
+import { generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
+import type { SavedCreative } from "@/lib/creatives/saved";
 import { runABTest } from "@/lib/creative/abtest";
 import type { Creative, CreativeFormat, PerformancePrediction, ABResult } from "@/lib/creative/types";
-import { Sparkles, Loader2, FlaskConical } from "lucide-react";
+import { Sparkles, Loader2, FlaskConical, Bookmark, Check } from "lucide-react";
 
 type GenCreative = Creative & { prediction: PerformancePrediction };
 
@@ -20,8 +21,20 @@ const PRODUCTS = [
 const CHANNELS = ["meta", "google", "tiktok", "pinterest", "amazon"];
 const FORMATS: CreativeFormat[] = ["static", "carousel", "video", "ugc"];
 
-export function CreativeClient() {
+type SaveError = Exclude<SaveCreativeResult, { ok: true }>["code"];
+const SAVE_ERROR_KEY: Record<SaveError, string> = {
+  invalid: "creative.saveFailed", demo: "creative.saveFailed", db: "creative.saveFailed",
+  role: "creative.saveRole", signed_out: "creative.saveSignedOut",
+};
+
+export function CreativeClient({ initialSaved = [], loadFailed = false, canSave = false }: {
+  initialSaved?: SavedCreative[]; loadFailed?: boolean; canSave?: boolean;
+}) {
   const t = useT();
+  const [saved, setSaved] = useState<SavedCreative[]>(initialSaved);
+  const [savedIds, setSavedIds] = useState<Record<string, true>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [pi, setPi] = useState(0);
   const [channel, setChannel] = useState("meta");
   const [format, setFormat] = useState<CreativeFormat>("static");
@@ -42,6 +55,25 @@ export function CreativeClient() {
         setFailed(true);
       }
     });
+  }
+
+  async function save(c: GenCreative) {
+    if (savingId || savedIds[c.id]) return;
+    setSavingId(c.id);
+    setSaveError(null);
+    try {
+      const r = await saveCreativeAction({ headline: c.copy.headline, body: c.copy.body, format: c.format, assetUrl: c.assetUrl ?? null });
+      if (r.ok) {
+        setSaved((prev) => [r.creative, ...prev.filter((x) => x.id !== r.creative.id)]);
+        setSavedIds((prev) => ({ ...prev, [c.id]: true }));
+      } else {
+        setSaveError(r.code);
+      }
+    } catch {
+      setSaveError("db");
+    } finally {
+      setSavingId(null);
+    }
   }
 
   function runTest() {
@@ -85,16 +117,58 @@ export function CreativeClient() {
 
       {ab && <ABPanel ab={ab} />}
 
+      {saveError && <Card className="p-4"><p role="alert" className="text-sm text-red-400">{t(SAVE_ERROR_KEY[saveError])}</p></Card>}
+
       {creatives.length > 0 && (
         <div className="grid md:grid-cols-2 gap-5">
-          {creatives.map((c) => <CreativeCard key={c.id} c={c} />)}
+          {creatives.map((c) => (
+            <CreativeCard key={c.id} c={c} canSave={canSave} saving={savingId === c.id} isSaved={!!savedIds[c.id]} onSave={() => save(c)} />
+          ))}
         </div>
       )}
+
+      {canSave && <SavedPanel saved={saved} loadFailed={loadFailed} />}
     </div>
   );
 }
 
-function CreativeCard({ c }: { c: GenCreative }) {
+function SavedPanel({ saved, loadFailed }: { saved: SavedCreative[]; loadFailed: boolean }) {
+  const t = useT();
+  return (
+    <Card className="p-5">
+      <h2 className="font-medium flex items-center gap-2"><Bookmark className="h-4 w-4 text-forge" /> {t("creative.savedTitle")}</h2>
+      <p className="text-xs text-dim mt-1">{t("creative.savedNote")}</p>
+      {loadFailed ? (
+        <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.loadFailed")}</p>
+      ) : saved.length === 0 ? (
+        <p className="mt-3 text-sm text-dim">{t("creative.savedEmpty")}</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line/60">
+          {saved.map((s) => (
+            <li key={s.id} className="py-3 flex gap-3">
+              {s.assetUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.assetUrl} alt={s.headline} className="h-14 w-14 rounded-lg border border-line object-cover shrink-0" />
+              )}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium truncate">{s.headline}</span>
+                  <Badge tone="draft">{t(`creative.status.${s.status}`)}</Badge>
+                </div>
+                <p className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
+                <p className="text-xs text-dim mt-0.5 capitalize">{s.format} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
+  c: GenCreative; canSave: boolean; saving: boolean; isSaved: boolean; onSave: () => void;
+}) {
   const t = useT();
   return (
     <Card className="p-5">
@@ -118,6 +192,14 @@ function CreativeCard({ c }: { c: GenCreative }) {
           {c.prediction.reasoning.slice(0, 4).map((r, i) => <li key={i}>• {r}</li>)}
         </ul>
       </div>
+      {canSave && (
+        <div className="mt-3">
+          <Button variant="ghost" onClick={onSave} disabled={saving || isSaved}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+            {" "}{isSaved ? t("creative.savedBadge") : t("creative.save")}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }
