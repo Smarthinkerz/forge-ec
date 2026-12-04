@@ -1,6 +1,7 @@
 "use server";
 import { withAiBudget } from "@/lib/ai/budget";
 import { generateCreative } from "@/lib/creative/generate";
+import { getCreativeBrand } from "@/lib/creative/org-brand";
 import { parseCreativeInput, isStoreId as isUuid } from "@/lib/validation/actions";
 import { authorize, DENY_ROLE } from "@/lib/authz";
 import { archiveCreative, creativesDb, insertCreative, parseSaveCreative, type SavedCreative } from "@/lib/creatives/saved";
@@ -8,13 +9,16 @@ import { archiveCreative, creativesDb, insertCreative, parseSaveCreative, type S
 /**
  * Generates one ad creative. Arguments are untrusted: channel and format must
  * be known values, text is clipped, and any caller supplied brand profile is
- * dropped (the default brand is used).
+ * dropped. The brand comes from the signed in org's saved branding on the
+ * server (the sample brand in demo mode).
  */
 export async function generateCreativeAction(input: unknown) {
   const parsed = parseCreativeInput(input);
   if (!parsed.ok) throw new Error(parsed.error);
   const i = parsed.input;
+  const brand = await getCreativeBrand();
   return withAiBudget(() => generateCreative({
+    brand,
     productTitle: i.productTitle,
     productDescription: i.productDescription,
     price: i.price || undefined,
