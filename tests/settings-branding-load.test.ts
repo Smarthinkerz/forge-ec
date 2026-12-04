@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadBranding, getBranding, DEFAULT_ACCENT } from "../lib/settings/branding";
 import { t } from "../lib/i18n";
+import { DEFAULT_BRAND } from "../lib/creative/brand";
 
 // In memory stand in for the supabase-js query builder. No network.
 function fakeDb(result: { data: unknown; error: { message: string } | null }) {
@@ -41,7 +42,7 @@ test("a database error is thrown, not hidden", async () => {
 
 test("demo mode keeps the sample brand", async () => {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) return; // only meaningful without a database
-  assert.deepEqual(await getBranding(), { brandName: "Acme Growth", brandAccent: DEFAULT_ACCENT });
+  assert.deepEqual(await getBranding(), { brandName: DEFAULT_BRAND.name, brandAccent: DEFAULT_ACCENT, sample: true });
 });
 
 test("settings page passes saved branding to the form and shows a translated alert on failure", () => {
@@ -53,5 +54,18 @@ test("settings page passes saved branding to the form and shows a translated ale
   assert.match(client, /initial\.unavailable && <p role="alert"/);
   for (const locale of ["en", "ar", "ja"] as const) {
     assert.notEqual(t(locale, "settings.brandingLoadFailed"), "settings.brandingLoadFailed", locale);
+  }
+});
+
+test("settings and the creative studio share one labeled sample brand", () => {
+  assert.equal(DEFAULT_ACCENT, DEFAULT_BRAND.accentColor);
+  const client = readFileSync(new URL("../components/settings/ApiBrandingClient.tsx", import.meta.url), "utf8");
+  assert.match(client, /initial\.sample && <p/);
+  const src = readFileSync(new URL("../lib/settings/branding.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /"Acme Growth"/);
+  for (const locale of ["en", "ar", "ja"] as const) {
+    const s = t(locale, "settings.sampleBrand");
+    assert.notEqual(s, "settings.sampleBrand", locale);
+    assert.doesNotMatch(s, /[\u2010-\u2015-]/, locale);
   }
 });
