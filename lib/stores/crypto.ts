@@ -7,6 +7,12 @@
 
 import crypto from "crypto";
 
+// GCM must always use the full 16 byte tag. Without authTagLength Node accepts
+// truncated tags (down to 4 bytes), which makes forging a blob far easier.
+const TAG_BYTES = 16;
+const IV_BYTES = 12;
+const VERSION = 1;
+
 function getKey(): Buffer | null {
   const raw = process.env.CREDENTIALS_ENCRYPTION_KEY;
   if (!raw || raw.trim().length === 0) return null;
@@ -21,12 +27,12 @@ export function credentialsEncryptionAvailable(): boolean {
 export function encryptJSON(value: unknown): string | null {
   const key = getKey();
   if (!key) return null;
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const iv = crypto.randomBytes(IV_BYTES);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv, { authTagLength: TAG_BYTES });
   const enc = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
   return JSON.stringify({
-    v: 1,
+    v: VERSION,
     iv: iv.toString("base64"),
     tag: tag.toString("base64"),
     data: enc.toString("base64"),
@@ -38,9 +44,14 @@ export function decryptJSON<T = unknown>(blob: string | null | undefined): T | n
   const key = getKey();
   if (!key || !blob) return null;
   try {
-    const parsed = JSON.parse(blob) as { iv: string; tag: string; data: string };
-    const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(parsed.iv, "base64"));
-    decipher.setAuthTag(Buffer.from(parsed.tag, "base64"));
+    const parsed = JSON.parse(blob) as { v?: unknown; iv?: unknown; tag?: unknown; data?: unknown };
+    if (parsed?.v !== VERSION) return null;
+    if (typeof parsed.iv !== "string" || typeof parsed.tag !== "string" || typeof parsed.data !== "string") return null;
+    const iv = Buffer.from(parsed.iv, "base64");
+    const tag = Buffer.from(parsed.tag, "base64");
+    if (iv.length !== IV_BYTES || tag.length !== TAG_BYTES) return null;
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv, { authTagLength: TAG_BYTES });
+    decipher.setAuthTag(tag);
     const dec = Buffer.concat([decipher.update(Buffer.from(parsed.data, "base64")), decipher.final()]);
     return JSON.parse(dec.toString("utf8")) as T;
   } catch {
