@@ -99,6 +99,7 @@ function Branding({ initial }: { initial: BrandingState }) {
     <Card className="p-5">
       <h2 className="font-medium flex items-center gap-2 mb-3"><Palette className="h-4 w-4 text-forge" /> {t("settings.whiteLabel")}</h2>
       {initial.unavailable && <p role="alert" className="text-sm text-neg mb-3">{t("settings.brandingLoadFailed")}</p>}
+      {initial.sample && <p className="text-xs text-dim mb-3">{t("settings.sampleBrand")}</p>}
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-3">
           <label className="block text-xs text-dim">{t("settings.brandName")}

@@ -4,8 +4,10 @@
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getOrgContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_BRAND } from "@/lib/creative/brand";
 
-export const DEFAULT_ACCENT = "#ff6b2c";
+// One sample brand for the whole app (settings and creative studio).
+export const DEFAULT_ACCENT = DEFAULT_BRAND.accentColor;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export interface BrandingState {
@@ -13,6 +15,8 @@ export interface BrandingState {
   brandAccent: string;
   /** True when the org is real but its saved branding could not be read. */
   unavailable?: boolean;
+  /** True when the sample brand is shown (demo mode or signed out). */
+  sample?: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,5 +44,5 @@ export async function getBranding(): Promise<BrandingState> {
       }
     }
   }
-  return { brandName: "Acme Growth", brandAccent: DEFAULT_ACCENT };
+  return { brandName: DEFAULT_BRAND.name, brandAccent: DEFAULT_ACCENT, sample: true };
 }
