@@ -1,6 +1,10 @@
 # ForgeEC agent status
 
-## Last run
+## Current run
+- Started: 2026-12-05 00:39 Muscat (UTC+4)
+- State: RUNNING
+
+## Previous run (2026-12-04 18:39)
 - Started: 2026-12-04 18:39 Muscat (UTC+4)
 - Finished: 2026-12-04 18:58 Muscat (UTC+4)
 - State: FINISHED
