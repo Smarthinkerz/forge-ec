@@ -1,8 +1,59 @@
 # ForgeEC agent status
 
-## Current run
+## Last run
 - Started: 2026-12-05 00:39 Muscat (UTC+4)
-- State: RUNNING
+- Finished: 2026-12-05 00:54 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: f74623a (merge of PR #57), CI green
+
+## Audited
+- No open PRs, issues or comments from Fathi at start; main 8a0ba11 CI green. npm ci, typecheck (clean), lint (0 errors, 1 warning in billing, unchanged), tests 339/339 at start, 355/355 at end, production build green, npm audit (production) 0 vulnerabilities.
+- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- lib/ai/providers/cloud.ts: no request timeout, Gemini key sent in the URL query string, unbounded provider error text, crash on unexpected response shapes.
+- lib/api/respond.ts: gate is already covered through the /api/v1 and ingest route tests (429 and 401 paths).
+- lib/security/ratelimit.ts: buckets were never removed; keys come from x-forwarded-for, so rotating that header grew memory without limit.
+
+## Fixed and merged
+1. PR #56 agent/20261205-ai-provider-hardening (b1a467b). OpenAI, Anthropic and Gemini calls now share one helper with a timeout (AI_TIMEOUT_MS, optional, default 60s, cap 300s). Gemini key moved to the x-goog-api-key header. Errors carry status plus at most 200 chars; timeouts, network failures and bad JSON get short fixed messages. 11 new tests (first for this module), fetch mocked.
+2. PR #57 agent/20261205-ratelimit-bounded (f74623a). Security: rate limiter capped at 10,000 keys per namespace (api, ai), expired buckets swept first, then least recently used dropped to 90%. An api flood cannot evict the hourly AI spend guard buckets. 5 new tests.
+- Both code only, no schema, payments or required env change; CI green on PR and on main after merge.
+
+## Verified live
+- Not verified. No live URL known and no deployment of main since 2026-06-19.
+- Local: full test suite, typecheck and production build green on each branch; GitHub CI green on both PRs and on main.
+
+## Open pull requests
+- None.
+
+## Needs Fathi
+1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
+2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
+3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
+4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
+5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
+6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note. The checkout pages (success, pending, cancelled) are English only in ar and ja.
+7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists. Plan feature names also still use hyphens ("Multi-touch attribution", "White-label / agency", "Performance-fee billing").
+8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
+9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
+10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
+11. Deploy: nothing has deployed main since June (f93561b). The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (57 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https).
+13. Production env and integrations: /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
+14. Multi instance: rate limits are in memory per instance (now bounded in size, PR #57); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
+15. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first. Until one is live, agents can only recommend, campaign pause or resume only changes the saved status, and the dashboard only fills from metrics written by sandbox launches or ingest.
+16. Product note: with Supabase configured, the landing "View demo" button leads to sign in. Decide whether to keep a public demo route.
+17. Plan limits: the settings subtitle (billing.subtitle, en, ar, ja) says "Limits are enforced across the app", but no plan limit is checked anywhere (entitlements helpers unused). Decide: enforce limits server side (subscription logic, needs your go) or change the copy.
+18. White label: branding (name, accent) saves and reloads in Settings but is not applied anywhere else (sidebar, emails, reports). The Enterprise plan lists "White-label / agency". Decide whether to apply it in the app shell next or soften the plan copy.
+19. Database migration: store adapters fetch each product description, but the products table has no description column, so it is dropped on sync and the creative studio writes ads from the title and price only. Adding products.description (text, nullable) plus storing it on sync needs a production migration.
+
+## Next steps for the next run (in order)
+1. Re check main CI and deployments; if a live URL is known, smoke test /, /login, /dashboard, /analytics, /campaigns, /creative, /stores, /settings, /agents, /auth/callback, /api-docs, /api/health, /api/v1/health.
+2. If Fathi answers item 17 (plan limits) or 18 (white label in the app shell), implement it.
+3. Tests: cover lib/supabase/middleware.ts (session refresh, redirect of signed out users from app routes) and lib/demo-analytics.ts.
+4. Security: review clientKey in lib/api/respond.ts (uses the leftmost x-forwarded-for entry); decide per host which entry is trustworthy once hosting is confirmed.
+5. Analytics: for orgs with real metrics, consider deriving average order value from their own revenue and conversions for the LTV card, keeping the other inputs labeled as assumptions.
+6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
 
 ## Previous run (2026-12-04 18:39)
 - Started: 2026-12-04 18:39 Muscat (UTC+4)
