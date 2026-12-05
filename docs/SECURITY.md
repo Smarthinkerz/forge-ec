@@ -7,6 +7,7 @@ ForgeEC is built with a SOC2-readiness posture (not a certification claim).
 - **AuthN/Z** — Supabase Auth; role-based access control (`lib/rbac`) with five roles.
 - **API auth** — Bearer API keys; only a SHA-256 hash is stored, raw key shown once. With the database connected, `/api/v1/campaigns` and `/api/v1/sustainability` answer 401 without a valid key; `/api/v1/health` stays open for uptime checks.
 - **Rate limiting** — `lib/security/ratelimit` (in-memory; Upstash-ready) applied to the public API.
+- **Client address** — `lib/security/client-ip` keys rate limits and the AI spend guard on the x-forwarded-for entry added by our own proxy (counted from the right, `TRUSTED_PROXY_HOPS`, default 1), never the client controlled leftmost entry.
 - **Input validation** — Zod on all API/webhook inputs.
 - **Webhook integrity** — billing webhook verifies an HMAC-SHA256 over the raw body (constant-time), idempotent on `event_id`.
 - **Transport/security headers** — HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy (`next.config.mjs`).

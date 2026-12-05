@@ -23,6 +23,7 @@ ANTHROPIC_API_KEY=... (or OPENAI/GEMINI)
 BILLING_PROVIDER=stripe|tap          # + STRIPE_SECRET_KEY or TAP_SECRET_KEY
 BILLING_WEBHOOK_SECRET=...
 UPSTASH_REDIS_REST_URL=... (multi-instance rate limiting)
+TRUSTED_PROXY_HOPS=1 (optional; proxies in front of the app that append to x-forwarded-for, e.g. 2 for CDN + nginx)
 ```
 Then run the preflight: `npm run preflight` (exits non-zero if core not set).
 
