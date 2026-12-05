@@ -40,7 +40,7 @@ Add an Upstash Redis plugin for rate limiting.
 idempotency (serverless has no shared memory). Webhooks work as serverless fns.
 
 ## 5. Post-deploy checks
-- `GET /api/health` → `mode: "live"`, components configured.
+- `GET /api/health` → `mode: "live"`, `coreReady: true`. For the per integration list run `npm run preflight` on the server (the public probe does not list providers).
 - Sign up → confirms profile + org + owner membership (trigger).
 - Connect a store (Shopify self-serve first), launch a sandbox campaign.
 - Register provider webhooks → `/api/webhooks/{store,billing}`; verify signatures.
