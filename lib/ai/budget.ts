@@ -65,7 +65,8 @@ export async function withAiBudget<T>(fn: () => Promise<T>): Promise<T> {
     orgId = (await getOrgContext())?.orgId ?? null;
   } else {
     const { headers } = await import("next/headers");
-    ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+    const { clientIpFromHeaders } = await import("@/lib/security/client-ip");
+    ip = clientIpFromHeaders(await headers());
   }
 
   const d = decideBudget({ realProviderConfigured, dbConfigured, orgId, ip });

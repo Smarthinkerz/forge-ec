@@ -4,9 +4,10 @@ import { rateLimit } from "@/lib/security/ratelimit";
 import { verifyApiKey } from "@/lib/api/keys";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { log } from "@/lib/observability/logger";
+import { clientIpFromHeaders } from "@/lib/security/client-ip";
 
 export function clientKey(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  return clientIpFromHeaders(req.headers);
 }
 
 export interface ApiContext { orgId: string | null; demo: boolean; }
