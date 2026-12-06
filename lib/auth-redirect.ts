@@ -29,20 +29,33 @@ export function emailRedirectUrl(appUrl: string | undefined, planRaw: unknown): 
   return u.toString();
 }
 
+/** The password reset link target (the callback, flagged as a recovery), or undefined to use the Supabase Site URL. */
+export function recoveryRedirectUrl(appUrl: string | undefined): string | undefined {
+  const base = emailRedirectUrl(appUrl, "");
+  if (!base) return undefined;
+  const u = new URL(base);
+  u.searchParams.set("flow", "recovery");
+  return u.toString();
+}
+
 export type CodeExchanger = (code: string) => Promise<{ error: unknown | null }>;
 
 /**
- * Resolve the email confirmation callback to a relative redirect path.
+ * Resolve the email confirmation or password reset callback to a relative
+ * redirect path (fixed internal paths only).
  * exchange is null when auth is not configured.
  */
 export async function resolveAuthCallback(params: URLSearchParams, exchange: CodeExchanger | null): Promise<string> {
   const code = params.get("code") ?? "";
-  if (!exchange || !code || code.length > 512) return "/login?confirm=failed";
+  const recovery = params.get("flow") === "recovery";
+  const failed = recovery ? "/forgot-password?expired=1" : "/login?confirm=failed";
+  if (!exchange || !code || code.length > 512) return failed;
   try {
     const { error } = await exchange(code);
-    if (error) return "/login?confirm=failed";
+    if (error) return failed;
   } catch {
-    return "/login?confirm=failed";
+    return failed;
   }
+  if (recovery) return "/reset-password";
   return nextAfterAuth(params.get("plan"));
 }
