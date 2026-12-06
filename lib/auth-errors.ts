@@ -15,12 +15,14 @@ export const AUTH_ERROR_CODES = [
   "passwordMismatch",
   "resetExpired",
   "samePassword",
+  "currentPasswordWrong",
+  "sessionExpired",
   "unknown",
 ] as const;
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
-export type AuthState = { error?: string; code?: AuthErrorCode; sent?: boolean } | undefined;
+export type AuthState = { error?: string; code?: AuthErrorCode; sent?: boolean; saved?: boolean } | undefined;
 
 // English fallback text, used when a client cannot translate the code.
 const FALLBACK: Record<AuthErrorCode, string> = {
@@ -36,6 +38,8 @@ const FALLBACK: Record<AuthErrorCode, string> = {
   passwordMismatch: "The two passwords do not match.",
   resetExpired: "Your reset link has expired. Please request a new one.",
   samePassword: "Please choose a password different from your current one.",
+  currentPasswordWrong: "Your current password is incorrect.",
+  sessionExpired: "Your session has expired. Please sign in again.",
   unknown: "Something went wrong. Please try again.",
 };
 
@@ -47,7 +51,7 @@ type SupabaseLikeError = { code?: string | null; status?: number | null; message
 
 // Supabase Auth sets error.code on current servers; older servers only send
 // a message, so a few well known messages are matched as a fallback.
-export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up" | "reset"): AuthErrorCode {
+export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up" | "reset" | "change"): AuthErrorCode {
   const code = String(err.code ?? "");
   const msg = String(err.message ?? "").toLowerCase();
   switch (code) {
@@ -61,7 +65,7 @@ export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up" | "reset
     case "session_not_found":
     case "session_expired":
     case "otp_expired":
-    case "flow_state_expired": return mode === "reset" ? "resetExpired" : "unknown";
+    case "flow_state_expired": return mode === "reset" ? "resetExpired" : mode === "change" ? "sessionExpired" : "unknown";
     case "email_address_invalid":
     case "email_address_not_authorized": return "invalidEmail";
     case "signup_disabled":
