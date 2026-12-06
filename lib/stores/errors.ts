@@ -6,6 +6,7 @@
 export const STORE_ERROR_CODES = [
   "invalid", "signedOut", "role", "credentialsMissing", "connectionFailed",
   "databaseOff", "notFound", "loadFailed", "noCredentials", "syncFailed", "syncSaveFailed",
+  "rateLimited",
 ] as const;
 export type StoreErrorCode = (typeof STORE_ERROR_CODES)[number];
 
