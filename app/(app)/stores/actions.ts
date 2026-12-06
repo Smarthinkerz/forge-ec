@@ -13,6 +13,7 @@ import { parseOptimizeInput, parseStoreConnect, isStoreId, STORE_ID_INVALID } fr
 import { createClient } from "@/lib/supabase/server";
 import { saveConnectedStore, replaceCatalog, removeStore } from "@/lib/stores/persist";
 import { storeFail, type StoreFailure } from "@/lib/stores/errors";
+import { allowLiveSync, STORE_RATE_LIMITED } from "@/lib/stores/limits";
 
 /** Map an authorization denial to its code. */
 function authzFail(reason: string): StoreFailure {
@@ -94,6 +95,11 @@ export async function connectStore(
     if (!adapter.isConfigured(creds)) {
       return storeFail("credentialsMissing", "Please fill in all required credential fields.");
     }
+    // Each live connect fetches the full catalog from a caller supplied store,
+    // so it is capped per organization (or per address in an open demo).
+    if (!(await allowLiveSync(authz.mode === "member" ? authz.org.orgId : null))) {
+      return storeFail("rateLimited", STORE_RATE_LIMITED);
+    }
   }
 
   let synced;
@@ -171,6 +177,7 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
     return storeFail("loadFailed", "Could not load store.");
   }
   if (!creds) return storeFail("noCredentials", "No saved credentials (or encryption key changed). Reconnect to re-enable sync.");
+  if (!(await allowLiveSync(org.orgId))) return storeFail("rateLimited", STORE_RATE_LIMITED);
 
   let synced;
   try {
