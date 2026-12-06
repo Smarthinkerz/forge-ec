@@ -6,6 +6,7 @@ import { signIn, signUp } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/Button";
 import { getPlan } from "@/lib/billing/plans";
 import { t, type Locale } from "@/lib/i18n";
+import { isAuthErrorCode } from "@/lib/auth-errors";
 
 export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEmail?: boolean; confirmFailed?: boolean; plan?: string; locale: Locale }) {
   const planId = plan === "starter" || plan === "growth" || plan === "enterprise" || plan === "free" ? plan : undefined;
@@ -56,7 +57,7 @@ export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEma
         )}
         <input name="email" type="email" required placeholder={t(locale, "auth.email")} autoComplete="email" className={input} />
         <input name="password" type="password" required placeholder={t(locale, "auth.password")} autoComplete={mode === "in" ? "current-password" : "new-password"} className={input} />
-        {state?.error && <p className="text-neg text-xs">{state.code === "rateLimited" ? t(locale, "auth.err.rateLimited") : state.error}</p>}
+        {state?.error && <p role="alert" className="text-neg text-xs">{isAuthErrorCode(state.code) ? t(locale, `auth.err.${state.code}`) : state.error}</p>}
         <Button type="submit" className="w-full">{pending ? "…" : mode === "in" ? t(locale, "landing.signIn") : t(locale, "auth.createAccount")}</Button>
       </form>
 
