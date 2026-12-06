@@ -56,7 +56,7 @@ export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEma
         )}
         <input name="email" type="email" required placeholder={t(locale, "auth.email")} autoComplete="email" className={input} />
         <input name="password" type="password" required placeholder={t(locale, "auth.password")} autoComplete={mode === "in" ? "current-password" : "new-password"} className={input} />
-        {state?.error && <p className="text-neg text-xs">{state.error}</p>}
+        {state?.error && <p className="text-neg text-xs">{state.code === "rateLimited" ? t(locale, "auth.err.rateLimited") : state.error}</p>}
         <Button type="submit" className="w-full">{pending ? "…" : mode === "in" ? t(locale, "landing.signIn") : t(locale, "auth.createAccount")}</Button>
       </form>
 
