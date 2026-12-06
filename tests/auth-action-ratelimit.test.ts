@@ -87,5 +87,6 @@ test("the form shows the translated message, with no dashes", async () => {
     assert.doesNotMatch(v, /[-–—]/, l);
   }
   const form = readFileSync("app/(auth)/login/AuthForm.tsx", "utf8");
-  assert.match(form, /state\.code === "rateLimited" \? t\(locale, "auth\.err\.rateLimited"\)/);
+  // rateLimited is one of the codes the form translates through auth.err.<code>.
+  assert.match(form, /isAuthErrorCode\(state\.code\) \? t\(locale, `auth\.err\.\$\{state\.code\}`\)/);
 });
