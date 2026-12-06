@@ -37,6 +37,22 @@ export function predictLTV(i: LTVInput): number {
   return Math.round(ltv);
 }
 
+/** Example inputs used when the org has no order data of its own. */
+export const EXAMPLE_LTV_INPUT: LTVInput = { aov: 82, purchasesPerYear: 2.4, grossMarginPct: 45, retentionRate: 0.55 };
+
+/**
+ * LTV inputs for the analytics page. When the channel totals are the org's own
+ * data with orders and revenue, the average order value comes from them;
+ * purchase frequency, margin and retention stay example assumptions (and the
+ * card says so). Sample data always uses the example inputs.
+ */
+export function ltvInputs(periods: { revenue: number; conversions: number }[], isReal: boolean): { input: LTVInput; aovFromData: boolean } {
+  const revenue = periods.reduce((s, p) => s + (Number.isFinite(p.revenue) ? p.revenue : 0), 0);
+  const orders = periods.reduce((s, p) => s + (Number.isFinite(p.conversions) ? p.conversions : 0), 0);
+  if (!isReal || orders <= 0 || revenue <= 0) return { input: EXAMPLE_LTV_INPUT, aovFromData: false };
+  return { input: { ...EXAMPLE_LTV_INPUT, aov: Math.round((revenue / orders) * 100) / 100 }, aovFromData: true };
+}
+
 export function cac(spend: number, newCustomers: number): number {
   return Math.round((spend / Math.max(1, newCustomers)) * 100) / 100;
 }
