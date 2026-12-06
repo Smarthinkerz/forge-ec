@@ -61,7 +61,13 @@ export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEma
         <Button type="submit" className="w-full">{pending ? "…" : mode === "in" ? t(locale, "landing.signIn") : t(locale, "auth.createAccount")}</Button>
       </form>
 
-      <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="mt-6 text-sm text-dim hover:text-ink transition-colors">
+      {mode === "in" && (
+        <Link href="/forgot-password" className="inline-block mt-4 text-sm text-dim hover:text-ink transition-colors">
+          {t(locale, "auth.forgot")}
+        </Link>
+      )}
+
+      <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="block mt-6 text-sm text-dim hover:text-ink transition-colors">
         {mode === "in" ? t(locale, "auth.noAccount") : t(locale, "auth.haveAccount")}
       </button>
     </div>
