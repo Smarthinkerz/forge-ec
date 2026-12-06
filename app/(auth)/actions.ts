@@ -4,14 +4,17 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { nextAfterAuth, cleanPlan, emailRedirectUrl } from "@/lib/auth-redirect";
+import { allowSignIn, allowSignUp, requestIp, AUTH_RATE_LIMITED } from "@/lib/security/auth-limits";
 
-type State = { error?: string } | undefined;
+type State = { error?: string; code?: "rateLimited" } | undefined;
 
 export async function signIn(_p: State, fd: FormData): Promise<State> {
   if (!isSupabaseConfigured()) return { error: "Auth not configured. Add Supabase keys to .env.local." };
+  const email = String(fd.get("email") ?? "").trim().slice(0, 254);
+  if (!allowSignIn(await requestIp(), email)) return { error: AUTH_RATE_LIMITED, code: "rateLimited" };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
-    email: String(fd.get("email") ?? "").trim().slice(0, 254), password: String(fd.get("password") ?? ""),
+    email, password: String(fd.get("password") ?? ""),
   });
   if (error) return { error: error.message };
   revalidatePath("/", "layout");
@@ -23,6 +26,7 @@ export async function signUp(_p: State, fd: FormData): Promise<State> {
   const password = String(fd.get("password") ?? "");
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   const plan = cleanPlan(fd.get("plan"));
+  if (!allowSignUp(await requestIp())) return { error: AUTH_RATE_LIMITED, code: "rateLimited" };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: String(fd.get("email") ?? "").trim().slice(0, 254), password,
