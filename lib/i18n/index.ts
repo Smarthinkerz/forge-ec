@@ -350,6 +350,12 @@ const en: Dict = {
   "auth.err.passwordMismatch": "The two passwords do not match.",
   "auth.err.resetExpired": "Your reset link has expired. Please request a new one.",
   "auth.err.samePassword": "Please choose a password different from your current one.",
+  "auth.err.currentPasswordWrong": "Your current password is incorrect.",
+  "auth.err.sessionExpired": "Your session has expired. Please sign in again.",
+  "settings.passwordTitle": "Password",
+  "settings.passwordSub": "Enter your current password, then choose a new one with at least 8 characters.",
+  "settings.currentPassword": "Current password",
+  "settings.passwordSaved": "Your password has been changed.",
 };
 
 const ar: Dict = {
@@ -694,6 +700,12 @@ const ar: Dict = {
   "auth.err.passwordMismatch": "كلمتا المرور غير متطابقتين.",
   "auth.err.resetExpired": "انتهت صلاحية رابط إعادة التعيين. يرجى طلب رابط جديد.",
   "auth.err.samePassword": "يرجى اختيار كلمة مرور مختلفة عن كلمتك الحالية.",
+  "auth.err.currentPasswordWrong": "كلمة المرور الحالية غير صحيحة.",
+  "auth.err.sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  "settings.passwordTitle": "كلمة المرور",
+  "settings.passwordSub": "أدخل كلمة المرور الحالية، ثم اختر كلمة مرور جديدة من 8 أحرف على الأقل.",
+  "settings.currentPassword": "كلمة المرور الحالية",
+  "settings.passwordSaved": "تم تغيير كلمة المرور.",
 };
 
 const ja: Dict = {
@@ -1038,6 +1050,12 @@ const ja: Dict = {
   "auth.err.passwordMismatch": "2つのパスワードが一致しません。",
   "auth.err.resetExpired": "再設定リンクの有効期限が切れました。新しいリンクをリクエストしてください。",
   "auth.err.samePassword": "現在のパスワードとは異なるパスワードを設定してください。",
+  "auth.err.currentPasswordWrong": "現在のパスワードが正しくありません。",
+  "auth.err.sessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
+  "settings.passwordTitle": "パスワード",
+  "settings.passwordSub": "現在のパスワードを入力し、8文字以上の新しいパスワードを設定してください。",
+  "settings.currentPassword": "現在のパスワード",
+  "settings.passwordSaved": "パスワードを変更しました。",
 };
 
 const DICTS: Record<Locale, Dict> = { en, ar, ja };

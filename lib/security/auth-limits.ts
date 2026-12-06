@@ -1,5 +1,5 @@
 // lib/security/auth-limits.ts
-// Attempt limits for the sign in and sign up server actions.
+// Attempt limits for the sign in, sign up and password server actions.
 //
 // These actions call Supabase Auth from our server, so Supabase's own per
 // address limits only ever see the server's address: one attacker could
@@ -20,6 +20,10 @@ export const RESET_PER_EMAIL = 3;
 export const RESET_WINDOW_MS = 60 * MINUTE;
 export const PASSWORD_UPDATE_PER_IP = 10;
 export const PASSWORD_UPDATE_WINDOW_MS = 15 * MINUTE;
+
+export const CHANGE_PER_USER = 5;
+export const CHANGE_PER_IP = 10;
+export const CHANGE_WINDOW_MS = 15 * MINUTE;
 
 export const AUTH_RATE_LIMITED = "Too many attempts. Please wait a few minutes and try again.";
 
@@ -50,6 +54,17 @@ export function allowPasswordReset(ip: string, email: string): boolean {
 /** Counts one new password submission per client address. */
 export function allowPasswordUpdate(ip: string): boolean {
   return rateLimit(`auth:pw:ip:${ip || "anon"}`, PASSWORD_UPDATE_PER_IP, PASSWORD_UPDATE_WINDOW_MS).allowed;
+}
+
+/**
+ * Counts one change password attempt from Settings. The current password is
+ * checked against Supabase, so this is also a password guessing surface for a
+ * stolen session: limited per signed in user and per client address.
+ */
+export function allowPasswordChange(ip: string, userId: string): boolean {
+  const byUser = rateLimit(`auth:change:user:${userId || "anon"}`, CHANGE_PER_USER, CHANGE_WINDOW_MS).allowed;
+  const byIp = rateLimit(`auth:change:ip:${ip || "anon"}`, CHANGE_PER_IP, CHANGE_WINDOW_MS).allowed;
+  return byUser && byIp;
 }
 
 /** Client address of the current request (proxy trusted entry). */
