@@ -12,6 +12,7 @@ mode with zero config**; configure the env below to go live.
 1. Create a Supabase project.
 2. Run `supabase/schema.sql` in the SQL editor (creates tables, RLS, triggers).
 3. Copy the project URL, anon key, and service-role key.
+4. In Authentication, URL Configuration, add `<app url>/auth/callback` to the allowed redirect URLs (used by email confirmation and password reset) and set `NEXT_PUBLIC_APP_URL` to the https app URL.
 
 ## 3. Environment
 Copy `.env.example` → `.env.local` and fill in:

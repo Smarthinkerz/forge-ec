@@ -15,6 +15,11 @@ export const SIGN_IN_PER_EMAIL = 10;
 export const SIGN_IN_WINDOW_MS = 15 * MINUTE;
 export const SIGN_UP_PER_IP = 5;
 export const SIGN_UP_WINDOW_MS = 60 * MINUTE;
+export const RESET_PER_IP = 5;
+export const RESET_PER_EMAIL = 3;
+export const RESET_WINDOW_MS = 60 * MINUTE;
+export const PASSWORD_UPDATE_PER_IP = 10;
+export const PASSWORD_UPDATE_WINDOW_MS = 15 * MINUTE;
 
 export const AUTH_RATE_LIMITED = "Too many attempts. Please wait a few minutes and try again.";
 
@@ -33,6 +38,18 @@ export function allowSignIn(ip: string, email: string): boolean {
 /** Counts one sign up attempt per client address. */
 export function allowSignUp(ip: string): boolean {
   return rateLimit(`auth:up:ip:${ip || "anon"}`, SIGN_UP_PER_IP, SIGN_UP_WINDOW_MS).allowed;
+}
+
+/** Counts one reset email request; false when the address or the account is over its limit. */
+export function allowPasswordReset(ip: string, email: string): boolean {
+  const byIp = rateLimit(`auth:reset:ip:${ip || "anon"}`, RESET_PER_IP, RESET_WINDOW_MS).allowed;
+  const byEmail = rateLimit(`auth:reset:email:${emailKey(email)}`, RESET_PER_EMAIL, RESET_WINDOW_MS).allowed;
+  return byIp && byEmail;
+}
+
+/** Counts one new password submission per client address. */
+export function allowPasswordUpdate(ip: string): boolean {
+  return rateLimit(`auth:pw:ip:${ip || "anon"}`, PASSWORD_UPDATE_PER_IP, PASSWORD_UPDATE_WINDOW_MS).allowed;
 }
 
 /** Client address of the current request (proxy trusted entry). */

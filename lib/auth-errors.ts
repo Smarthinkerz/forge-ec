@@ -12,12 +12,15 @@ export const AUTH_ERROR_CODES = [
   "weakPassword",
   "invalidEmail",
   "signUpDisabled",
+  "passwordMismatch",
+  "resetExpired",
+  "samePassword",
   "unknown",
 ] as const;
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
-export type AuthState = { error?: string; code?: AuthErrorCode } | undefined;
+export type AuthState = { error?: string; code?: AuthErrorCode; sent?: boolean } | undefined;
 
 // English fallback text, used when a client cannot translate the code.
 const FALLBACK: Record<AuthErrorCode, string> = {
@@ -30,6 +33,9 @@ const FALLBACK: Record<AuthErrorCode, string> = {
   weakPassword: "Please choose a stronger password.",
   invalidEmail: "Please enter a valid email address.",
   signUpDisabled: "New sign ups are closed right now.",
+  passwordMismatch: "The two passwords do not match.",
+  resetExpired: "Your reset link has expired. Please request a new one.",
+  samePassword: "Please choose a password different from your current one.",
   unknown: "Something went wrong. Please try again.",
 };
 
@@ -41,7 +47,7 @@ type SupabaseLikeError = { code?: string | null; status?: number | null; message
 
 // Supabase Auth sets error.code on current servers; older servers only send
 // a message, so a few well known messages are matched as a fallback.
-export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up"): AuthErrorCode {
+export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up" | "reset"): AuthErrorCode {
   const code = String(err.code ?? "");
   const msg = String(err.message ?? "").toLowerCase();
   switch (code) {
@@ -51,6 +57,11 @@ export function authErrorCode(err: SupabaseLikeError, mode: "in" | "up"): AuthEr
     case "email_exists":
     case "identity_already_exists": return mode === "up" ? "signUpFailed" : "invalidCredentials";
     case "weak_password": return "weakPassword";
+    case "same_password": return "samePassword";
+    case "session_not_found":
+    case "session_expired":
+    case "otp_expired":
+    case "flow_state_expired": return mode === "reset" ? "resetExpired" : "unknown";
     case "email_address_invalid":
     case "email_address_not_authorized": return "invalidEmail";
     case "signup_disabled":
