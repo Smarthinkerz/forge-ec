@@ -33,9 +33,9 @@ export function AnalyticsLoadError() {
 const MODEL_IDS: AttributionModel[] = ["last", "first", "linear", "position", "time_decay"];
 
 export function AnalyticsClient({
-  journeys, forecast, ltv, cac, ltvCac, ga4, insights, real,
+  journeys, forecast, ltv, ltvAovReal = false, cac, ltvCac, ga4, insights, real,
 }: {
-  journeys: Journey[]; forecast: ForecastPoint[]; ltv: number; cac: number; ltvCac: number;
+  journeys: Journey[]; forecast: ForecastPoint[]; ltv: number; ltvAovReal?: boolean; cac: number; ltvCac: number;
   ga4: { sessions: number; engagementRate: number; source: string }; insights: Insight[];
   real: PanelSources;
 }) {
@@ -65,9 +65,9 @@ export function AnalyticsClient({
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kpi label={t("analytics.predictedLtv")} value={formatMoney(ltv)} sub={t("analytics.ltvAssumed")} />
+        <Kpi label={t("analytics.predictedLtv")} value={formatMoney(ltv)} sub={t(ltvAovReal ? "analytics.ltvAovReal" : "analytics.ltvAssumed")} />
         <Kpi label={t("analytics.cac")} value={formatMoney(cac)} tag={sampleTag(real.insights)} />
-        <Kpi label={t("analytics.ltvCac")} value={`${ltvCac}x`} accent={ltvCac >= 3} sub={t("analytics.ltvAssumed")} />
+        <Kpi label={t("analytics.ltvCac")} value={`${ltvCac}x`} accent={ltvCac >= 3} sub={t(ltvAovReal ? "analytics.ltvAovReal" : "analytics.ltvAssumed")} />
         <Kpi label={t("analytics.ga4Engagement")} value={`${Math.round(ga4.engagementRate * 100)}%`} sub={`${ga4.sessions.toLocaleString()} ${t("analytics.sessions")} · ${ga4.source}`} />
       </div>
 
