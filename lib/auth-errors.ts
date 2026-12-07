@@ -22,7 +22,7 @@ export const AUTH_ERROR_CODES = [
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
-export type AuthState = { error?: string; code?: AuthErrorCode; sent?: boolean; saved?: boolean } | undefined;
+export type AuthState = { error?: string; code?: AuthErrorCode; sent?: boolean; saved?: boolean; othersKept?: boolean } | undefined;
 
 // English fallback text, used when a client cannot translate the code.
 const FALLBACK: Record<AuthErrorCode, string> = {

@@ -10,7 +10,7 @@ import { _resetRateLimit } from "../lib/security/ratelimit";
 // Settings change password: a fake Supabase auth object records every call, so
 // nothing leaves the process.
 type Call = { fn: string; arg?: unknown };
-function fakeAuth(opts: { user?: { id: string; email?: string | null } | null; currentOk?: boolean; checkError?: object; updateError?: object } = {}) {
+function fakeAuth(opts: { user?: { id: string; email?: string | null } | null; currentOk?: boolean; checkError?: object; updateError?: object; signOutError?: object } = {}) {
   const calls: Call[] = [];
   const user = opts.user === undefined ? { id: "u1", email: "owner@example.com" } : opts.user;
   const auth: PasswordAuth = {
@@ -21,6 +21,7 @@ function fakeAuth(opts: { user?: { id: string; email?: string | null } | null; c
       return { error: opts.currentOk === false ? { code: "invalid_credentials", status: 400 } : null };
     },
     async updateUser(a) { calls.push({ fn: "update", arg: a }); return { error: opts.updateError ?? null }; },
+    async signOut(o) { calls.push({ fn: "signOut", arg: o }); return { error: opts.signOutError ?? null }; },
   };
   return { auth, calls };
 }
@@ -32,9 +33,10 @@ beforeEach(() => _resetRateLimit());
 test("checks the current password, then saves the new one", async () => {
   const { auth, calls } = fakeAuth();
   assert.deepEqual(await changePasswordWith(auth, "203.0.113.1", form(good)), { saved: true });
-  assert.deepEqual(calls.map((c) => c.fn), ["getUser", "signIn", "update"]);
+  assert.deepEqual(calls.map((c) => c.fn), ["getUser", "signIn", "update", "signOut"]);
   assert.deepEqual(calls[1].arg, { email: "owner@example.com", password: "old-password-1" });
   assert.deepEqual(calls[2].arg, { password: "new-password-1" });
+  assert.deepEqual(calls[3].arg, { scope: "others" });
 });
 
 test("a wrong current password never changes the password", async () => {
