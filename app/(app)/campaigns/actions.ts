@@ -2,7 +2,7 @@
 "use server";
 import { withAiBudget } from "@/lib/ai/budget";
 
-import { draftCampaign } from "@/lib/campaigns/builder";
+import { draftCampaign, type DraftResult } from "@/lib/campaigns/builder";
 import { launchCampaign, type LaunchedCampaign } from "@/lib/campaigns/service";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
 import { authorize, DENY_ROLE } from "@/lib/authz";
@@ -12,7 +12,7 @@ import { campaignsDb, setCampaignPaused } from "@/lib/campaigns/list";
 import { isStoreId as isUuid } from "@/lib/validation/actions";
 import { parseCampaignDraft, parseDraftInput } from "@/lib/validation/actions";
 
-export async function draftCampaignAction(textIn: unknown, channelIn: unknown): Promise<CampaignDraft> {
+export async function draftCampaignAction(textIn: unknown, channelIn: unknown): Promise<DraftResult> {
   const parsed = parseDraftInput(textIn, channelIn);
   if (!parsed.ok) throw new Error(parsed.error);
   const { text, channel } = parsed;
