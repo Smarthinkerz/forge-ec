@@ -41,7 +41,7 @@ function FlowsPanel() {
   const [flowId, setFlowId] = useState("abandoned_cart");
   const [provider, setProvider] = useState<MessagingProvider>("klaviyo");
   const [pending, start] = useTransition();
-  const [result, setResult] = useState<{ template: FlowTemplate; projection: FlowProjection; provider: string } | null>(null);
+  const [result, setResult] = useState<{ template: FlowTemplate; projection: FlowProjection; provider: string; sample: boolean } | null>(null);
 
   const [failed, setFailed] = useState(false);
 
@@ -72,9 +72,15 @@ function FlowsPanel() {
 
       {result && (
         <div>
+          {result.sample && (
+            <p className="mb-3 text-xs text-dim flex items-start gap-2">
+              <Badge tone="default">{t("orch.flowSampleBadge")}</Badge>
+              <span>{t("orch.flowSampleNote")}</span>
+            </p>
+          )}
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <span className="text-sm text-dim">{t("orch.trigger")} {result.template.trigger} · {formatCompact(result.projection.enrolled)} {t("orch.enrolled")} · {t("orch.via")} {result.provider}</span>
-            <span className="text-sm">{t("orch.projectedRevenue")} <span className="text-forge font-medium">{formatMoney(result.projection.revenue)}</span> ({result.projection.conversions} {t("orch.conv")})</span>
+            <span className="text-sm text-dim">{t("orch.trigger")} {result.template.trigger} · {formatCompact(result.projection.enrolled)} {t("orch.enrolled")} · {t("orch.via")} {result.sample ? t("orch.sandbox") : result.provider}</span>
+            <span className="text-sm">{t(result.sample ? "orch.exampleRevenue" : "orch.projectedRevenue")} <span className="text-forge font-medium">{formatMoney(result.projection.revenue)}</span> ({result.projection.conversions} {t("orch.conv")})</span>
           </div>
           <div className="space-y-2">
             {result.projection.steps.map((s, i) => (
