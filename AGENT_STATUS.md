@@ -1,32 +1,26 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-08 00:39 Muscat (UTC+4)
-- State: RUNNING
-
 ## Last run
-- Started: 2026-12-07 18:39 Muscat (UTC+4)
-- Finished: 2026-12-07 18:58 Muscat (UTC+4)
+- Started: 2026-12-08 00:39 Muscat (UTC+4)
+- Finished: 2026-12-08 00:50 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: deac241 (merge of PR #78). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch before merge.
+- Main at end of run: 4817274 (merge of PR #80). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch and on main after merge.
 
 ## Audited
-- No open PRs or issues at start; main aac7397. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 447/447 at start and 457/457 at end, production build green.
-- GitHub Actions: still "account is locked due to a billing issue" on all three PRs (no step ran).
+- No open PRs or issues at start; main deac241. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 457/457 at start and 462/462 at end, production build green.
+- GitHub Actions: latest runs (2026-12-07) still fail without starting (billing lock).
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Honesty: the Orchestration flow simulator always runs on the sandbox messaging adapter (fixed example audience) with fixed rates but showed "Projected revenue"; its subtitle said connecting a provider goes live (real messaging adapters are not implemented).
-- Honesty: the Creative studio card called a rule of thumb score "predicted" and "Predicted CTR".
-- i18n: flow names, triggers and steps, the onsite personalization banner, the sample landing products and the creative score reasons were English only in ar and ja (with slashes, plus signs and hyphens in the English).
+- Honesty: the Orchestration landing panel labeled the rule of thumb variant score just "score" and crowned a winner with no note.
+- i18n: Creative studio channel and format labels (meta, static, ugc) were raw English codes in ar and ja; keyless sample ad copy was English with no translated note.
 
 ## Fixed and merged
-1. PR #76 agent/20261207-flow-sim-sample (55f7fa6). simulateFlowAction returns a sample flag; the flows panel shows a Sample badge and note, "Example revenue" and "via sandbox"; subtitle reworded. en, ar, ja, no dashes. 3 tests, no outbound requests; mutation check fails a test.
-2. PR #77 agent/20261207-orchestration-i18n (c7f0bf8). Flow names, triggers, message steps (new step keys), personalization headline, offer, button and reasoning, and the sample landing products now come from translation keys in en, ar, ja; English source copy reworded without dashes, plus signs or slashes. 4 tests; mutation check fails a test.
-3. PR #78 agent/20261207-creative-score-estimate (deac241). predictPerformance also returns factor codes; the creative card shows translated reasons, "estimate", "Estimated CTR (rule of thumb)" and a note that it is not a forecast from real ad results. en, ar, ja, no dashes. 3 tests; mutation check fails a test.
+1. PR #79 agent/20261208-orch-score-estimate (e28f9f3). orch.score now "estimated score" / النتيجة التقديرية / 推定スコア; the rule of thumb note (creative.scoreNote) shows under real variants. 2 tests; mutation check fails both.
+2. PR #80 agent/20261208-creative-labels-i18n (4817274). Channel and format labels from translation keys in selects, card header and saved list (en, ar, ja, no dashes). Keyless copy (provider mock) shows a Sample badge and a translated note that it is English sample copy and the product was not analyzed. 3 tests, no outbound requests; mutation check fails all 3.
 - All code only, no schema, payments, env or deploy change.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start): 200 on /orchestration and /api/health. Browser check: /orchestration in ar and ja shows translated flows, steps, banner, sample products and the Sample note with "Example revenue"; /creative in ja shows 推定, 推定CTR（経験則）, translated reasons and the estimate note.
+- Local production build (next start): 200 on /creative. Browser check in ja: format select shows 静止画, カルーセル, 動画, ユーザー投稿風; generated card shows "Meta · 静止画", サンプル badge and the translated sample note.
 
 ## Open pull requests
 - None.
@@ -58,30 +52,18 @@
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /dashboard, /auth/callback, /api/health.
 3. If Fathi answers item 17 (plan limits) or 18 (white label in the app shell), implement it.
-4. i18n: the keyless sample ad copy in the Creative studio ("Sample copy for ... Add an AI provider key to rewrite it for this channel.", CTA "Shop now") is English only in ar and ja; also the channel and format option labels (meta, static, ugc). Move to translation keys or flag the sample copy with a translated note.
-5. i18n and honesty: check the Orchestration landing panel "score" for real AI variants (orch.score) and say estimate there too, consistent with the creative card.
+4. i18n: the keyless CTA ("Shop now", "Buy now", "Get the look") baked into the sample banner SVG and the Orchestration landing CTA (lib/funnel/landing.ts) are English in ar and ja; consider passing the locale into generateCreative for sample CTAs.
+5. i18n sweep: grep components for remaining raw codes rendered with capitalize (statuses, objectives, channels outside the creative studio).
 6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 8. Settings: consider an email change flow (Supabase updateUser email with confirmation).
 
-## Previous run (2026-12-07 12:38)
-- Started: 2026-12-07 12:38 Muscat (UTC+4)
-- Finished: 2026-12-07 12:56 Muscat (UTC+4)
-- State: FINISHED
-- Main at end of run: aac7397 (merge of PR #75). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch before merge.
-
-## Audited
-- No open PRs or issues at start; main 3ac170e. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 438/438 at start and 447/447 at end, production build green.
-- GitHub Actions: still "account is locked due to a billing issue" on all three PRs (no step ran).
-- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Copy: dashes in the sandbox store catalog, the landing panel sample products and the funnel flow template names and steps ("Post-purchase", "Win-back", "cross-sell").
-- Honesty: with no AI key the campaign builder returned a random name and budget plus an English only placeholder audience, and the landing panel crowned a "Winner" with a score between two identical placeholder variants.
-- Auth: the header Sign out used Supabase's global scope and signed the user out on every device.
-
-## Fixed and merged
-1. PR #73 agent/20261207-sandbox-catalog-copy (3b9f455). Sandbox catalog and flow template copy reworded without dashes (also dropped the unverified "Keeps cold 24h / hot 12h" line). 2 tests; mutation checked.
-2. PR #74 agent/20261207-sample-drafts-landing (a59cff7). Campaign drafts and landing results carry a sample flag; Campaigns shows a Sample badge and a note that the name and budget are placeholders (audience hidden); Orchestration landing shows Sample, no score and no winner. en, ar, ja copy, no dashes. Launch validator strips the flag. 6 tests, no outbound requests; mutation checks pass.
-3. PR #75 agent/20261207-sign-out-this-device (aac7397). Header Sign out now ends this browser's session only (scope local) and never throws, so the redirect to sign in always happens. docs/SECURITY.md updated. 1 new test, 1 updated; mutation check fails 2 tests.
+## Previous run (2026-12-07 18:39)
+- Finished 18:58 Muscat. Main deac241. Merged:
+1. PR #76 agent/20261207-flow-sim-sample (55f7fa6). simulateFlowAction returns a sample flag; the flows panel shows a Sample badge and note, "Example revenue" and "via sandbox"; subtitle reworded. en, ar, ja, no dashes. 3 tests, no outbound requests; mutation check fails a test.
+2. PR #77 agent/20261207-orchestration-i18n (c7f0bf8). Flow names, triggers, message steps (new step keys), personalization headline, offer, button and reasoning, and the sample landing products now come from translation keys in en, ar, ja; English source copy reworded without dashes, plus signs or slashes. 4 tests; mutation check fails a test.
+3. PR #78 agent/20261207-creative-score-estimate (deac241). predictPerformance also returns factor codes; the creative card shows translated reasons, "estimate", "Estimated CTR (rule of thumb)" and a note that it is not a forecast from real ad results. en, ar, ja, no dashes. 3 tests; mutation check fails a test.
 - All code only, no schema, payments, env or deploy change.
+
 
 (Older run logs are in the git history of this branch.)
