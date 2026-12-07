@@ -15,6 +15,26 @@ export interface SessionAuth {
   signOut(o: { scope: "others" }): Promise<{ error: AuthErr }>;
 }
 
+/** The Supabase Auth call the header Sign out needs. */
+export interface LocalSignOutAuth {
+  signOut(o: { scope: "local" }): Promise<{ error: AuthErr }>;
+}
+
+/**
+ * The header Sign out: ends this browser's session only, so other devices stay
+ * signed in (Supabase's default scope is global). "Sign out other devices" in
+ * Settings and a password change cover the other sessions. Never throws, so
+ * the caller can always send the user to the sign in page.
+ */
+export async function signOutThisDevice(auth: LocalSignOutAuth): Promise<boolean> {
+  try {
+    const { error } = await auth.signOut({ scope: "local" });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 /** Revokes every other session; false when Supabase refused or failed. Never throws. */
 export async function signOutOtherSessions(auth: SessionAuth): Promise<boolean> {
   try {

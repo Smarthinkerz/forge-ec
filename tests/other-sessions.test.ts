@@ -85,3 +85,17 @@ test("the sessions copy is translated in en, ar and ja without dashes", () => {
   const card = readFileSync("components/settings/PasswordCard.tsx", "utf8");
   assert.match(card, /signOutOthersAction/);
 });
+
+test("the header Sign out ends this device only and never throws", async () => {
+  const { signOutThisDevice } = await import("../lib/settings/sessions");
+  const calls: unknown[] = [];
+  const ok = { async signOut(o: { scope: "local" }) { calls.push(o); return { error: null }; } };
+  assert.equal(await signOutThisDevice(ok), true);
+  assert.deepEqual(calls, [{ scope: "local" }]);
+  assert.equal(await signOutThisDevice({ async signOut() { return { error: { status: 500 } }; } }), false);
+  assert.equal(await signOutThisDevice({ async signOut() { throw new Error("network down"); } }), false);
+  const actions = readFileSync("app/(auth)/actions.ts", "utf8");
+  const body = actions.slice(actions.indexOf("export async function signOut()"));
+  assert.match(body, /await signOutThisDevice\(supabase\.auth\);/);
+  assert.doesNotMatch(body.slice(0, body.indexOf('redirect("/login")')), /supabase\.auth\.signOut\(/);
+});
