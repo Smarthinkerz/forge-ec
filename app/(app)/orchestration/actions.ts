@@ -14,7 +14,10 @@ export async function simulateFlowAction(flowIdIn: unknown, providerIn: unknown)
   const audience = await adapter.getAudienceSize({});
   // Enroll a realistic slice of the audience based on the trigger.
   const enrolled = Math.round(audience * (flowId === "welcome" ? 0.6 : flowId === "abandoned_cart" ? 0.12 : 0.3));
-  return { template, projection: simulateFlow(template, enrolled), provider: adapter.provider };
+  // The sandbox adapter returns a fixed example audience and the simulation uses
+  // typical rates, so the result is an illustration, not a forecast.
+  const sample = adapter.provider === "mock";
+  return { template, projection: simulateFlow(template, enrolled), provider: adapter.provider, sample };
 }
 
 export async function generateLandingAction(productTitle: unknown, productDescription: unknown) {
