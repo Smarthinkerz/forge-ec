@@ -9,6 +9,10 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "campaigns.draftSampleBadge": "Sample",
+  "campaigns.draftSampleNote": "No AI provider is connected, so this draft was not written from your brief. The name and budget are placeholders; edit them before you launch. Add an AI provider key (Anthropic, OpenAI or Gemini) to draft from your brief.",
+  "orch.landingSampleBadge": "Sample",
+  "orch.landingSampleNote": "No AI provider is connected, so these variants are placeholders with your product title. No score or winner is shown. Add an AI provider key (Anthropic, OpenAI or Gemini) to write and compare real variants.",
   "sus.tip.shift_channel": "Shift some budget to lower carbon channels (search or display) for prospecting.",
   "sus.tip.tighten_targeting": "Tighten targeting to cut wasted impressions per conversion.",
   "sus.tip.schedule_clean_hours": "Schedule more delivery in hours and regions with lower grid carbon intensity.",
@@ -373,6 +377,10 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "campaigns.draftSampleBadge": "نموذج",
+  "campaigns.draftSampleNote": "لا يوجد مزود ذكاء اصطناعي متصل، لذلك لم تتم كتابة هذه المسودة من وصفك. الاسم والميزانية مؤقتان؛ عدّلهما قبل الإطلاق. أضف مفتاح مزود ذكاء اصطناعي (Anthropic أو OpenAI أو Gemini) لإنشاء مسودة من وصفك.",
+  "orch.landingSampleBadge": "نموذج",
+  "orch.landingSampleNote": "لا يوجد مزود ذكاء اصطناعي متصل، لذلك هذه النسخ مؤقتة وتحمل اسم منتجك فقط. لا تظهر نتيجة ولا نسخة فائزة. أضف مفتاح مزود ذكاء اصطناعي (Anthropic أو OpenAI أو Gemini) لكتابة نسخ حقيقية ومقارنتها.",
   "sus.tip.shift_channel": "انقل جزءًا من الميزانية إلى قنوات أقل كربونًا (البحث أو الإعلانات المصورة) لجذب عملاء جدد.",
   "sus.tip.tighten_targeting": "حسّن الاستهداف لتقليل مرات الظهور المهدرة لكل تحويل.",
   "sus.tip.schedule_clean_hours": "جدول مزيدًا من العرض في الساعات والمناطق ذات الكثافة الكربونية الأقل لشبكة الكهرباء.",
@@ -737,6 +745,10 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "campaigns.draftSampleBadge": "サンプル",
+  "campaigns.draftSampleNote": "AIプロバイダーが接続されていないため、この下書きはブリーフから作成されていません。名前と予算は仮の値です。配信前に編集してください。ブリーフから下書きを作成するには、AIプロバイダーのキー（Anthropic、OpenAI、Gemini）を追加してください。",
+  "orch.landingSampleBadge": "サンプル",
+  "orch.landingSampleNote": "AIプロバイダーが接続されていないため、これらのバリエーションは商品名のみの仮の内容です。スコアと勝者は表示されません。実際のバリエーションを作成して比較するには、AIプロバイダーのキー（Anthropic、OpenAI、Gemini）を追加してください。",
   "sus.tip.shift_channel": "新規顧客向けの予算の一部を、炭素排出の少ないチャネル（検索またはディスプレイ）に移しましょう。",
   "sus.tip.tighten_targeting": "ターゲティングを絞り込み、コンバージョンあたりの無駄なインプレッションを減らしましょう。",
   "sus.tip.schedule_clean_hours": "電力網の炭素強度が低い時間帯と地域での配信を増やしましょう。",

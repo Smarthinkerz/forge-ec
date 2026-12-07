@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import { draftCampaignAction, launchCampaignAction, setCampaignPausedAction } from "@/app/(app)/campaigns/actions";
 import { allocateBudget, allocationPool, type Allocation, type AllocationPool } from "@/lib/campaigns/allocate";
-import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
+import type { AdChannel } from "@/lib/channels/types";
 import type { CampaignView } from "@/lib/campaigns/list";
+import type { DraftResult } from "@/lib/campaigns/builder";
 import { formatMoney, formatCompact } from "@/lib/utils/format";
 import { Sparkles, Rocket, Loader2, Wand2, Pause, Play, TrendingUp } from "lucide-react";
 
@@ -23,7 +24,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
   const t = useT();
   const [text, setText] = useState(t("campaigns.defaultPrompt"));
   const [channel, setChannel] = useState<AdChannel>("meta");
-  const [draft, setDraft] = useState<CampaignDraft | null>(null);
+  const [draft, setDraft] = useState<DraftResult | null>(null);
   const [campaigns, setCampaigns] = useState<LiveCampaign[]>(initial);
   const pool = allocationPool(campaigns);
   // Sandbox ids come from the campaign name, so two unsaved launches of the
@@ -106,8 +107,9 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
           <div className="mt-4 rounded-xl border border-forge/30 bg-forge/5 p-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <div className="font-medium">{draft.name}</div>
-                <div className="text-xs text-dim mt-0.5 capitalize">{draft.channel} · {draft.objective} · {draft.audience}</div>
+                <div className="font-medium flex items-center gap-2">{draft.name}{draft.sample && <Badge tone="default">{t("campaigns.draftSampleBadge")}</Badge>}</div>
+                <div className="text-xs text-dim mt-0.5 capitalize">{draft.channel} · {draft.objective}{draft.sample ? "" : ` · ${draft.audience}`}</div>
+                {draft.sample && <p className="text-xs text-dim mt-1">{t("campaigns.draftSampleNote")}</p>}
               </div>
               <div className="flex items-center gap-3">
                 <label className="text-xs text-dim">{t("campaigns.dailyBudget")}

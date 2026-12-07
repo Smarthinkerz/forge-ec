@@ -153,16 +153,22 @@ function LandingPanel() {
       {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("creative.generateFailed")}</p>}
       {result && (
         <div className="space-y-3">
-          {result.variants.map((v, i) => (
-            <div key={i} className={`rounded-xl border p-3 ${i === result.winnerIndex ? "border-forge bg-forge/5" : "border-line"}`}>
+          {result.sample && <p className="text-xs text-dim">{t("orch.landingSampleNote")}</p>}
+          {result.variants.map((v, i) => {
+            const winner = !result.sample && i === result.winnerIndex;
+            return (
+            <div key={i} className={`rounded-xl border p-3 ${winner ? "border-forge bg-forge/5" : "border-line"}`}>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-dim">{t("creative.variant")} {String.fromCharCode(65 + i)}{i === result.winnerIndex ? ` · ${t("creative.winner")}` : ""}</span>
-                <Badge tone={v.prediction.score >= 70 ? "active" : v.prediction.score >= 50 ? "draft" : "paused"}>{t("orch.score")} {v.prediction.score}</Badge>
+                <span className="text-xs text-dim">{t("creative.variant")} {String.fromCharCode(65 + i)}{winner ? ` · ${t("creative.winner")}` : ""}</span>
+                {result.sample
+                  ? <Badge tone="default">{t("orch.landingSampleBadge")}</Badge>
+                  : <Badge tone={v.prediction.score >= 70 ? "active" : v.prediction.score >= 50 ? "draft" : "paused"}>{t("orch.score")} {v.prediction.score}</Badge>}
               </div>
               <div className="text-sm font-medium mt-1">{v.headline}</div>
-              <p className="text-xs text-dim mt-1">{v.subhead}</p>
+              {!result.sample && <p className="text-xs text-dim mt-1">{v.subhead}</p>}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </Card>

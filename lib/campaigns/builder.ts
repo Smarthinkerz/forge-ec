@@ -11,7 +11,10 @@ const draftSchema = z.object({
   audience: z.string().default(""),
 });
 
-export async function draftCampaign(text: string, channel: AdChannel, currency = "USD"): Promise<CampaignDraft> {
+/** sample: written by the keyless mock provider (placeholder, not a plan from the brief). */
+export type DraftResult = CampaignDraft & { sample: boolean };
+
+export async function draftCampaign(text: string, channel: AdChannel, currency = "USD"): Promise<DraftResult> {
   const provider = selectProvider();
   const res = await provider.complete({
     task: "campaign_draft",
@@ -22,5 +25,5 @@ export async function draftCampaign(text: string, channel: AdChannel, currency =
   });
   const match = res.text.match(/\{[\s\S]*\}/);
   const parsed = draftSchema.parse(JSON.parse(match ? match[0] : res.text));
-  return { ...parsed, channel, currency };
+  return { ...parsed, channel, currency, sample: res.provider === "mock" };
 }
