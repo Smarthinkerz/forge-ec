@@ -1,34 +1,34 @@
 # ForgeEC agent status
 
 ## Last run
-- Started: 2026-12-07 12:38 Muscat (UTC+4)
-- Finished: 2026-12-07 12:56 Muscat (UTC+4)
+- Started: 2026-12-07 18:39 Muscat (UTC+4)
+- Finished: 2026-12-07 18:58 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: aac7397 (merge of PR #75). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch before merge.
+- Main at end of run: deac241 (merge of PR #78). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch before merge.
 
 ## Audited
-- No open PRs or issues at start; main 3ac170e. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 438/438 at start and 447/447 at end, production build green.
+- No open PRs or issues at start; main aac7397. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 447/447 at start and 457/457 at end, production build green.
 - GitHub Actions: still "account is locked due to a billing issue" on all three PRs (no step ran).
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Copy: dashes in the sandbox store catalog, the landing panel sample products and the funnel flow template names and steps ("Post-purchase", "Win-back", "cross-sell").
-- Honesty: with no AI key the campaign builder returned a random name and budget plus an English only placeholder audience, and the landing panel crowned a "Winner" with a score between two identical placeholder variants.
-- Auth: the header Sign out used Supabase's global scope and signed the user out on every device.
+- Honesty: the Orchestration flow simulator always runs on the sandbox messaging adapter (fixed example audience) with fixed rates but showed "Projected revenue"; its subtitle said connecting a provider goes live (real messaging adapters are not implemented).
+- Honesty: the Creative studio card called a rule of thumb score "predicted" and "Predicted CTR".
+- i18n: flow names, triggers and steps, the onsite personalization banner, the sample landing products and the creative score reasons were English only in ar and ja (with slashes, plus signs and hyphens in the English).
 
 ## Fixed and merged
-1. PR #73 agent/20261207-sandbox-catalog-copy (3b9f455). Sandbox catalog and flow template copy reworded without dashes (also dropped the unverified "Keeps cold 24h / hot 12h" line). 2 tests; mutation checked.
-2. PR #74 agent/20261207-sample-drafts-landing (a59cff7). Campaign drafts and landing results carry a sample flag; Campaigns shows a Sample badge and a note that the name and budget are placeholders (audience hidden); Orchestration landing shows Sample, no score and no winner. en, ar, ja copy, no dashes. Launch validator strips the flag. 6 tests, no outbound requests; mutation checks pass.
-3. PR #75 agent/20261207-sign-out-this-device (aac7397). Header Sign out now ends this browser's session only (scope local) and never throws, so the redirect to sign in always happens. docs/SECURITY.md updated. 1 new test, 1 updated; mutation check fails 2 tests.
+1. PR #76 agent/20261207-flow-sim-sample (55f7fa6). simulateFlowAction returns a sample flag; the flows panel shows a Sample badge and note, "Example revenue" and "via sandbox"; subtitle reworded. en, ar, ja, no dashes. 3 tests, no outbound requests; mutation check fails a test.
+2. PR #77 agent/20261207-orchestration-i18n (c7f0bf8). Flow names, triggers, message steps (new step keys), personalization headline, offer, button and reasoning, and the sample landing products now come from translation keys in en, ar, ja; English source copy reworded without dashes, plus signs or slashes. 4 tests; mutation check fails a test.
+3. PR #78 agent/20261207-creative-score-estimate (deac241). predictPerformance also returns factor codes; the creative card shows translated reasons, "estimate", "Estimated CTR (rule of thumb)" and a note that it is not a forecast from real ad results. en, ar, ja, no dashes. 3 tests; mutation check fails a test.
 - All code only, no schema, payments, env or deploy change.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start): 200 on /, /campaigns, /orchestration, /stores, /api/health. Browser check: keyless campaign draft shows the sample note and no audience; landing variants show Sample and no winner.
+- Local production build (next start): 200 on /orchestration and /api/health. Browser check: /orchestration in ar and ja shows translated flows, steps, banner, sample products and the Sample note with "Example revenue"; /creative in ja shows 推定, 推定CTR（経験則）, translated reasons and the estimate note.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: CI does not run (still true 2026-12-07 12:38 run, all three PRs). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
+0. GitHub Actions: CI does not run (still true 2026-12-07 18:39 run, PRs #76 to #78). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
@@ -52,31 +52,32 @@
 
 ## Next steps for the next run (in order)
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /dashboard, /auth/callback, /api/health.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /dashboard, /auth/callback, /api/health.
 3. If Fathi answers item 17 (plan limits) or 18 (white label in the app shell), implement it.
-4. i18n: funnel flow template names, triggers and step labels (lib/funnel/flows.ts) and the sample product names in the Orchestration landing panel are English only in ar and ja; move them to translation keys.
-5. Honesty: the funnel flow simulation (lib/funnel/flows.ts fixed open, click and conversion rates, AOV 78) and the creative performance score (lib/creative/predict.ts) are heuristics; check the screens label them as estimates.
+4. i18n: the keyless sample ad copy in the Creative studio ("Sample copy for ... Add an AI provider key to rewrite it for this channel.", CTA "Shop now") is English only in ar and ja; also the channel and format option labels (meta, static, ugc). Move to translation keys or flag the sample copy with a translated note.
+5. i18n and honesty: check the Orchestration landing panel "score" for real AI variants (orch.score) and say estimate there too, consistent with the creative card.
 6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 8. Settings: consider an email change flow (Supabase updateUser email with confirmation).
 
-## Previous run (2026-12-07 06:39)
-- Started: 2026-12-07 06:39 Muscat (UTC+4)
-- Finished: 2026-12-07 06:55 Muscat (UTC+4)
+## Previous run (2026-12-07 12:38)
+- Started: 2026-12-07 12:38 Muscat (UTC+4)
+- Finished: 2026-12-07 12:56 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 3ac170e (merge of PR #72). GitHub CI still cannot start (account billing lock); every CI step passed locally on the exact merged tree.
+- Main at end of run: aac7397 (merge of PR #75). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch before merge.
 
 ## Audited
-- No open PRs or issues at start; main 491f8b0. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 424/424 at start and 438/438 at end, production build green.
-- GitHub Actions: still "account is locked due to a billing issue" on both PRs this run (no step ran).
+- No open PRs or issues at start; main 3ac170e. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 438/438 at start and 447/447 at end, production build green.
+- GitHub Actions: still "account is locked due to a billing issue" on all three PRs (no step ran).
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Security: after a password change or reset, all other sessions stayed signed in; no way to sign out other devices.
-- Honesty: with no AI key (or when the AI spend guard forces the mock), Stores showed a made up conversion readiness score and generic findings as a real audit, and Optimize prefixed real product titles with "Best-selling", "Limited-edition" or "Editor's pick". Mock campaign drafts said the audience was "Inferred from your catalog and past buyers".
+- Copy: dashes in the sandbox store catalog, the landing panel sample products and the funnel flow template names and steps ("Post-purchase", "Win-back", "cross-sell").
+- Honesty: with no AI key the campaign builder returned a random name and budget plus an English only placeholder audience, and the landing panel crowned a "Winner" with a score between two identical placeholder variants.
+- Auth: the header Sign out used Supabase's global scope and signed the user out on every device.
 
 ## Fixed and merged
-1. PR #71 agent/20261207-revoke-other-sessions (6471d77). Security and feature: lib/settings/sessions.ts (Supabase signOut scope others). Settings password change and the reset flow now sign out every other session (the current browser stays signed in); if the revoke fails after a change the form says so. New "Sign out other devices" button in Settings (5 per 15 minutes per user). Copy en, ar, ja, no dashes; docs/SECURITY.md. 6 new tests with a fake auth client; mutation check: removing the revoke fails 2 tests.
-2. PR #72 agent/20261207-honest-sample-ai (3ac170e). No fabricated data: audits carry source (ai, sample, none) and product copy a sample flag. Stores shows the score and findings only for real audits; samples and failed audits show a badge and a translated note; sample copy shows a note. Mock text claims no analysis and keeps the merchant's title. 8 new tests (no provider keys, zero outbound requests); mutation checks: restoring "Best-selling" fails, forcing source ai fails.
-- Both code only, no schema, payments, env or deploy change. Merged on local verification of every CI step (npm ci, audit, typecheck, lint, test, build) because GitHub CI could not start.
-
+1. PR #73 agent/20261207-sandbox-catalog-copy (3b9f455). Sandbox catalog and flow template copy reworded without dashes (also dropped the unverified "Keeps cold 24h / hot 12h" line). 2 tests; mutation checked.
+2. PR #74 agent/20261207-sample-drafts-landing (a59cff7). Campaign drafts and landing results carry a sample flag; Campaigns shows a Sample badge and a note that the name and budget are placeholders (audience hidden); Orchestration landing shows Sample, no score and no winner. en, ar, ja copy, no dashes. Launch validator strips the flag. 6 tests, no outbound requests; mutation checks pass.
+3. PR #75 agent/20261207-sign-out-this-device (aac7397). Header Sign out now ends this browser's session only (scope local) and never throws, so the redirect to sign in always happens. docs/SECURITY.md updated. 1 new test, 1 updated; mutation check fails 2 tests.
+- All code only, no schema, payments, env or deploy change.
 
 (Older run logs are in the git history of this branch.)
