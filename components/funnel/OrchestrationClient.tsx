@@ -159,7 +159,9 @@ function LandingPanel() {
       {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("creative.generateFailed")}</p>}
       {result && (
         <div className="space-y-3">
-          {result.sample && <p className="text-xs text-dim">{t("orch.landingSampleNote")}</p>}
+          {result.sample
+            ? <p className="text-xs text-dim">{t("orch.landingSampleNote")}</p>
+            : <p className="text-xs text-dim">{t("creative.scoreNote")}</p>}
           {result.variants.map((v, i) => {
             const winner = !result.sample && i === result.winnerIndex;
             return (
