@@ -215,8 +215,12 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
       <div className="mt-3 pt-3 border-t border-line">
         <div className="text-xs text-dim mb-1">{t("creative.predictedCtr")} <span className="tnum text-ink">{(c.prediction.predictedCtr * 100).toFixed(2)}%</span></div>
         <ul className="text-xs text-dim space-y-0.5">
-          {c.prediction.reasoning.slice(0, 4).map((r, i) => <li key={i}>• {r}</li>)}
+          {c.prediction.reasoning.slice(0, 4).map((r, i) => {
+            const code = c.prediction.factors?.[i];
+            return <li key={i}>• {code ? t(`creative.factor.${code}`) : r}</li>;
+          })}
         </ul>
+        <p className="text-xs text-dim mt-2">{t("creative.scoreNote")}</p>
       </div>
       {canSave && (
         <div className="mt-3">
