@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import { isAuthErrorCode } from "@/lib/auth-errors";
 import { changePasswordAction } from "@/app/(app)/settings/password-actions";
-import { Lock, Loader2 } from "lucide-react";
+import { signOutOthersAction } from "@/app/(app)/settings/session-actions";
+import { Lock, Loader2, MonitorSmartphone } from "lucide-react";
 
 export function PasswordCard() {
   const t = useT();
@@ -29,10 +30,25 @@ export function PasswordCard() {
           <input name="confirm" type="password" required minLength={8} maxLength={256} autoComplete="new-password" className={input} />
         </label>
         {state?.error && <p role="alert" className="text-neg text-xs">{isAuthErrorCode(state.code) ? t(`auth.err.${state.code}`) : t("settings.actionFailed")}</p>}
-        {state?.saved && <p role="status" className="text-pos text-xs">{t("settings.passwordSaved")}</p>}
+        {state?.saved && <p role="status" className="text-pos text-xs">{t(state.othersKept ? "settings.passwordSavedOthersKept" : "settings.passwordSaved")}</p>}
         <Button type="submit" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("auth.savePassword")}</Button>
       </form>
+      <OtherSessions />
     </Card>
+  );
+}
+
+function OtherSessions() {
+  const t = useT();
+  const [state, formAction, pending] = useActionState(signOutOthersAction, undefined);
+  return (
+    <form action={formAction} className="mt-6 pt-5 border-t border-line max-w-sm space-y-2">
+      <h3 className="text-sm font-medium flex items-center gap-2"><MonitorSmartphone className="h-4 w-4 text-forge" /> {t("settings.sessionsTitle")}</h3>
+      <p className="text-xs text-dim">{t("settings.sessionsSub")}</p>
+      {state?.code && <p role="alert" className="text-neg text-xs">{t(`settings.sessionsErr.${state.code}`)}</p>}
+      {state?.ok && <p role="status" className="text-pos text-xs">{t("settings.sessionsDone")}</p>}
+      <Button type="submit" variant="ghost" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("settings.sessionsButton")}</Button>
+    </form>
   );
 }
 

@@ -356,6 +356,14 @@ const en: Dict = {
   "settings.passwordSub": "Enter your current password, then choose a new one with at least 8 characters.",
   "settings.currentPassword": "Current password",
   "settings.passwordSaved": "Your password has been changed.",
+  "settings.passwordSavedOthersKept": "Your password has been changed. We could not sign out your other devices; use the button below to try again.",
+  "settings.sessionsTitle": "Other devices",
+  "settings.sessionsSub": "Sign out every other browser and device signed in to your account. This device stays signed in. Changing or resetting your password does this automatically.",
+  "settings.sessionsButton": "Sign out other devices",
+  "settings.sessionsDone": "All other devices have been signed out.",
+  "settings.sessionsErr.signedOut": "Your session has expired. Please sign in again.",
+  "settings.sessionsErr.rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+  "settings.sessionsErr.failed": "We could not sign out your other devices. Please try again.",
 };
 
 const ar: Dict = {
@@ -706,6 +714,14 @@ const ar: Dict = {
   "settings.passwordSub": "أدخل كلمة المرور الحالية، ثم اختر كلمة مرور جديدة من 8 أحرف على الأقل.",
   "settings.currentPassword": "كلمة المرور الحالية",
   "settings.passwordSaved": "تم تغيير كلمة المرور.",
+  "settings.passwordSavedOthersKept": "تم تغيير كلمة المرور. تعذر تسجيل الخروج من أجهزتك الأخرى؛ استخدم الزر أدناه للمحاولة مرة أخرى.",
+  "settings.sessionsTitle": "الأجهزة الأخرى",
+  "settings.sessionsSub": "سجّل الخروج من كل المتصفحات والأجهزة الأخرى المتصلة بحسابك. يبقى هذا الجهاز متصلًا. يحدث هذا تلقائيًا عند تغيير كلمة المرور أو إعادة تعيينها.",
+  "settings.sessionsButton": "تسجيل الخروج من الأجهزة الأخرى",
+  "settings.sessionsDone": "تم تسجيل الخروج من كل الأجهزة الأخرى.",
+  "settings.sessionsErr.signedOut": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  "settings.sessionsErr.rateLimited": "محاولات كثيرة جدًا. يرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
+  "settings.sessionsErr.failed": "تعذر تسجيل الخروج من أجهزتك الأخرى. يرجى المحاولة مرة أخرى.",
 };
 
 const ja: Dict = {
@@ -1056,6 +1072,14 @@ const ja: Dict = {
   "settings.passwordSub": "現在のパスワードを入力し、8文字以上の新しいパスワードを設定してください。",
   "settings.currentPassword": "現在のパスワード",
   "settings.passwordSaved": "パスワードを変更しました。",
+  "settings.passwordSavedOthersKept": "パスワードを変更しました。他のデバイスからのサインアウトに失敗しました。下のボタンでもう一度お試しください。",
+  "settings.sessionsTitle": "他のデバイス",
+  "settings.sessionsSub": "このアカウントにサインインしている他のすべてのブラウザとデバイスからサインアウトします。このデバイスはサインインしたままです。パスワードを変更または再設定すると自動的に行われます。",
+  "settings.sessionsButton": "他のデバイスからサインアウト",
+  "settings.sessionsDone": "他のすべてのデバイスからサインアウトしました。",
+  "settings.sessionsErr.signedOut": "セッションの有効期限が切れました。もう一度サインインしてください。",
+  "settings.sessionsErr.rateLimited": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+  "settings.sessionsErr.failed": "他のデバイスからサインアウトできませんでした。もう一度お試しください。",
 };
 
 const DICTS: Record<Locale, Dict> = { en, ar, ja };

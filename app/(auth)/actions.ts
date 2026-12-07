@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { nextAfterAuth, cleanPlan, emailRedirectUrl, recoveryRedirectUrl } from "@/lib/auth-redirect";
 import { allowSignIn, allowSignUp, allowPasswordReset, allowPasswordUpdate, requestIp } from "@/lib/security/auth-limits";
 import { authFail, authErrorCode, type AuthState as State } from "@/lib/auth-errors";
+import { signOutOtherSessions } from "@/lib/settings/sessions";
 
 export async function signIn(_p: State, fd: FormData): Promise<State> {
   if (!isSupabaseConfigured()) return authFail("notConfigured");
@@ -76,6 +77,8 @@ export async function updatePassword(_p: State, fd: FormData): Promise<State> {
   if (!data?.user) return authFail("resetExpired");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return authFail(authErrorCode(error, "reset"));
+  // A reset often follows a lost or stolen account: end every other session.
+  await signOutOtherSessions(supabase.auth);
   revalidatePath("/", "layout");
   redirect("/dashboard");
 }
