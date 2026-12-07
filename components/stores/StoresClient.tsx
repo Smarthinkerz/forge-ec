@@ -217,13 +217,18 @@ function AuditPanel({ audit }: { audit: ConnectResult["audit"] }) {
     <Card className="p-5">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-medium">{t("stores.audit")}</h2>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-dim">{t("stores.conversionReadiness")}</span>
-          <span className={`tnum text-lg font-semibold ${audit.score >= 75 ? "text-pos" : audit.score >= 55 ? "text-ink" : "text-neg"}`}>{audit.score}</span>
-        </div>
+        {audit.source === "ai" ? (
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-dim">{t("stores.conversionReadiness")}</span>
+            <span className={`tnum text-lg font-semibold ${audit.score >= 75 ? "text-pos" : audit.score >= 55 ? "text-ink" : "text-neg"}`}>{audit.score}</span>
+          </div>
+        ) : (
+          <Badge tone="default">{t(audit.source === "sample" ? "stores.auditSampleBadge" : "stores.auditNoneBadge")}</Badge>
+        )}
       </div>
-      <p className="text-sm text-dim mb-4">{audit.summary}</p>
-      <div className="space-y-2">
+      {/* Sample and failed audits show a translated note, never a made up score or findings. */}
+      <p className="text-sm text-dim mb-4">{audit.source === "ai" ? audit.summary : t(audit.source === "sample" ? "stores.auditSampleNote" : "stores.auditNoneNote")}</p>
+      {audit.source === "ai" && <div className="space-y-2">
         {audit.findings.map((f, i) => (
           <div key={i} className="flex gap-3 items-start border-t border-line pt-3">
             <AlertTriangle className="h-4 w-4 mt-0.5 text-dim shrink-0" />
@@ -237,7 +242,7 @@ function AuditPanel({ audit }: { audit: ConnectResult["audit"] }) {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </Card>
   );
 }
@@ -258,7 +263,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
   const t = useT();
   const [channel, setChannel] = useState("meta");
   const [pending, start] = useTransition();
-  const [copy, setCopy] = useState<{ title: string; description: string; bullets: string[] } | null>(null);
+  const [copy, setCopy] = useState<{ title: string; description: string; bullets: string[]; sample: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   function optimize() {
     setFailed(false);
@@ -286,11 +291,20 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
       {failed && <p role="alert" className="mt-2 text-xs text-red-400">{t("creative.generateFailed")}</p>}
       {copy && (
         <div className="mt-2 rounded-lg bg-surface-2 p-3 text-xs">
-          <div className="font-medium text-forge">{copy.title}</div>
-          <p className="text-dim mt-1">{copy.description}</p>
-          <ul className="mt-2 grid sm:grid-cols-2 gap-1 text-dim">
-            {copy.bullets.map((b, i) => <li key={i}>• {b}</li>)}
-          </ul>
+          {copy.sample ? (
+            <>
+              <Badge tone="default">{t("stores.copySampleBadge")}</Badge>
+              <p className="text-dim mt-2">{t("stores.copySampleNote")}</p>
+            </>
+          ) : (
+            <>
+              <div className="font-medium text-forge">{copy.title}</div>
+              <p className="text-dim mt-1">{copy.description}</p>
+              <ul className="mt-2 grid sm:grid-cols-2 gap-1 text-dim">
+                {copy.bullets.map((b, i) => <li key={i}>• {b}</li>)}
+              </ul>
+            </>
+          )}
         </div>
       )}
     </div>

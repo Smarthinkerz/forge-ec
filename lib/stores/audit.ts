@@ -16,7 +16,12 @@ const auditSchema = z.object({
     )
     .default([]),
 });
-export type SiteAudit = z.infer<typeof auditSchema>;
+/**
+ * source: "ai" when a real provider wrote the audit, "sample" when the keyless
+ * mock did (placeholder text, score not shown), "none" when no audit ran.
+ */
+export type AuditSource = "ai" | "sample" | "none";
+export type SiteAudit = z.infer<typeof auditSchema> & { source: AuditSource };
 
 /** Generate a conversion-focused site audit for a store domain. */
 export async function runSiteAudit(domain: string, context = ""): Promise<SiteAudit> {
@@ -30,5 +35,6 @@ export async function runSiteAudit(domain: string, context = ""): Promise<SiteAu
     maxTokens: 900,
   });
   const match = res.text.match(/\{[\s\S]*\}/);
-  return auditSchema.parse(JSON.parse(match ? match[0] : res.text));
+  const parsed = auditSchema.parse(JSON.parse(match ? match[0] : res.text));
+  return { ...parsed, source: res.provider === "mock" ? "sample" : "ai" };
 }

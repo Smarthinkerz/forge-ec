@@ -26,7 +26,8 @@ const optimizedSchema = z.object({
   description: z.string(),
   bullets: z.array(z.string()).default([]),
 });
-export type OptimizedCopy = z.infer<typeof optimizedSchema>;
+/** sample: written by the keyless mock provider (placeholder, not a rewrite). */
+export type OptimizedCopy = z.infer<typeof optimizedSchema> & { sample: boolean };
 
 const CHANNEL_GUIDANCE: Record<string, string> = {
   google: "Google Shopping/Search: front-load the most-searched product keywords; concise, factual.",
@@ -47,5 +48,6 @@ export async function optimizeForChannel(product: AdapterProduct, channel: strin
     maxTokens: 500,
   });
   const match = res.text.match(/\{[\s\S]*\}/);
-  return optimizedSchema.parse(JSON.parse(match ? match[0] : res.text));
+  const parsed = optimizedSchema.parse(JSON.parse(match ? match[0] : res.text));
+  return { ...parsed, sample: res.provider === "mock" };
 }
