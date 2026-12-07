@@ -123,7 +123,7 @@ function LandingPanel() {
   const t = useT();
   const PRODUCTS = [
     { title: "Merino Wool Crew Sweater", description: "Soft, breathable everyday knit." },
-    { title: "Trailrunner GTX Shoes", description: "All-terrain waterproof running shoe." },
+    { title: "Trailrunner GTX Shoes", description: "Waterproof running shoe for any terrain." },
   ];
   const [pi, setPi] = useState(0);
   const [pending, start] = useTransition();
