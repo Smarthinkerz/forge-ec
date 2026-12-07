@@ -41,3 +41,22 @@ test("runSiteAudit returns a valid score and findings (mock AI)", async () => {
   assert.ok(audit.findings.length >= 1);
   assert.ok(["high", "medium", "low"].includes(audit.findings[0].severity));
 });
+
+test("sandbox catalog copy has no dash characters", async () => {
+  const { SANDBOX_CATALOG } = await import("../lib/stores/mock");
+  assert.ok(SANDBOX_CATALOG.length > 0);
+  for (const p of SANDBOX_CATALOG) {
+    for (const text of [p.title, p.description ?? ""]) {
+      assert.doesNotMatch(text, /[-‐-―]/, `dash in sandbox copy: ${text}`);
+    }
+  }
+});
+
+test("funnel flow template copy has no dash characters", async () => {
+  const { FLOW_TEMPLATES } = await import("../lib/funnel/flows");
+  for (const f of FLOW_TEMPLATES) {
+    for (const text of [f.name, f.trigger, ...f.steps.map((s) => s.label)]) {
+      assert.doesNotMatch(text, /[-‐-―]/, `dash in flow copy: ${text}`);
+    }
+  }
+});
