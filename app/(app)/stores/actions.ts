@@ -44,8 +44,9 @@ export interface SavedStore {
 
 const FALLBACK_AUDIT: SiteAudit = {
   score: 0,
-  summary: "Catalog synced. Connect AI keys to generate a full conversion audit.",
+  summary: "Catalog synced. The audit could not run this time.",
   findings: [],
+  source: "none",
 };
 
 async function persistCatalog(

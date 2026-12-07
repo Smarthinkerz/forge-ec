@@ -1,6 +1,11 @@
 // lib/ai/providers/mock.ts
 // Keyless provider so the full product journey runs with no AI credentials.
 // Returns structured JSON shaped like the real providers for each task.
+//
+// Its output is a placeholder, not an analysis: callers mark it as a sample
+// (provider name "mock"), and the text never invents facts about a store or a
+// product (no "best selling", no scores presented as measured, no audiences
+// "inferred" from data it never saw).
 
 import type { AIProvider, CompletionRequest, CompletionResponse } from "@/lib/ai/types";
 
@@ -32,19 +37,22 @@ export class MockAIProvider implements AIProvider {
     const findings = [0, 1, 2, 3].map((i) => ({
       area: pick(areas, seed + i),
       severity: pick([...sev], seed + i),
-      finding: "Detected an issue that likely suppresses conversion in this area.",
-      recommendation: "A specific, prioritized fix the merchant can ship this week.",
+      finding: "Sample finding. Your store was not analyzed.",
+      recommendation: "Add an AI provider key to get findings for your own store.",
     }));
-    return { score: 58 + (seed % 30), summary: "Solid foundation with a few high-leverage conversion fixes available.", findings };
+    // The score is a placeholder for layout only; the UI hides it for samples.
+    return { score: 58 + (seed % 30), summary: "Sample audit. Your store was not analyzed.", findings };
   }
 
   private optimize(seed: number, prompt: string) {
     const base = (prompt.match(/TITLE:\s*(.+)/)?.[1] ?? "Product").trim().slice(0, 60);
-    const hooks = ["Premium", "Best-selling", "Limited-edition", "Editor's pick", "New season"];
+    // Keeps the merchant's own title: a sample must not add claims such as
+    // "best selling" or "limited edition" that nobody checked.
+    void seed;
     return {
-      title: `${pick(hooks, seed)} ${base}`,
-      description: `${base}, reframed for this channel with a benefit-led hook, social proof, and a clear call to action.`,
-      bullets: ["Benefit-led opening line", "Concrete differentiator", "Urgency / scarcity cue", "Channel-appropriate CTA"],
+      title: base,
+      description: `Sample copy for ${base}. Add an AI provider key to rewrite it for this channel.`,
+      bullets: ["Lead with the main benefit", "Name what sets it apart", "Match the tone of the channel", "End with a clear call to action"],
     };
   }
 
@@ -53,8 +61,8 @@ export class MockAIProvider implements AIProvider {
       name: pick(["Prospecting: Core Audience", "Retargeting: Warm", "Lookalike Expansion"], seed),
       objective: "conversions",
       budgetDaily: 50 + (seed % 150),
-      audience: "Inferred from your catalog and past buyers.",
-      rationale: "Allocates to the channel/objective with the best modeled marginal ROAS.",
+      audience: "Sample audience. Add an AI provider key to draft one from your brief.",
+      rationale: "Sample draft. Your data was not analyzed.",
     };
   }
 }
