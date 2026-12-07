@@ -36,7 +36,8 @@ export interface GuardrailResult {
 export interface PerformancePrediction {
   score: number;        // 0–100 predicted strength
   predictedCtr: number; // decimal, e.g. 0.021
-  reasoning: string[];  // explainable factors
+  reasoning: string[];  // explainable factors (English)
+  factors?: string[];   // factor codes, translated on screen as creative.factor.<code>
 }
 
 export interface ABVariant { id: string; label: string; copy: CreativeCopy; prediction: PerformancePrediction; }
