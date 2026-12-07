@@ -58,7 +58,7 @@ function FlowsPanel() {
       <div className="flex flex-wrap items-end gap-3 mb-4">
         <label className="text-xs text-dim">{t("orch.flow")}
           <select value={flowId} onChange={(e) => setFlowId(e.target.value)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
-            {FLOW_TEMPLATES.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            {FLOW_TEMPLATES.map((f) => <option key={f.id} value={f.id}>{t(`orch.flowName.${f.id}`)}</option>)}
           </select>
         </label>
         <label className="text-xs text-dim">{t("orch.provider")}
@@ -79,7 +79,7 @@ function FlowsPanel() {
             </p>
           )}
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <span className="text-sm text-dim">{t("orch.trigger")} {result.template.trigger} · {formatCompact(result.projection.enrolled)} {t("orch.enrolled")} · {t("orch.via")} {result.sample ? t("orch.sandbox") : result.provider}</span>
+            <span className="text-sm text-dim">{t("orch.trigger")} {t(`orch.flowTrigger.${result.template.id}`)} · {formatCompact(result.projection.enrolled)} {t("orch.enrolled")} · {t("orch.via")} {result.sample ? t("orch.sandbox") : result.provider}</span>
             <span className="text-sm">{t(result.sample ? "orch.exampleRevenue" : "orch.projectedRevenue")} <span className="text-forge font-medium">{formatMoney(result.projection.revenue)}</span> ({result.projection.conversions} {t("orch.conv")})</span>
           </div>
           <div className="space-y-2">
@@ -87,7 +87,7 @@ function FlowsPanel() {
               <div key={i} className="flex items-center justify-between text-sm border-t border-line pt-2">
                 <span className="flex items-center gap-2">
                   {s.kind === "email" ? <Mail className="h-3.5 w-3.5 text-dim" /> : <MessageSquare className="h-3.5 w-3.5 text-dim" />}
-                  {s.label}
+                  {s.key ? t(`orch.step.${s.key}`) : s.label}
                 </span>
                 <span className="text-dim tnum text-xs">{formatCompact(s.sent)} {t("orch.sent")} · {formatCompact(s.opens)} {t("orch.opens")} · {formatCompact(s.clicks)} {t("orch.clicks")}</span>
               </div>
@@ -115,12 +115,12 @@ function PersonalizationPanel() {
       <div className="rounded-xl border border-line overflow-hidden">
         <div className="bg-surface-2 p-4 text-center">
           <div className="text-xs text-dim mb-1">{t("orch.bannerPreview")}</div>
-          <div className="font-medium">{p.headline}</div>
-          <div className="text-xs text-forge mt-1">{p.offer}</div>
-          <span className="inline-block mt-3 rounded-full bg-forge px-4 py-1.5 text-xs text-white">{p.cta}</span>
+          <div className="font-medium">{t(`orch.p.${p.segment}.headline`)}</div>
+          <div className="text-xs text-forge mt-1">{t(`orch.p.${p.segment}.offer`)}</div>
+          <span className="inline-block mt-3 rounded-full bg-forge px-4 py-1.5 text-xs text-white">{t(`orch.p.${p.segment}.cta`)}</span>
         </div>
       </div>
-      <p className="text-xs text-dim mt-3"><span className="text-ink">{t("analytics.why")}</span> {p.reasoning}</p>
+      <p className="text-xs text-dim mt-3"><span className="text-ink">{t("analytics.why")}</span> {t(`orch.p.${p.segment}.reasoning`)}</p>
     </Card>
   );
 }
@@ -128,8 +128,8 @@ function PersonalizationPanel() {
 function LandingPanel() {
   const t = useT();
   const PRODUCTS = [
-    { title: "Merino Wool Crew Sweater", description: "Soft, breathable everyday knit." },
-    { title: "Trailrunner GTX Shoes", description: "Waterproof running shoe for any terrain." },
+    { title: t("orch.sampleProduct1.title"), description: t("orch.sampleProduct1.desc") },
+    { title: t("orch.sampleProduct2.title"), description: t("orch.sampleProduct2.desc") },
   ];
   const [pi, setPi] = useState(0);
   const [pending, start] = useTransition();
