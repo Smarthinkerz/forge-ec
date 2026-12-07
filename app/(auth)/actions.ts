@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { nextAfterAuth, cleanPlan, emailRedirectUrl, recoveryRedirectUrl } from "@/lib/auth-redirect";
 import { allowSignIn, allowSignUp, allowPasswordReset, allowPasswordUpdate, requestIp } from "@/lib/security/auth-limits";
 import { authFail, authErrorCode, type AuthState as State } from "@/lib/auth-errors";
-import { signOutOtherSessions } from "@/lib/settings/sessions";
+import { signOutOtherSessions, signOutThisDevice } from "@/lib/settings/sessions";
 
 export async function signIn(_p: State, fd: FormData): Promise<State> {
   if (!isSupabaseConfigured()) return authFail("notConfigured");
@@ -86,7 +86,7 @@ export async function updatePassword(_p: State, fd: FormData): Promise<State> {
 export async function signOut(): Promise<void> {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    await signOutThisDevice(supabase.auth);
   }
   revalidatePath("/", "layout");
   redirect("/login");

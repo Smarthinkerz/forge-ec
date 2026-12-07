@@ -51,5 +51,5 @@ test("app layout gates signed out users and offers sign out", () => {
   assert.match(layout, /action=\{signOut\}/);
   const actions = readFileSync(new URL("../app/(auth)/actions.ts", import.meta.url), "utf8");
   assert.match(actions, /export async function signOut/);
-  assert.match(actions, /auth\.signOut\(\)/);
+  assert.match(actions, /signOutThisDevice\(supabase\.auth\)/);
 });
