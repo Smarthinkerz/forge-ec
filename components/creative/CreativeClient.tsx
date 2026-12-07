@@ -116,13 +116,13 @@ export function CreativeClient({
             </select>
           </label>
           <label className="text-xs text-dim">{t("creative.channel")}
-            <select value={channel} onChange={(e) => setChannel(e.target.value)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none capitalize">
-              {CHANNELS.map((c) => <option key={c} value={c}>{c}</option>)}
+            <select value={channel} onChange={(e) => setChannel(e.target.value)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+              {CHANNELS.map((c) => <option key={c} value={c}>{t(`creative.channelName.${c}`)}</option>)}
             </select>
           </label>
           <label className="text-xs text-dim">{t("creative.format")}
-            <select value={format} onChange={(e) => setFormat(e.target.value as CreativeFormat)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none capitalize">
-              {FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
+            <select value={format} onChange={(e) => setFormat(e.target.value as CreativeFormat)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+              {FORMATS.map((f) => <option key={f} value={f}>{t(`creative.formatName.${f}`)}</option>)}
             </select>
           </label>
           <Button onClick={generate}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("creative.generate")}</Button>
@@ -179,7 +179,7 @@ function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }:
                   <Badge tone="draft">{t(`creative.status.${s.status}`)}</Badge>
                 </div>
                 <p className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
-                <p className="text-xs text-dim mt-0.5 capitalize">{s.format} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
+                <p className="text-xs text-dim mt-0.5">{t(`creative.formatName.${s.format}`)} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
               </div>
               <Button variant="ghost" onClick={() => onArchive(s.id)} disabled={archivingId !== null} aria-label={`${t("creative.archive")}: ${s.headline}`}>
                 {archivingId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />} {t("creative.archive")}
@@ -199,7 +199,10 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium capitalize">{c.channel} · {c.format}</span>
+        <span className="text-sm font-medium flex items-center gap-2">
+          {t(`creative.channelName.${c.channel}`)} · {t(`creative.formatName.${c.format}`)}
+          {c.provider === "mock" && <Badge tone="default">{t("creative.sampleBadge")}</Badge>}
+        </span>
         <Badge tone={c.prediction.score >= 70 ? "active" : c.prediction.score >= 50 ? "draft" : "paused"}>
           {t("creative.predicted")} {c.prediction.score}
         </Badge>
@@ -212,6 +215,7 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
       ) : null}
       <div className="text-sm font-medium">{c.copy.headline}</div>
       <p className="text-xs text-dim mt-1">{c.copy.body}</p>
+      {c.provider === "mock" && <p className="text-xs text-dim mt-2">{t("creative.sampleCopyNote")}</p>}
       <div className="mt-3 pt-3 border-t border-line">
         <div className="text-xs text-dim mb-1">{t("creative.predictedCtr")} <span className="tnum text-ink">{(c.prediction.predictedCtr * 100).toFixed(2)}%</span></div>
         <ul className="text-xs text-dim space-y-0.5">
