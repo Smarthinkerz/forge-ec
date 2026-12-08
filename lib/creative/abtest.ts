@@ -1,6 +1,8 @@
-// A/B (and multivariate) test engine. Given variants with predicted strength,
-// simulate a fixed-traffic test deterministically, declare a winner, compute
-// lift + a confidence band, and recommend a scaling action.
+// A/B (and multivariate) test simulator. Given variants with predicted
+// strength, simulate a fixed-traffic test deterministically, pick a predicted
+// winner and compute lift plus a confidence band. No ads are served and no
+// real traffic is measured: every number is a forecast, so the result is
+// marked simulated and the recommendation always asks for a live test.
 import type { ABVariant, ABResult } from "@/lib/creative/types";
 
 function hash(s: string): number {
@@ -27,10 +29,8 @@ export function runABTest(variants: ABVariant[], impressionsEach = 20000): ABRes
     : 100;
 
   const confidence: ABResult["confidence"] = liftPct >= 20 ? "high" : liftPct >= 8 ? "medium" : "low";
-  const recommendation =
-    confidence === "low"
-      ? "Difference is within noise. Keep testing or extend the window before scaling."
-      : `Scale "${winner.label}" and pause the others; reallocate budget to the winner.`;
+  const recommendationKey: ABResult["recommendationKey"] =
+    confidence === "low" ? "creative.abRecNoise" : "creative.abRecScale";
 
-  return { variants: rows, winnerId: winner.id, liftPct, confidence, recommendation };
+  return { simulated: true, variants: rows, winnerId: winner.id, liftPct, confidence, recommendationKey };
 }

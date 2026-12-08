@@ -47,9 +47,12 @@ export interface PerformancePrediction {
 
 export interface ABVariant { id: string; label: string; copy: CreativeCopy; prediction: PerformancePrediction; }
 export interface ABResult {
+  /** Always true: the numbers are forecast from predicted scores, not measured. */
+  simulated: true;
   variants: { id: string; label: string; impressions: number; clicks: number; conversions: number; ctr: number; cvr: number }[];
   winnerId: string;
   liftPct: number;       // winner vs runner-up conversion-rate lift
   confidence: "high" | "medium" | "low";
-  recommendation: string;
+  /** i18n key of the next step; both ask for a live test before any budget move. */
+  recommendationKey: "creative.abRecScale" | "creative.abRecNoise";
 }
