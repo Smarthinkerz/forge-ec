@@ -3,6 +3,11 @@ export type CreativeFormat = "static" | "carousel" | "video" | "ugc";
 /** Languages an ad can be written in. */
 export type AdLanguage = "en" | "ar" | "ja";
 export const AD_LANGUAGES = ["en", "ar", "ja"] as const;
+/** Each language named in itself, for language pickers. */
+export const AD_LANGUAGE_LABEL: Record<AdLanguage, string> = { en: "English", ar: "العربية", ja: "日本語" };
+export function isAdLanguage(v: unknown): v is AdLanguage {
+  return typeof v === "string" && (AD_LANGUAGES as readonly string[]).includes(v);
+}
 
 export interface BrandProfile {
   name: string;

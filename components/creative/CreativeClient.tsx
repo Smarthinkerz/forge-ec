@@ -9,7 +9,7 @@ import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type
 import type { SavedCreative } from "@/lib/creatives/saved";
 import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
 import { runABTest } from "@/lib/creative/abtest";
-import { AD_LANGUAGES, type AdLanguage, type Creative, type CreativeFormat, type PerformancePrediction, type ABResult } from "@/lib/creative/types";
+import { AD_LANGUAGES, AD_LANGUAGE_LABEL as LANGUAGE_LABEL, type AdLanguage, type Creative, type CreativeFormat, type PerformancePrediction, type ABResult } from "@/lib/creative/types";
 import { Sparkles, Loader2, FlaskConical, Bookmark, Check, Archive } from "lucide-react";
 
 type GenCreative = Creative & { prediction: PerformancePrediction };
@@ -17,7 +17,6 @@ type GenCreative = Creative & { prediction: PerformancePrediction };
 const CHANNELS = ["meta", "google", "tiktok", "pinterest", "amazon"];
 const FORMATS: CreativeFormat[] = ["static", "carousel", "video", "ugc"];
 /** Each language is named in its own script so a reader of that language finds it. */
-const LANGUAGE_LABEL: Record<AdLanguage, string> = { en: "English", ar: "العربية", ja: "日本語" };
 
 type SaveError = Exclude<SaveCreativeResult, { ok: true }>["code"];
 const SAVE_ERROR_KEY: Record<SaveError, string> = {
