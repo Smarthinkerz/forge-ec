@@ -20,7 +20,7 @@ export function runAgent(
   for (const s of snapshots) {
     for (const candidate of evaluateCampaign(s, policy)) {
       const g = applyGuardrails(candidate, s, guardrails);
-      if (g.vetoed) { skipped.push({ ...g.action, decision: "skipped", skipReason: g.reason }); continue; }
+      if (g.vetoed) { skipped.push({ ...g.action, decision: "skipped", skipReason: g.reason, skipCode: g.code }); continue; }
       const canApply = RISK_RANK[g.action.risk] <= APPLY_MAX[level];
       if (canApply) applied.push({ ...g.action, decision: "applied" });
       else proposed.push({ ...g.action, decision: "proposed" });
@@ -34,10 +34,12 @@ export function runAgent(
     const alloc = allocateBudget(total, active.map((s) => ({ id: s.id, name: s.name, roas: s.roas, currentDaily: s.budgetDaily })));
     const shifts = alloc.filter((a) => Math.abs(a.delta) >= Math.max(5, total * 0.02));
     if (shifts.length) {
+      const shiftList = shifts.map((s) => `${s.name} ${s.delta > 0 ? "+" : ""}${s.delta}`).join(", ");
       const realloc: AgentAction = {
         type: "reallocate", campaignId: "portfolio", campaignName: "Portfolio", risk: "medium", confidence: 0.7,
         rule: "roas-weighted-reallocation",
-        rationale: `Shift budget toward higher-ROAS campaigns: ${shifts.map((s) => `${s.name} ${s.delta > 0 ? "+" : ""}${s.delta}`).join(", ")}.`,
+        rationale: `Shift budget toward higher ROAS campaigns: ${shiftList}.`,
+        vars: { shifts: shiftList },
       };
       const decided: DecidedAction = RISK_RANK.medium <= APPLY_MAX[level]
         ? { ...realloc, decision: "applied" } : { ...realloc, decision: "proposed" };
@@ -45,6 +47,6 @@ export function runAgent(
     }
   }
 
-  const summary = `${applied.length} applied · ${proposed.length} awaiting approval · ${skipped.length} skipped (guardrails). Autonomy: ${level}.`;
+  const summary = `${applied.length} applied, ${proposed.length} awaiting approval, ${skipped.length} skipped by guardrails. Autonomy: ${level}.`;
   return { level, applied, proposed, skipped, summary };
 }
