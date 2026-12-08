@@ -1,36 +1,33 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-08 12:38 Muscat (UTC+4)
-- State: RUNNING
-
 ## Last run
-- Started: 2026-12-08 06:38 Muscat (UTC+4)
-- Finished: 2026-12-08 07:02 Muscat (UTC+4)
+- Started: 2026-12-08 12:38 Muscat (UTC+4)
+- Finished: 2026-12-08 13:00 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 5831871 (merge of PR #82). GitHub CI still cannot start (account billing lock, job ran 0 steps on PR #81 and on main 2026-12-08 02:58 UTC); every CI step passed locally on each branch and on main after merge.
+- Main at end of run: 6cc8511 (merge of PR #85). GitHub CI still blocked by the account billing lock (0 steps on PRs #83 to #85). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after merge.
 
 ## Audited
-- No open PRs at start; main 4817274. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 462/462 at start and 471/471 at end, production build green.
+- No open PRs at start; main 5831871. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 471/471 at start and 485/485 at end, production build green.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Creative studio: ads could only be written in English. The CTA was always English, and in the Arabic app the 600px banner overflowed its card and its left side was clipped (English and Arabic UI both affected; rtl hid the start of the text).
-- Orchestration landing CTA (next step 4 from last run): it is never displayed, only fed into the rule of thumb score, so nothing user visible to fix.
-- i18n sweep: campaigns (draft line and list), analytics attribution, the dashboard campaign table and stores printed raw codes (meta, catalog_sales, woocommerce) and "Custom store" in English in ar and ja.
+- Creative A/B panel (next step 7): it showed impressions, clicks and conversions computed from predicted scores under "A/B test results" and said "Scale ... and pause the others" in English only. Simulated numbers were presented as measured results.
+- Brand guardrails (next step 4): banned word list English only, and the matcher used \b, which only knows ASCII letters, so no Arabic or Japanese word could ever be scrubbed. An emptied CTA fell back to English "Shop now".
+- Orchestration landing generator (next step 5): English only with an English CTA, and variant B always used a "social-proof-led" angle with only a title and description as input, so any proof would be invented.
 
 ## Fixed and merged
-1. PR #81 agent/20261208-ad-language (8ab7d6f). Creative studio "Ad language" select (English, العربية, 日本語), default is the UI language. The AI is told to write every field in that language; CTA localized per channel; Arabic banner lays out right to left; Japanese headlines without spaces wrap; the banner sets its own direction and scales to the card width (fixes the clipping). Keyless sample copy is marked English left to right. 6 tests (stubbed fetch, no outbound requests); mutation checks fail them.
-2. PR #82 agent/20261208-channel-labels-i18n (5831871). channel.*, objective.* and platform.custom keys in en, ar, ja; codeLabel() falls back to the raw code for unknown ingest channels; platformLabel() keeps product names (WooCommerce) and translates Custom store. 4 tests; mutation check fails one.
+1. PR #83 agent/20261208-ab-simulated-label (9809b02). Panel and button now "Simulated A/B test", note says no ads were shown and to run a live test before moving budget, winner and lift labeled predicted, recommendation translated (en, ar, ja) and always asks for a live test. ABResult has simulated: true and recommendationKey. 4 tests; mutation check fails one.
+2. PR #84 agent/20261208-guardrails-multilingual (69ab088). Arabic and Japanese default banned words; Unicode aware matcher (kanji and kana match as substrings); CTA fallback in the ad language; headline cap counts code points. 6 tests; reverting to \b fails 3.
+3. PR #85 agent/20261208-landing-language (6cc8511). Language picker on the landing panel (default UI language), localized CTA, right to left Arabic variants; social proof and urgency angles removed; prompt forbids invented reviews, ratings, numbers, awards, discounts, prices and deadlines. 4 tests; mutation check fails one.
 - All code only, no schema, payments, env or deploy change.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start): /creative in ar and en (screenshots checked: Arabic banner right aligned with تسوّق الآن, Japanese CTA 今すぐショッピング, no clipping); /dashboard, /stores, /campaigns, /analytics all 200 in ar with translated channel and platform labels.
+- Local production build (next start): /creative in en and ar, A/B panel shows the simulated heading, note and translated recommendation; /orchestration in ar at 390px, picker defaults to العربية, generation works, no horizontal scroll.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: CI does not run (still true 2026-12-07 18:39 run, PRs #76 to #78). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
+0. GitHub Actions: CI does not run (still true 2026-12-08 12:38 run, PRs #83 to #85, job ran 0 steps). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
@@ -54,16 +51,21 @@
 
 ## Next steps for the next run (in order)
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative (try each ad language), /dashboard, /auth/callback, /api/health.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration (try each landing language), /creative (each ad language, simulated A/B), /dashboard, /auth/callback, /api/health.
 3. If Fathi answers item 17 (plan limits) or 18 (white label in the app shell), implement it.
-4. Creative: brand guardrail banned words are English only (lib/creative/brand.ts); consider Arabic and Japanese lists, or a note that Arabic and Japanese copy is not scrubbed.
-5. Orchestration: landing variant prompt has no language; consider the same ad language choice for landing copy.
-6. Campaigns: the channel select uses English product names (Google Ads, Meta) while the creative studio transliterates them in ar; pick one convention.
-7. A/B panel (components/creative/CreativeClient.tsx ABPanel) shows impressions, clicks and conversions from runABTest; confirm they are labeled as simulated, not real results.
-8. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
-9. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+4. Honesty sweep: other prompts (campaign drafts lib/campaigns/builder.ts, product optimization, email flows) for the same "do not invent reviews, numbers or deadlines" rule; and the orchestration flow simulation labels.
+5. Campaigns: the channel select uses English product names (Google Ads, Meta) while the creative studio transliterates them in ar; pick one convention.
+6. Creative: prediction reasoning strings are English (PerformancePrediction.reasoning); confirm the screen only shows translated factor codes.
+7. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
+8. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
-## Previous run (2026-12-08 00:39)
+## Previous run (2026-12-08 06:38)
+- Finished 07:02 Muscat. Main 5831871. Merged:
+1. PR #81 agent/20261208-ad-language (8ab7d6f). Creative studio ad language select (en, ar, ja), localized CTA, right to left Arabic banner, banner clipping fixed. 6 tests.
+2. PR #82 agent/20261208-channel-labels-i18n (5831871). channel, objective and platform labels translated in en, ar, ja. 4 tests.
+- All code only, no schema, payments, env or deploy change.
+
+## Earlier run (2026-12-08 00:39)
 - Finished 00:50 Muscat. Main 4817274. Merged:
 1. PR #79 agent/20261208-orch-score-estimate (e28f9f3). orch.score now "estimated score"; rule of thumb note under real variants. 2 tests.
 2. PR #80 agent/20261208-creative-labels-i18n (4817274). Channel and format labels translated; keyless copy shows Sample badge and translated note. 3 tests.
