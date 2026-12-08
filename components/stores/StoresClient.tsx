@@ -9,7 +9,7 @@ import {
   connectStore, optimizeProduct, listSavedStores, resyncStore, deleteStore,
   type ConnectResult, type SavedStore,
 } from "@/app/(app)/stores/actions";
-import { CREDENTIAL_FIELDS, PLATFORMS } from "@/lib/stores/fields";
+import { CREDENTIAL_FIELDS, PLATFORMS, platformLabel } from "@/lib/stores/fields";
 import { storeErrorText } from "@/lib/stores/errors";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { formatMoney } from "@/lib/utils/format";
@@ -70,7 +70,7 @@ export function StoresClient() {
           <button key={p.id} onClick={() => pick(p.id)} disabled={pending}
             className={`rounded-xl border bg-surface p-4 text-center transition-colors disabled:opacity-50 ${selected === p.id ? "border-forge bg-surface-2" : "border-line hover:border-forge hover:bg-surface-2"}`}>
             <Store className="h-5 w-5 mx-auto mb-2 text-dim" />
-            <div className="text-sm font-medium">{p.label}</div>
+            <div className="text-sm font-medium">{platformLabel(t, p.id)}</div>
           </button>
         ))}
       </div>
@@ -188,7 +188,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
           <div key={s.id} className="flex items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
             <div className="min-w-0">
               <div className="text-sm font-medium truncate flex items-center gap-2">
-                {s.name} <span className="text-xs text-dim capitalize">{s.platform}</span>
+                {s.name} <span className="text-xs text-dim">{platformLabel(t, s.platform)}</span>
               </div>
               <div className="text-xs text-dim">
                 {t("stores.lastSynced")}: {s.lastSyncedAt ? new Date(s.lastSyncedAt).toLocaleString() : t("stores.never")}

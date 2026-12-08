@@ -153,6 +153,21 @@ const en: Dict = {
   "creative.productsFailed": "We could not load your products right now, so sample products are shown. Please try again in a few minutes.",
   "creative.channel": "Channel",
   "creative.format": "Format",
+  "channel.meta": "Meta",
+  "channel.google": "Google",
+  "channel.tiktok": "TikTok",
+  "channel.pinterest": "Pinterest",
+  "channel.amazon": "Amazon",
+  "channel.email": "Email",
+  "platform.custom": "Custom store",
+  "channel.sms": "SMS",
+  "channel.organic": "Organic",
+  "channel.direct": "Direct",
+  "channel.referral": "Referral",
+  "objective.conversions": "Conversions",
+  "objective.traffic": "Traffic",
+  "objective.awareness": "Awareness",
+  "objective.catalog_sales": "Catalog sales",
   "creative.language": "Ad language",
   "creative.generate": "Generate creative",
   "creative.generateFailed": "We could not generate this right now. You may have reached your AI usage limit. Please try again later.",
@@ -584,6 +599,21 @@ const ar: Dict = {
   "creative.productsFailed": "تعذر تحميل منتجاتك الآن، لذلك تظهر منتجات تجريبية. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
   "creative.channel": "القناة",
   "creative.format": "الصيغة",
+  "channel.meta": "ميتا",
+  "channel.google": "جوجل",
+  "channel.tiktok": "تيك توك",
+  "channel.pinterest": "بينترست",
+  "channel.amazon": "أمازون",
+  "channel.email": "البريد الإلكتروني",
+  "platform.custom": "متجر مخصص",
+  "channel.sms": "الرسائل النصية",
+  "channel.organic": "الزيارات العضوية",
+  "channel.direct": "الزيارات المباشرة",
+  "channel.referral": "الإحالات",
+  "objective.conversions": "التحويلات",
+  "objective.traffic": "الزيارات",
+  "objective.awareness": "الوعي بالعلامة",
+  "objective.catalog_sales": "مبيعات الكتالوج",
   "creative.language": "لغة الإعلان",
   "creative.generate": "إنشاء إعلان",
   "creative.generateFailed": "تعذّر الإنشاء الآن. ربما وصلت إلى حد استخدام الذكاء الاصطناعي. يرجى المحاولة لاحقًا.",
@@ -1015,6 +1045,21 @@ const ja: Dict = {
   "creative.productsFailed": "現在商品を読み込めないため、サンプル商品を表示しています。数分後にもう一度お試しください。",
   "creative.channel": "チャネル",
   "creative.format": "フォーマット",
+  "channel.meta": "Meta",
+  "channel.google": "Google",
+  "channel.tiktok": "TikTok",
+  "channel.pinterest": "Pinterest",
+  "channel.amazon": "Amazon",
+  "channel.email": "メール",
+  "platform.custom": "カスタムストア",
+  "channel.sms": "SMS",
+  "channel.organic": "オーガニック",
+  "channel.direct": "直接",
+  "channel.referral": "参照元サイト",
+  "objective.conversions": "コンバージョン",
+  "objective.traffic": "トラフィック",
+  "objective.awareness": "認知",
+  "objective.catalog_sales": "カタログ販売",
   "creative.language": "広告の言語",
   "creative.generate": "クリエイティブを生成",
   "creative.generateFailed": "現在生成できません。AIの利用上限に達した可能性があります。しばらくしてから再度お試しください。",
@@ -1309,6 +1354,17 @@ export function dir(locale: Locale): "ltr" | "rtl" {
 
 export function t(locale: Locale, key: string): string {
   return DICTS[locale]?.[key] ?? DICTS[DEFAULT_LOCALE][key] ?? key;
+}
+
+/**
+ * Label for a code such as a channel or objective: the translation of
+ * prefix.code when one exists, otherwise the code itself (channels sent
+ * through ingest can be any string).
+ */
+export function codeLabel(translate: (key: string) => string, prefix: string, code: string): string {
+  const key = `${prefix}.${code}`;
+  const v = translate(key);
+  return v === key ? code : v;
 }
 
 export function isLocale(v: string | undefined): v is Locale {
