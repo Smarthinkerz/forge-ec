@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (isSupabaseConfigured() && !(await getUser())) redirect("/login");
 
   const org = await getOrgContext();
-  const orgLabel = org?.orgName ?? (isSupabaseConfigured() ? "Workspace" : "Demo workspace");
+  const orgLabel = org?.orgName ?? t(locale, isSupabaseConfigured() ? "app.defaultWorkspace" : "app.demoWorkspace");
 
   return (
     <LocaleProvider locale={locale}>
@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-2 text-sm">
               <span className="text-dim">{t(locale, "app.workspace")}</span>
               <span className="font-medium">{orgLabel}</span>
-              {org && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-dim">{org.role}</span>}
+              {org && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-dim">{t(locale, `role.${org.role}`)}</span>}
             </div>
             <div className="flex items-center gap-3">
               <Controls locale={locale} />
