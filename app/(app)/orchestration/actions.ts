@@ -4,6 +4,7 @@ import { simulateFlow, FLOW_TEMPLATES } from "@/lib/funnel/flows";
 import { getMessagingAdapter } from "@/lib/messaging/registry";
 import { generateLandingVariants } from "@/lib/funnel/landing";
 import { parseFlowSim } from "@/lib/validation/actions";
+import { isAdLanguage } from "@/lib/creative/types";
 
 export async function simulateFlowAction(flowIdIn: unknown, providerIn: unknown) {
   const parsed = parseFlowSim(flowIdIn, providerIn);
@@ -20,6 +21,7 @@ export async function simulateFlowAction(flowIdIn: unknown, providerIn: unknown)
   return { template, projection: simulateFlow(template, enrolled), provider: adapter.provider, sample };
 }
 
-export async function generateLandingAction(productTitle: unknown, productDescription: unknown) {
-  return withAiBudget(() => generateLandingVariants({ productTitle: clip(productTitle, 200), productDescription: clip(productDescription) }, 2));
+export async function generateLandingAction(productTitle: unknown, productDescription: unknown, language?: unknown) {
+  const lang = isAdLanguage(language) ? language : "en";
+  return withAiBudget(() => generateLandingVariants({ productTitle: clip(productTitle, 200), productDescription: clip(productDescription), language: lang }, 2));
 }

@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { useT } from "@/lib/i18n/client";
+import { useT, useLocale } from "@/lib/i18n/client";
+import { AD_LANGUAGES, AD_LANGUAGE_LABEL, type AdLanguage } from "@/lib/creative/types";
 import { simulateFlowAction, generateLandingAction } from "@/app/(app)/orchestration/actions";
 import { FLOW_TEMPLATES } from "@/lib/funnel/flows";
 import { personalize, type Segment } from "@/lib/funnel/personalize";
@@ -132,6 +133,7 @@ function LandingPanel() {
     { title: t("orch.sampleProduct2.title"), description: t("orch.sampleProduct2.desc") },
   ];
   const [pi, setPi] = useState(0);
+  const [language, setLanguage] = useState<AdLanguage>(useLocale());
   const [pending, start] = useTransition();
   const [result, setResult] = useState<LandingResult | null>(null);
 
@@ -141,17 +143,22 @@ function LandingPanel() {
     const p = PRODUCTS[pi];
     setFailed(false);
     start(async () => {
-      try { setResult(await generateLandingAction(p.title, p.description)); } catch { setFailed(true); }
+      try { setResult(await generateLandingAction(p.title, p.description, language)); } catch { setFailed(true); }
     });
   }
 
   return (
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-3 text-sm font-medium"><Layout className="h-4 w-4 text-forge" /> {t("orch.landingTitle")}</div>
-      <div className="flex items-end gap-3 mb-4">
+      <div className="flex flex-wrap items-end gap-3 mb-4">
         <label className="text-xs text-dim">{t("creative.product")}
           <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {PRODUCTS.map((p, i) => <option key={p.title} value={i}>{p.title}</option>)}
+          </select>
+        </label>
+        <label className="text-xs text-dim">{t("creative.language")}
+          <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+            {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{AD_LANGUAGE_LABEL[l]}</option>)}
           </select>
         </label>
         <Button onClick={gen}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
@@ -172,8 +179,8 @@ function LandingPanel() {
                   ? <Badge tone="default">{t("orch.landingSampleBadge")}</Badge>
                   : <Badge tone={v.prediction.score >= 70 ? "active" : v.prediction.score >= 50 ? "draft" : "paused"}>{t("orch.score")} {v.prediction.score}</Badge>}
               </div>
-              <div className="text-sm font-medium mt-1">{v.headline}</div>
-              {!result.sample && <p className="text-xs text-dim mt-1">{v.subhead}</p>}
+              <div className="text-sm font-medium mt-1" lang={result.sample ? "en" : result.language} dir={!result.sample && result.language === "ar" ? "rtl" : "auto"}>{v.headline}</div>
+              {!result.sample && <p className="text-xs text-dim mt-1" lang={result.language} dir={result.language === "ar" ? "rtl" : "auto"}>{v.subhead}</p>}
             </div>
             );
           })}
