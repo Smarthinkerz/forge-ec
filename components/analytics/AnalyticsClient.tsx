@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { codeLabel } from "@/lib/i18n";
 import { attribute, type Journey, type AttributionModel } from "@/lib/analytics-engine/attribution";
 import type { ForecastPoint } from "@/lib/analytics-engine/forecast";
-import type { Insight } from "@/lib/analytics-engine/insights";
+import { insightText, type Insight } from "@/lib/analytics-engine/insights";
 import { formatMoney } from "@/lib/utils/format";
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 
@@ -123,12 +123,12 @@ export function AnalyticsClient({
               <div key={i} className="border-t border-line pt-3 first:border-0 first:pt-0">
                 <div className="flex items-center gap-2">
                   {ins.direction === "up" ? <ArrowUpRight className="h-4 w-4 text-pos" /> : ins.direction === "down" ? <ArrowDownRight className="h-4 w-4 text-neg" /> : <Minus className="h-4 w-4 text-dim" />}
-                  <span className="text-sm font-medium">{ins.title}</span>
+                  <span className="text-sm font-medium">{insightText(t, ins, "title")}</span>
                   <Badge tone={ins.severity === "high" ? "error" : ins.severity === "medium" ? "draft" : "default"}>{t(`sev.${ins.severity}`)}</Badge>
                 </div>
-                <p className="text-xs text-dim mt-1">{ins.detail}</p>
-                <p className="text-xs text-dim mt-1"><span className="text-dim/80">{t("analytics.why")}</span> {ins.reasoning}</p>
-                <p className="text-xs text-forge mt-1">→ {ins.action}</p>
+                <p className="text-xs text-dim mt-1">{insightText(t, ins, "detail")}</p>
+                <p className="text-xs text-dim mt-1"><span className="text-dim/80">{t("analytics.why")}</span> {insightText(t, ins, "reasoning")}</p>
+                <p className="text-xs text-forge mt-1">→ {insightText(t, ins, "action")}</p>
               </div>
             ))}
           </div>
