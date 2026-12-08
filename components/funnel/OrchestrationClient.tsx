@@ -8,7 +8,7 @@ import { useT, useLocale } from "@/lib/i18n/client";
 import { AD_LANGUAGES, AD_LANGUAGE_LABEL, type AdLanguage } from "@/lib/creative/types";
 import { simulateFlowAction, generateLandingAction } from "@/app/(app)/orchestration/actions";
 import { FLOW_TEMPLATES } from "@/lib/funnel/flows";
-import { personalize, type Segment } from "@/lib/funnel/personalize";
+import { personalize, previewOffer, MAX_OFFER_LENGTH, type Segment } from "@/lib/funnel/personalize";
 import type { MessagingProvider } from "@/lib/messaging/types";
 import type { FlowProjection, FlowTemplate } from "@/lib/funnel/flows";
 import type { LandingResult } from "@/lib/funnel/landing";
@@ -103,7 +103,9 @@ function FlowsPanel() {
 function PersonalizationPanel() {
   const t = useT();
   const [segment, setSegment] = useState<Segment>("cart_abandoner");
+  const [offers, setOffers] = useState<Partial<Record<Segment, string>>>({});
   const p = personalize(segment);
+  const offer = previewOffer(offers[segment] ?? "", t(`orch.p.${p.segment}.offer`));
   return (
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-3 text-sm font-medium"><UserCircle className="h-4 w-4 text-forge" /> {t("orch.personalization")}</div>
@@ -117,10 +119,16 @@ function PersonalizationPanel() {
         <div className="bg-surface-2 p-4 text-center">
           <div className="text-xs text-dim mb-1">{t("orch.bannerPreview")}</div>
           <div className="font-medium">{t(`orch.p.${p.segment}.headline`)}</div>
-          <div className="text-xs text-forge mt-1">{t(`orch.p.${p.segment}.offer`)}</div>
+          <div className="text-xs text-forge mt-1">{offer.text}</div>
           <span className="inline-block mt-3 rounded-full bg-forge px-4 py-1.5 text-xs text-white">{t(`orch.p.${p.segment}.cta`)}</span>
         </div>
       </div>
+      <label className="block mt-3 text-xs text-dim" htmlFor="orch-offer">{t("orch.offerLabel")}</label>
+      <input id="orch-offer" type="text" maxLength={MAX_OFFER_LENGTH} value={offers[segment] ?? ""}
+        onChange={(e) => setOffers((o) => ({ ...o, [segment]: e.target.value }))}
+        placeholder={t("orch.offerPlaceholder")}
+        className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm" />
+      {offer.isExample && <p className="text-xs text-dim mt-1">{t("orch.offerExample")}</p>}
       <p className="text-xs text-dim mt-3"><span className="text-ink">{t("analytics.why")}</span> {t(`orch.p.${p.segment}.reasoning`)}</p>
     </Card>
   );
