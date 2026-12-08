@@ -47,7 +47,7 @@ export async function generateCreative(input: GenerateInput): Promise<Creative &
     body: raw.description ?? input.productDescription,
     cta: deriveCta(input.channel, language),
   };
-  const { copy } = applyGuardrails(rawCopy, brand);
+  const { copy } = applyGuardrails(rawCopy, brand, rawCopy.cta);
 
   const creative: Creative & { prediction: PerformancePrediction } = {
     id: `cr-${Math.random().toString(36).slice(2, 9)}`,
