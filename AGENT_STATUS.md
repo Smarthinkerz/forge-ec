@@ -1,30 +1,26 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-08 06:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-08 00:39 Muscat (UTC+4)
-- Finished: 2026-12-08 00:50 Muscat (UTC+4)
+- Started: 2026-12-08 06:38 Muscat (UTC+4)
+- Finished: 2026-12-08 07:02 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 4817274 (merge of PR #80). GitHub CI still cannot start (account billing lock); every CI step passed locally on each branch and on main after merge.
+- Main at end of run: 5831871 (merge of PR #82). GitHub CI still cannot start (account billing lock, job ran 0 steps on PR #81 and on main 2026-12-08 02:58 UTC); every CI step passed locally on each branch and on main after merge.
 
 ## Audited
-- No open PRs or issues at start; main deac241. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 457/457 at start and 462/462 at end, production build green.
-- GitHub Actions: latest runs (2026-12-07) still fail without starting (billing lock).
+- No open PRs at start; main 4817274. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 462/462 at start and 471/471 at end, production build green.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Honesty: the Orchestration landing panel labeled the rule of thumb variant score just "score" and crowned a winner with no note.
-- i18n: Creative studio channel and format labels (meta, static, ugc) were raw English codes in ar and ja; keyless sample ad copy was English with no translated note.
+- Creative studio: ads could only be written in English. The CTA was always English, and in the Arabic app the 600px banner overflowed its card and its left side was clipped (English and Arabic UI both affected; rtl hid the start of the text).
+- Orchestration landing CTA (next step 4 from last run): it is never displayed, only fed into the rule of thumb score, so nothing user visible to fix.
+- i18n sweep: campaigns (draft line and list), analytics attribution, the dashboard campaign table and stores printed raw codes (meta, catalog_sales, woocommerce) and "Custom store" in English in ar and ja.
 
 ## Fixed and merged
-1. PR #79 agent/20261208-orch-score-estimate (e28f9f3). orch.score now "estimated score" / النتيجة التقديرية / 推定スコア; the rule of thumb note (creative.scoreNote) shows under real variants. 2 tests; mutation check fails both.
-2. PR #80 agent/20261208-creative-labels-i18n (4817274). Channel and format labels from translation keys in selects, card header and saved list (en, ar, ja, no dashes). Keyless copy (provider mock) shows a Sample badge and a translated note that it is English sample copy and the product was not analyzed. 3 tests, no outbound requests; mutation check fails all 3.
+1. PR #81 agent/20261208-ad-language (8ab7d6f). Creative studio "Ad language" select (English, العربية, 日本語), default is the UI language. The AI is told to write every field in that language; CTA localized per channel; Arabic banner lays out right to left; Japanese headlines without spaces wrap; the banner sets its own direction and scales to the card width (fixes the clipping). Keyless sample copy is marked English left to right. 6 tests (stubbed fetch, no outbound requests); mutation checks fail them.
+2. PR #82 agent/20261208-channel-labels-i18n (5831871). channel.*, objective.* and platform.custom keys in en, ar, ja; codeLabel() falls back to the raw code for unknown ingest channels; platformLabel() keeps product names (WooCommerce) and translates Custom store. 4 tests; mutation check fails one.
 - All code only, no schema, payments, env or deploy change.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start): 200 on /creative. Browser check in ja: format select shows 静止画, カルーセル, 動画, ユーザー投稿風; generated card shows "Meta · 静止画", サンプル badge and the translated sample note.
+- Local production build (next start): /creative in ar and en (screenshots checked: Arabic banner right aligned with تسوّق الآن, Japanese CTA 今すぐショッピング, no clipping); /dashboard, /stores, /campaigns, /analytics all 200 in ar with translated channel and platform labels.
 
 ## Open pull requests
 - None.
@@ -54,20 +50,19 @@
 
 ## Next steps for the next run (in order)
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /dashboard, /auth/callback, /api/health.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative (try each ad language), /dashboard, /auth/callback, /api/health.
 3. If Fathi answers item 17 (plan limits) or 18 (white label in the app shell), implement it.
-4. i18n: the keyless CTA ("Shop now", "Buy now", "Get the look") baked into the sample banner SVG and the Orchestration landing CTA (lib/funnel/landing.ts) are English in ar and ja; consider passing the locale into generateCreative for sample CTAs.
-5. i18n sweep: grep components for remaining raw codes rendered with capitalize (statuses, objectives, channels outside the creative studio).
-6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
-7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
-8. Settings: consider an email change flow (Supabase updateUser email with confirmation).
+4. Creative: brand guardrail banned words are English only (lib/creative/brand.ts); consider Arabic and Japanese lists, or a note that Arabic and Japanese copy is not scrubbed.
+5. Orchestration: landing variant prompt has no language; consider the same ad language choice for landing copy.
+6. Campaigns: the channel select uses English product names (Google Ads, Meta) while the creative studio transliterates them in ar; pick one convention.
+7. A/B panel (components/creative/CreativeClient.tsx ABPanel) shows impressions, clicks and conversions from runABTest; confirm they are labeled as simulated, not real results.
+8. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
+9. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
 
-## Previous run (2026-12-07 18:39)
-- Finished 18:58 Muscat. Main deac241. Merged:
-1. PR #76 agent/20261207-flow-sim-sample (55f7fa6). simulateFlowAction returns a sample flag; the flows panel shows a Sample badge and note, "Example revenue" and "via sandbox"; subtitle reworded. en, ar, ja, no dashes. 3 tests, no outbound requests; mutation check fails a test.
-2. PR #77 agent/20261207-orchestration-i18n (c7f0bf8). Flow names, triggers, message steps (new step keys), personalization headline, offer, button and reasoning, and the sample landing products now come from translation keys in en, ar, ja; English source copy reworded without dashes, plus signs or slashes. 4 tests; mutation check fails a test.
-3. PR #78 agent/20261207-creative-score-estimate (deac241). predictPerformance also returns factor codes; the creative card shows translated reasons, "estimate", "Estimated CTR (rule of thumb)" and a note that it is not a forecast from real ad results. en, ar, ja, no dashes. 3 tests; mutation check fails a test.
+## Previous run (2026-12-08 00:39)
+- Finished 00:50 Muscat. Main 4817274. Merged:
+1. PR #79 agent/20261208-orch-score-estimate (e28f9f3). orch.score now "estimated score"; rule of thumb note under real variants. 2 tests.
+2. PR #80 agent/20261208-creative-labels-i18n (4817274). Channel and format labels translated; keyless copy shows Sample badge and translated note. 3 tests.
 - All code only, no schema, payments, env or deploy change.
-
 
 (Older run logs are in the git history of this branch.)
