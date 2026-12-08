@@ -5,6 +5,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { useT } from "@/lib/i18n/client";
+import { codeLabel } from "@/lib/i18n";
 import { attribute, type Journey, type AttributionModel } from "@/lib/analytics-engine/attribution";
 import type { ForecastPoint } from "@/lib/analytics-engine/forecast";
 import type { Insight } from "@/lib/analytics-engine/insights";
@@ -103,7 +104,7 @@ export function AnalyticsClient({
             {attribution.channels.map((c) => (
               <div key={c.channel}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="capitalize">{c.channel}</span>
+                  <span className="capitalize">{codeLabel(t, "channel", c.channel)}</span>
                   <span className="tnum text-dim">{formatMoney(c.creditedRevenue)} · {c.creditedConversions} {t("analytics.conv")}</span>
                 </div>
                 <div className="h-2 rounded-full bg-surface-2 overflow-hidden">

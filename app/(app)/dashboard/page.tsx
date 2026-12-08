@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
 import { getDashboard } from "@/lib/dashboard/source";
 import { formatMoney, formatCompact, pct } from "@/lib/utils/format";
-import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
+import { t, codeLabel, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { TrendingUp, DollarSign, ShoppingCart, Target, Leaf } from "lucide-react";
 import { sustainabilityScore } from "@/lib/sustainability";
 
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
               {campaigns.map((c) => (
                 <tr key={c.name} className="border-b border-line/60 last:border-0">
                   <td className="py-3 pe-4">{c.name}</td>
-                  <td className="py-3 capitalize text-dim">{c.channel}</td>
+                  <td className="py-3 capitalize text-dim">{codeLabel((k) => t(locale, k), "channel", c.channel)}</td>
                   <td className="py-3"><Badge tone={c.status}>{t(locale, `status.${c.status}`)}</Badge></td>
                   <td className="py-3 text-right tnum">{formatMoney(c.spend)}</td>
                   <td className="py-3 text-right tnum">{formatMoney(c.revenue)}</td>

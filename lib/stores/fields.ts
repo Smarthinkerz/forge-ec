@@ -11,6 +11,17 @@ export const PLATFORMS: { id: Platform; label: string }[] = [
   { id: "custom", label: "Custom store" },
 ];
 
+/**
+ * Display name for a platform: the translated "platform.<id>" key when there
+ * is one (Custom store), otherwise the product name, otherwise the raw id.
+ */
+export function platformLabel(translate: (key: string) => string, id: string): string {
+  const key = `platform.${id}`;
+  const v = translate(key);
+  if (v !== key) return v;
+  return PLATFORMS.find((p) => p.id === id)?.label ?? id;
+}
+
 /** Per-platform credential fields rendered by the Stores connect form.
  *  Labels are kept in English (standard API terminology). `secret` masks input. */
 export interface CredentialField { key: string; label: string; placeholder: string; secret?: boolean }

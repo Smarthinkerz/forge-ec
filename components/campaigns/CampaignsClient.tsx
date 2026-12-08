@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
+import { codeLabel } from "@/lib/i18n";
 import { draftCampaignAction, launchCampaignAction, setCampaignPausedAction } from "@/app/(app)/campaigns/actions";
 import { allocateBudget, allocationPool, type Allocation, type AllocationPool } from "@/lib/campaigns/allocate";
 import type { AdChannel } from "@/lib/channels/types";
@@ -108,7 +109,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <div className="font-medium flex items-center gap-2">{draft.name}{draft.sample && <Badge tone="default">{t("campaigns.draftSampleBadge")}</Badge>}</div>
-                <div className="text-xs text-dim mt-0.5 capitalize">{draft.channel} · {draft.objective}{draft.sample ? "" : ` · ${draft.audience}`}</div>
+                <div className="text-xs text-dim mt-0.5 capitalize">{codeLabel(t, "channel", draft.channel)} · {codeLabel(t, "objective", draft.objective)}{draft.sample ? "" : ` · ${draft.audience}`}</div>
                 {draft.sample && <p className="text-xs text-dim mt-1">{t("campaigns.draftSampleNote")}</p>}
               </div>
               <div className="flex items-center gap-3">
@@ -145,7 +146,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{c.draft.name}</span>
                     <Badge tone={c.status === "active" || c.status === "paused" ? c.status : "default"}>{t(`status.${c.status}`)}</Badge>
-                    <span className="text-xs text-dim capitalize">{c.draft.channel}</span>
+                    <span className="text-xs text-dim capitalize">{codeLabel(t, "channel", c.draft.channel)}</span>
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}
                   </div>
                   {(c.status === "active" || c.status === "paused") && (
