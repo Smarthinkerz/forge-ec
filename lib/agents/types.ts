@@ -21,8 +21,14 @@ export interface AgentAction {
   rule: string;              // which rule fired
   fromBudget?: number;
   toBudget?: number;
-  notes?: string[];          // guardrail adjustments
+  notes?: string[];          // guardrail adjustments (English)
+  vars?: Record<string, string>;   // values for the translated rationale (agents.r.<rule>)
+  noteCodes?: AgentNote[];         // guardrail adjustments for translation (agents.note.<code>)
 }
+
+export type AgentNoteCode = "clampUp" | "clampDown" | "capMax" | "floorMin";
+export interface AgentNote { code: AgentNoteCode; vars: Record<string, string>; }
+export type SkipCode = "cooldown" | "noop";
 
 export interface AgentPolicy {
   pauseRoasBelow: number;    // e.g. 1.5
@@ -39,7 +45,7 @@ export interface GuardrailConfig {
   cooldownActedIds: string[]; // campaigns acted on recently → vetoed
 }
 
-export interface DecidedAction extends AgentAction { decision: Decision; skipReason?: string; }
+export interface DecidedAction extends AgentAction { decision: Decision; skipReason?: string; skipCode?: SkipCode; }
 export interface AgentRun {
   level: AutonomyLevel;
   applied: DecidedAction[];

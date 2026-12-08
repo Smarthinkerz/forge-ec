@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import { runAgentAction } from "@/app/(app)/agents/actions";
 import type { AutonomyLevel, AgentRun, DecidedAction, Risk } from "@/lib/agents/types";
+import { rationaleText, ruleName, notesText, skipText, summaryText } from "@/lib/agents/text";
 import { Bot, Loader2, Pause, TrendingUp, TrendingDown, Shuffle, AlertTriangle, Check, X, ShieldCheck } from "lucide-react";
 
 const LEVELS: { id: AutonomyLevel; labelKey: string; descKey: string }[] = [
@@ -68,7 +69,7 @@ export function AgentsClient() {
 
       {run && (
         <>
-          <p className="text-sm text-dim">{run.summary}</p>
+          <p className="text-sm text-dim">{summaryText(t, run)}</p>
 
           {pendingProposed.length > 0 && (
             <Card className="p-5">
@@ -109,6 +110,8 @@ export function AgentsClient() {
 function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; applied?: boolean; onApprove?: () => void; onDismiss?: () => void }) {
   const t = useT();
   const Icon = icons[a.type];
+  const notes = notesText(t, a);
+  const skip = skipText(t, a);
   return (
     <div className="rounded-xl border border-line p-3 flex items-start justify-between gap-3">
       <div className="flex items-start gap-3 min-w-0">
@@ -116,17 +119,17 @@ function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; app
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-medium">{t(`action.${a.type}`)}</span>
-            <span className="text-xs text-dim">{a.campaignName}</span>
+            <span className="text-xs text-dim">{a.campaignId === "portfolio" ? t("agents.portfolio") : a.campaignName}</span>
             <Badge tone={riskTone[a.risk]}>{t(`risk.${a.risk}`)} {t("agents.riskWord")}</Badge>
             <span className="text-xs text-dim">{t("agents.conf")} {Math.round(a.confidence * 100)}%</span>
           </div>
-          <p className="text-xs text-dim mt-1">{a.rationale}</p>
+          <p className="text-xs text-dim mt-1">{rationaleText(t, a)}</p>
           {a.fromBudget !== undefined && a.toBudget !== undefined && (
             <p className="text-xs mt-1">{t("agents.budget")} <span className="tnum">${a.fromBudget}</span> → <span className="tnum text-forge">${a.toBudget}</span>{t("agents.perDay")}</p>
           )}
-          {a.notes && a.notes.length > 0 && <p className="text-xs text-dim mt-1">⚠ {a.notes.join(" · ")}</p>}
-          {a.skipReason && <p className="text-xs text-neg mt-1">{t("agents.skippedColon")} {a.skipReason}</p>}
-          <p className="text-[10px] uppercase tracking-wide text-dim/70 mt-1">{t("agents.rule")} {a.rule}</p>
+          {notes.length > 0 && <p className="text-xs text-dim mt-1">⚠ {notes.join(" · ")}</p>}
+          {skip && <p className="text-xs text-neg mt-1">{t("agents.skippedColon")} {skip}</p>}
+          <p className="text-[10px] tracking-wide text-dim/70 mt-1">{t("agents.rule")} {ruleName(t, a.rule)}</p>
         </div>
       </div>
       {onApprove ? (
