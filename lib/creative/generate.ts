@@ -1,6 +1,7 @@
 // Orchestrates a creative: AI copy → brand guardrails → banner (SVG sandbox, or
 // real image provider if configured) → performance prediction.
 import { selectProvider } from "@/lib/ai/router";
+import { noInventedClaims } from "@/lib/ai/honesty";
 import { applyGuardrails, DEFAULT_BRAND } from "@/lib/creative/brand";
 import { bannerSVG } from "@/lib/creative/svg";
 import { predictPerformance } from "@/lib/creative/predict";
@@ -35,8 +36,8 @@ export async function generateCreative(input: GenerateInput): Promise<Creative &
   const res = await provider.complete({
     task: "product_optimization",
     json: true,
-    system: `You write ad creative copy in a ${brand.tone} tone. Write every field in ${LANGUAGE_NAME[language]}. Output strict JSON {title, description, bullets[]}.`,
-    prompt: `CHANNEL: ${input.channel}\nFORMAT: ${input.format}\nTITLE: ${input.productTitle}\nDESCRIPTION: ${input.productDescription}`,
+    system: `You write ad creative copy in a ${brand.tone} tone. Write every field in ${LANGUAGE_NAME[language]}. ${noInventedClaims(input.price ? "the title, description and price" : "the title and description")} Output strict JSON {title, description, bullets[]}.`,
+    prompt: `CHANNEL: ${input.channel}\nFORMAT: ${input.format}\nTITLE: ${input.productTitle}\nDESCRIPTION: ${input.productDescription}${input.price ? `\nPRICE: ${input.price}` : ""}`,
     maxTokens: 400,
   });
   let raw: { title?: string; description?: string };

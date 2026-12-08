@@ -1,6 +1,7 @@
 // lib/stores/sync.ts
 import { z } from "zod";
 import { selectProvider } from "@/lib/ai/router";
+import { noInventedClaims } from "@/lib/ai/honesty";
 import { getAdapter } from "@/lib/stores/registry";
 import type { Platform, StoreCredentials, AdapterProduct } from "@/lib/stores/types";
 
@@ -43,7 +44,7 @@ export async function optimizeForChannel(product: AdapterProduct, channel: strin
   const res = await provider.complete({
     task: "product_optimization",
     json: true,
-    system: "You optimize e-commerce product copy per advertising channel. Keep claims truthful. Output strict JSON {title, description, bullets[]}.",
+    system: `You optimize e-commerce product copy per advertising channel. ${noInventedClaims("the title, description and price")} Output strict JSON {title, description, bullets[]}.`,
     prompt: `CHANNEL: ${channel}\nGUIDANCE: ${CHANNEL_GUIDANCE[channel] ?? "General best practices."}\nTITLE: ${product.title}\nDESCRIPTION: ${product.description}\nPRICE: ${product.price} ${product.currency}`,
     maxTokens: 500,
   });

@@ -1,5 +1,6 @@
 // AI-generated landing-page variants, scored with the creative performance model.
 import { selectProvider } from "@/lib/ai/router";
+import { NO_INVENTED_CLAIMS } from "@/lib/ai/honesty";
 import { predictPerformance } from "@/lib/creative/predict";
 import { deriveCta } from "@/lib/creative/generate";
 import { isAdLanguage, type AdLanguage, type PerformancePrediction } from "@/lib/creative/types";
@@ -16,8 +17,7 @@ export interface LandingResult { variants: LandingVariant[]; winnerIndex: number
 // numbers or deadlines the model could only invent them.
 export const ANGLES = ["benefit-led", "problem-solution", "use-case-led", "quality-and-detail-led"];
 const LANGUAGE_NAME: Record<AdLanguage, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
-export const NO_INVENTED_CLAIMS =
-  "Use only facts from the title and description. Do not invent reviews, ratings, testimonials, customer or sales numbers, statistics, awards, discounts, prices or deadlines.";
+export { NO_INVENTED_CLAIMS } from "@/lib/ai/honesty";
 
 export async function generateLandingVariants(input: { productTitle: string; productDescription: string; language?: AdLanguage }, count = 2): Promise<LandingResult> {
   const language: AdLanguage = isAdLanguage(input.language) ? input.language : "en";
