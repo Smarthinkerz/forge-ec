@@ -258,6 +258,7 @@ function ABPanel({ ab }: { ab: ABResult }) {
         <h2 className="font-medium flex items-center gap-2"><FlaskConical className="h-4 w-4 text-forge" /> {t("creative.abResults")}</h2>
         <Badge tone={ab.confidence === "high" ? "active" : ab.confidence === "medium" ? "draft" : "paused"}>{t(`conf.${ab.confidence}`)} {t("creative.confidence")}</Badge>
       </div>
+      <p className="text-xs text-dim mb-3">{t("creative.abSimNote")}</p>
       <table className="w-full text-sm mb-4">
         <thead><tr className="text-dim text-left border-b border-line">
           <th className="font-medium py-2">{t("creative.variant")}</th><th className="font-medium py-2 text-right">{t("metric.impr")}</th>
@@ -277,7 +278,7 @@ function ABPanel({ ab }: { ab: ABResult }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm"><span className="text-forge font-medium">+{ab.liftPct}% {t("creative.lift")}</span> <span className="text-dim">{ab.recommendation}</span></p>
+      <p className="text-sm"><span className="text-forge font-medium">+{ab.liftPct}% {t("creative.lift")}</span> <span className="text-dim">{t(ab.recommendationKey)}</span></p>
     </Card>
   );
 }
