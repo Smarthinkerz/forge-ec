@@ -15,3 +15,8 @@ export function useT() {
   const locale = useContext(LocaleContext);
   return (key: string) => translate(locale, key);
 }
+
+/** Current UI locale for client components. */
+export function useLocale(): Locale {
+  return useContext(LocaleContext);
+}

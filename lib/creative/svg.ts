@@ -8,8 +8,18 @@ function esc(s: string): string {
 export function safeColor(c: unknown, fallback = "#111827"): string {
   return typeof c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : fallback;
 }
-function wrap(text: string, max: number, maxLines: number): string[] {
-  const words = text.split(/\s+/);
+/**
+ * Splits text into lines of at most max characters. A word longer than a line
+ * (Japanese has no spaces between words) is cut into pieces.
+ */
+export function wrap(text: string, max: number, maxLines: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean).flatMap((w) => {
+    const chars = Array.from(w);
+    if (chars.length <= max) return [w];
+    const parts: string[] = [];
+    for (let i = 0; i < chars.length; i += max) parts.push(chars.slice(i, i + max).join(""));
+    return parts;
+  });
   const lines: string[] = [];
   let cur = "";
   for (const w of words) {
@@ -23,12 +33,19 @@ function wrap(text: string, max: number, maxLines: number): string[] {
 
 export function bannerSVG(opts: {
   brand: BrandProfile; copy: CreativeCopy; productTitle: string; price?: string; w?: number; h?: number;
+  /** Right to left layout for Arabic copy. */
+  rtl?: boolean;
 }): string {
   const { copy, productTitle, price } = opts;
   const brand = { ...opts.brand, primaryColor: safeColor(opts.brand.primaryColor), accentColor: safeColor(opts.brand.accentColor, "#ff6b2c") };
   const w = opts.w ?? 600, h = opts.h ?? 500;
   const headlineLines = wrap(copy.headline, 22, 3);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">
+  // Text column starts at the left edge, or at the right edge for Arabic. The
+  // direction is set on the root so the banner does not inherit the page's
+  // direction (an English banner in the Arabic app would otherwise be clipped).
+  const x = opts.rtl ? w - 44 : 44;
+  const ctaX = opts.rtl ? w - 244 : 44;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" direction="${opts.rtl ? "rtl" : "ltr"}"${opts.rtl ? ` xml:lang="ar"` : ""}>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="${brand.primaryColor}"/>
@@ -37,11 +54,11 @@ export function bannerSVG(opts: {
   </defs>
   <rect width="${w}" height="${h}" fill="url(#bg)"/>
   <rect x="24" y="24" width="${w - 48}" height="${h - 48}" fill="none" stroke="#ffffff" stroke-opacity="0.15" rx="14"/>
-  <text x="44" y="70" fill="#ffffff" opacity="0.7" font-family="system-ui,sans-serif" font-size="14" letter-spacing="2">${esc(brand.name.toUpperCase())}</text>
-  ${headlineLines.map((ln, i) => `<text x="44" y="${150 + i * 46}" fill="#ffffff" font-family="system-ui,sans-serif" font-size="38" font-weight="700">${esc(ln)}</text>`).join("\n  ")}
-  <text x="44" y="${h - 150}" fill="#ffffff" opacity="0.85" font-family="system-ui,sans-serif" font-size="17">${esc(productTitle)}</text>
-  ${price ? `<text x="44" y="${h - 118}" fill="${brand.accentColor}" font-family="system-ui,sans-serif" font-size="26" font-weight="700">${esc(price)}</text>` : ""}
-  <rect x="44" y="${h - 90}" width="200" height="46" rx="23" fill="${brand.accentColor}"/>
-  <text x="144" y="${h - 60}" fill="#ffffff" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600">${esc(copy.cta)}</text>
+  <text x="${x}" y="70" fill="#ffffff" opacity="0.7" font-family="system-ui,sans-serif" font-size="14" letter-spacing="2">${esc(brand.name.toUpperCase())}</text>
+  ${headlineLines.map((ln, i) => `<text x="${x}" y="${150 + i * 46}" fill="#ffffff" font-family="system-ui,sans-serif" font-size="38" font-weight="700">${esc(ln)}</text>`).join("\n  ")}
+  <text x="${x}" y="${h - 150}" fill="#ffffff" opacity="0.85" font-family="system-ui,sans-serif" font-size="17">${esc(productTitle)}</text>
+  ${price ? `<text x="${x}" y="${h - 118}" fill="${brand.accentColor}" font-family="system-ui,sans-serif" font-size="26" font-weight="700">${esc(price)}</text>` : ""}
+  <rect x="${ctaX}" y="${h - 90}" width="200" height="46" rx="23" fill="${brand.accentColor}"/>
+  <text x="${ctaX + 100}" y="${h - 60}" fill="#ffffff" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600">${esc(copy.cta)}</text>
 </svg>`;
 }

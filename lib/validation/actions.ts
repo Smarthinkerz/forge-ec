@@ -3,6 +3,7 @@
 // well formed values.
 import { z } from "zod";
 import type { CampaignDraft } from "@/lib/channels/types";
+import { AD_LANGUAGES } from "@/lib/creative/types";
 
 const clipped = (max: number) => z.string().transform((s) => s.trim().slice(0, max));
 
@@ -48,6 +49,7 @@ export const creativeInputSchema = z.object({
   price: clipped(32).optional(),
   channel: z.enum(CREATIVE_CHANNELS),
   format: z.enum(CREATIVE_FORMATS),
+  language: z.enum(AD_LANGUAGES).default("en"),
 });
 
 export type CreativeInput = z.infer<typeof creativeInputSchema>;

@@ -1,5 +1,8 @@
 // Creative Studio domain types.
 export type CreativeFormat = "static" | "carousel" | "video" | "ugc";
+/** Languages an ad can be written in. */
+export type AdLanguage = "en" | "ar" | "ja";
+export const AD_LANGUAGES = ["en", "ar", "ja"] as const;
 
 export interface BrandProfile {
   name: string;
@@ -26,6 +29,8 @@ export interface Creative {
   previewSvg?: string;
   assetUrl?: string;
   provider: string;
+  /** Language the ad copy was requested in (en, ar or ja). */
+  language?: AdLanguage;
 }
 
 export interface GuardrailResult {

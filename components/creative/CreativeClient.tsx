@@ -4,18 +4,20 @@ import { useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
 import type { SavedCreative } from "@/lib/creatives/saved";
 import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
 import { runABTest } from "@/lib/creative/abtest";
-import type { Creative, CreativeFormat, PerformancePrediction, ABResult } from "@/lib/creative/types";
+import { AD_LANGUAGES, type AdLanguage, type Creative, type CreativeFormat, type PerformancePrediction, type ABResult } from "@/lib/creative/types";
 import { Sparkles, Loader2, FlaskConical, Bookmark, Check, Archive } from "lucide-react";
 
 type GenCreative = Creative & { prediction: PerformancePrediction };
 
 const CHANNELS = ["meta", "google", "tiktok", "pinterest", "amazon"];
 const FORMATS: CreativeFormat[] = ["static", "carousel", "video", "ugc"];
+/** Each language is named in its own script so a reader of that language finds it. */
+const LANGUAGE_LABEL: Record<AdLanguage, string> = { en: "English", ar: "العربية", ja: "日本語" };
 
 type SaveError = Exclude<SaveCreativeResult, { ok: true }>["code"];
 const SAVE_ERROR_KEY: Record<SaveError, string> = {
@@ -31,6 +33,7 @@ export function CreativeClient({
   products?: StudioProduct[]; sampleProducts?: boolean; productsFailed?: boolean;
 }) {
   const t = useT();
+  const locale = useLocale();
   const [saved, setSaved] = useState<SavedCreative[]>(initialSaved);
   const [savedIds, setSavedIds] = useState<Record<string, true>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export function CreativeClient({
   const [pi, setPi] = useState(0);
   const [channel, setChannel] = useState("meta");
   const [format, setFormat] = useState<CreativeFormat>("static");
+  const [language, setLanguage] = useState<AdLanguage>(locale);
   const [pending, start] = useTransition();
   const [creatives, setCreatives] = useState<GenCreative[]>([]);
   const [ab, setAb] = useState<ABResult | null>(null);
@@ -51,7 +55,7 @@ export function CreativeClient({
     setFailed(false);
     start(async () => {
       try {
-        const c = await generateCreativeAction({ productTitle: p.title, productDescription: p.description, price: p.price, channel, format });
+        const c = await generateCreativeAction({ productTitle: p.title, productDescription: p.description, price: p.price, channel, format, language });
         setCreatives((prev) => [c, ...prev].slice(0, 4));
         setAb(null);
       } catch {
@@ -123,6 +127,11 @@ export function CreativeClient({
           <label className="text-xs text-dim">{t("creative.format")}
             <select value={format} onChange={(e) => setFormat(e.target.value as CreativeFormat)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
               {FORMATS.map((f) => <option key={f} value={f}>{t(`creative.formatName.${f}`)}</option>)}
+            </select>
+          </label>
+          <label className="text-xs text-dim">{t("creative.language")}
+            <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+              {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{LANGUAGE_LABEL[l]}</option>)}
             </select>
           </label>
           <Button onClick={generate}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("creative.generate")}</Button>
@@ -208,13 +217,16 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
         </Badge>
       </div>
       {c.previewSvg ? (
-        <div className="rounded-xl overflow-hidden border border-line mb-3" dangerouslySetInnerHTML={{ __html: c.previewSvg }} />
+        <div className="rounded-xl overflow-hidden border border-line mb-3 [&>svg]:block [&>svg]:w-full [&>svg]:h-auto" dangerouslySetInnerHTML={{ __html: c.previewSvg }} />
       ) : c.assetUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={c.assetUrl} alt={c.copy.headline} className="rounded-xl border border-line mb-3 w-full" />
       ) : null}
-      <div className="text-sm font-medium">{c.copy.headline}</div>
-      <p className="text-xs text-dim mt-1">{c.copy.body}</p>
+      {/* Sample copy from the keyless mock is English; real copy is in the ad language. */}
+      <div {...(c.provider === "mock" ? { lang: "en", dir: "ltr" } : c.language ? { lang: c.language, dir: c.language === "ar" ? "rtl" : "ltr" } : {})}>
+        <div className="text-sm font-medium">{c.copy.headline}</div>
+        <p className="text-xs text-dim mt-1">{c.copy.body}</p>
+      </div>
       {c.provider === "mock" && <p className="text-xs text-dim mt-2">{t("creative.sampleCopyNote")}</p>}
       <div className="mt-3 pt-3 border-t border-line">
         <div className="text-xs text-dim mb-1">{t("creative.predictedCtr")} <span className="tnum text-ink">{(c.prediction.predictedCtr * 100).toFixed(2)}%</span></div>
