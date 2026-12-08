@@ -24,6 +24,7 @@ export async function generateCreativeAction(input: unknown) {
     price: i.price || undefined,
     channel: i.channel,
     format: i.format,
+    language: i.language,
   }));
 }
 
