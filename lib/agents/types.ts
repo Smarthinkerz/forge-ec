@@ -24,7 +24,11 @@ export interface AgentAction {
   notes?: string[];          // guardrail adjustments (English)
   vars?: Record<string, string>;   // values for the translated rationale (agents.r.<rule>)
   noteCodes?: AgentNote[];         // guardrail adjustments for translation (agents.note.<code>)
+  channel?: string;                // channel id of the campaign, for the translated name
+  shifts?: AgentShift[];           // reallocation moves, for the translated rationale
 }
+
+export interface AgentShift { campaignId: string; name: string; channel?: string; delta: number; }
 
 export type AgentNoteCode = "clampUp" | "clampDown" | "capMax" | "floorMin";
 export interface AgentNote { code: AgentNoteCode; vars: Record<string, string>; }

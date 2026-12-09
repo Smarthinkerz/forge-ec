@@ -7,7 +7,7 @@ function clamp01(n: number) { return Math.max(0, Math.min(1, n)); }
 
 export function evaluateCampaign(s: CampaignSnapshot, p: AgentPolicy): AgentAction[] {
   const actions: AgentAction[] = [];
-  const base = { campaignId: s.id, campaignName: s.name };
+  const base = { campaignId: s.id, campaignName: s.name, channel: s.channel };
 
   // Anomaly: spending with clicks but zero conversions (no data threshold needed).
   if (s.status === "active" && s.spend > 0 && s.conversions === 0 && s.clicks >= 100) {
