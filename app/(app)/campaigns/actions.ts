@@ -11,12 +11,14 @@ import { persistLaunchedCampaignId } from "@/lib/campaigns/persist";
 import { campaignsDb, setCampaignPaused } from "@/lib/campaigns/list";
 import { isStoreId as isUuid } from "@/lib/validation/actions";
 import { parseCampaignDraft, parseDraftInput } from "@/lib/validation/actions";
+import { requestLocale } from "@/lib/i18n/server";
 
 export async function draftCampaignAction(textIn: unknown, channelIn: unknown): Promise<DraftResult> {
   const parsed = parseDraftInput(textIn, channelIn);
   if (!parsed.ok) throw new Error(parsed.error);
   const { text, channel } = parsed;
-  return withAiBudget(() => draftCampaign(text, channel as AdChannel));
+  const language = await requestLocale();
+  return withAiBudget(() => draftCampaign(text, channel as AdChannel, "USD", language));
 }
 
 export async function launchCampaignAction(input: CampaignDraft): Promise<LaunchedCampaign & { persisted: boolean; dbId?: string }> {
