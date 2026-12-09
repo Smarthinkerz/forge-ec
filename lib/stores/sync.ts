@@ -4,6 +4,9 @@ import { selectProvider } from "@/lib/ai/router";
 import { noInventedClaims } from "@/lib/ai/honesty";
 import { getAdapter } from "@/lib/stores/registry";
 import type { Platform, StoreCredentials, AdapterProduct } from "@/lib/stores/types";
+import type { Locale } from "@/lib/i18n";
+
+const LANGUAGE_NAME: Record<Locale, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
 
 export interface SyncResult {
   store: { name: string; domain: string; currency: string };
@@ -39,12 +42,18 @@ const CHANNEL_GUIDANCE: Record<string, string> = {
 };
 
 /** Rewrite a product's copy for a specific ad channel using the AI layer. */
-export async function optimizeForChannel(product: AdapterProduct, channel: string): Promise<OptimizedCopy> {
+/** Rewrite instructions, with the copy written in the viewer's language. */
+export function optimizeSystem(language: Locale = "en"): string {
+  const lang = LANGUAGE_NAME[language] ?? LANGUAGE_NAME.en;
+  return `You optimize e-commerce product copy per advertising channel. Write the title, description and bullets in ${lang}. ${noInventedClaims("the title, description and price")} Output strict JSON {title, description, bullets[]}.`;
+}
+
+export async function optimizeForChannel(product: AdapterProduct, channel: string, language: Locale = "en"): Promise<OptimizedCopy> {
   const provider = selectProvider();
   const res = await provider.complete({
     task: "product_optimization",
     json: true,
-    system: `You optimize e-commerce product copy per advertising channel. ${noInventedClaims("the title, description and price")} Output strict JSON {title, description, bullets[]}.`,
+    system: optimizeSystem(language),
     prompt: `CHANNEL: ${channel}\nGUIDANCE: ${CHANNEL_GUIDANCE[channel] ?? "General best practices."}\nTITLE: ${product.title}\nDESCRIPTION: ${product.description}\nPRICE: ${product.price} ${product.currency}`,
     maxTokens: 500,
   });

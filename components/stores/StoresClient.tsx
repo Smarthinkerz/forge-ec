@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
+import { codeLabel } from "@/lib/i18n";
 import {
   connectStore, optimizeProduct, listSavedStores, resyncStore, deleteStore,
   type ConnectResult, type SavedStore,
@@ -275,13 +276,13 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
     <div className="border-t border-line pt-3">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <div className="text-sm font-medium truncate">{product.title}</div>
-          <div className="text-xs text-dim truncate">{product.description}</div>
+          <div dir="auto" className="text-sm font-medium truncate">{product.title}</div>
+          <div dir="auto" className="text-xs text-dim truncate">{product.description}</div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="tnum text-sm">{formatMoney(product.price, currency)}</span>
-          <select value={channel} onChange={(e) => setChannel(e.target.value)} className="rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
-            {CHANNELS.map((c) => <option key={c} value={c}>{c}</option>)}
+          <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t("creative.channel")} className="rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
+            {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
           <Button variant="ghost" onClick={optimize} className="text-xs py-1.5">
             {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} {t("stores.optimize")}
