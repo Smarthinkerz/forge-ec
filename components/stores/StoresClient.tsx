@@ -189,7 +189,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
           <div key={s.id} className="flex items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
             <div className="min-w-0">
               <div className="text-sm font-medium truncate flex items-center gap-2">
-                {s.name} <span className="text-xs text-dim">{platformLabel(t, s.platform)}</span>
+                <bdi className="truncate">{s.name}</bdi> <span className="text-xs text-dim">{platformLabel(t, s.platform)}</span>
               </div>
               <div className="text-xs text-dim">
                 {t("stores.lastSynced")}: {s.lastSyncedAt ? new Date(s.lastSyncedAt).toLocaleString() : t("stores.never")}

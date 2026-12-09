@@ -119,7 +119,7 @@ function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; app
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-medium">{t(`action.${a.type}`)}</span>
-            <span className="text-xs text-dim">{campaignLabel(t, a)}</span>
+            <bdi className="text-xs text-dim">{campaignLabel(t, a)}</bdi>
             <Badge tone={riskTone[a.risk]}>{t(`risk.${a.risk}`)} {t("agents.riskWord")}</Badge>
             <span className="text-xs text-dim">{t("agents.conf")} {Math.round(a.confidence * 100)}%</span>
           </div>

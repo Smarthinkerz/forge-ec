@@ -108,7 +108,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <div className="font-medium flex items-center gap-2">
-                  <input value={draft.name} maxLength={120} aria-label={t("campaigns.draftName")}
+                  <input dir="auto" value={draft.name} maxLength={120} aria-label={t("campaigns.draftName")}
                     onChange={(e) => { setLaunchError(false); setDraft({ ...draft, name: e.target.value }); }}
                     className="min-w-0 w-56 max-w-full rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm font-medium outline-none focus:border-forge" />
                   {draft.sample &&<Badge tone="default">{t("campaigns.draftSampleBadge")}</Badge>}</div>
@@ -147,7 +147,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
               <div key={c.externalId} className="rounded-xl border border-line p-4">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{c.draft.name}</span>
+                    <bdi className="font-medium">{c.draft.name}</bdi>
                     <Badge tone={c.status === "active" || c.status === "paused" ? c.status : "default"}>{t(`status.${c.status}`)}</Badge>
                     <span className="text-xs text-dim capitalize">{codeLabel(t, "channel", c.draft.channel)}</span>
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}
@@ -215,7 +215,7 @@ function BudgetAllocator({ pool }: { pool: AllocationPool }) {
         <div className="space-y-1.5">
           {alloc.map((a) => (
             <div key={a.id} className="flex items-center justify-between text-sm border-t border-line pt-2">
-              <span className="truncate pe-4">{a.name}</span>
+              <bdi className="truncate pe-4">{a.name}</bdi>
               <span className="flex items-center gap-3">
                 <span className="tnum">{formatMoney(a.recommendedDaily, currency)}</span>
                 <span className={`tnum text-xs ${a.delta > 0 ? "text-pos" : a.delta < 0 ? "text-neg" : "text-dim"}`}>
