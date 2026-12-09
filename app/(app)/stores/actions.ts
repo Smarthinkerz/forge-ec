@@ -225,5 +225,6 @@ export async function optimizeProduct(productIn: unknown, channelIn: unknown) {
   const parsed = parseOptimizeInput(productIn, channelIn);
   if (!parsed.ok) throw new Error(parsed.error);
   const { product, channel } = parsed;
-  return withAiBudget(() => optimizeForChannel(product, channel));
+  const language = await requestLocale();
+  return withAiBudget(() => optimizeForChannel(product, channel, language));
 }
