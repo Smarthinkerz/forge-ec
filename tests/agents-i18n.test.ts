@@ -68,6 +68,6 @@ test("the Agents screen renders the translated helpers, not raw English fields",
   const src = readFileSync("components/agents/AgentsClient.tsx", "utf8");
   for (const fn of ["rationaleText(", "summaryText(", "notesText(", "skipText(", "ruleName("]) assert.ok(src.includes(fn), fn);
   assert.doesNotMatch(src, /\{a\.rationale\}|\{run\.summary\}|\{a\.skipReason\}/);
-  assert.match(src, /t\("agents\.portfolio"\)/);
+  assert.match(src, /campaignLabel\(t, a\)/); // translates the portfolio and per channel names
   for (const loc of LOCALES) assert.doesNotMatch(t(loc, "agents.perDay") + t(loc, "agents.rule") + t(loc, "agents.conf"), /[-–—]/);
 });

@@ -34,12 +34,14 @@ export function runAgent(
     const alloc = allocateBudget(total, active.map((s) => ({ id: s.id, name: s.name, roas: s.roas, currentDaily: s.budgetDaily })));
     const shifts = alloc.filter((a) => Math.abs(a.delta) >= Math.max(5, total * 0.02));
     if (shifts.length) {
-      const shiftList = shifts.map((s) => `${s.name} ${s.delta > 0 ? "+" : ""}${s.delta}`).join(", ");
+      const shiftList = shifts.map((s) => `${s.name} ${Math.abs(s.delta)} ${s.delta > 0 ? "more" : "less"}`).join(", ");
+      const channelOf = new Map(active.map((s) => [s.id, s.channel]));
       const realloc: AgentAction = {
         type: "reallocate", campaignId: "portfolio", campaignName: "Portfolio", risk: "medium", confidence: 0.7,
         rule: "roas-weighted-reallocation",
         rationale: `Shift budget toward higher ROAS campaigns: ${shiftList}.`,
         vars: { shifts: shiftList },
+        shifts: shifts.map((s) => ({ campaignId: s.id, name: s.name, channel: channelOf.get(s.id), delta: s.delta })),
       };
       const decided: DecidedAction = RISK_RANK.medium <= APPLY_MAX[level]
         ? { ...realloc, decision: "applied" } : { ...realloc, decision: "proposed" };
