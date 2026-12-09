@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useLocale, useT } from "@/lib/i18n/client";
+import { isolate } from "@/lib/utils/format";
 import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
 import type { SavedCreative } from "@/lib/creatives/saved";
 import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
@@ -115,7 +116,7 @@ export function CreativeClient({
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs text-dim">{t("creative.product")}
             <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
-              {products.map((p, i) => <option key={`${i}-${p.title}`} value={i}>{p.title}{p.price ? ` · ${p.price}` : ""}</option>)}
+              {products.map((p, i) => <option key={`${i}-${p.title}`} value={i}>{isolate(p.title)}{p.price ? ` · ${p.price}` : ""}</option>)}
             </select>
           </label>
           <label className="text-xs text-dim">{t("creative.channel")}

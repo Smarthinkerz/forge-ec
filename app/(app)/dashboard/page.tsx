@@ -110,7 +110,7 @@ export default async function DashboardPage() {
               )}
               {campaigns.map((c) => (
                 <tr key={c.name} className="border-b border-line/60 last:border-0">
-                  <td className="py-3 pe-4">{c.name}</td>
+                  <td className="py-3 pe-4"><bdi>{c.name}</bdi></td>
                   <td className="py-3 capitalize text-dim">{codeLabel((k) => t(locale, k), "channel", c.channel)}</td>
                   <td className="py-3"><Badge tone={c.status}>{t(locale, `status.${c.status}`)}</Badge></td>
                   <td className="py-3 text-right tnum">{formatMoney(c.spend)}</td>

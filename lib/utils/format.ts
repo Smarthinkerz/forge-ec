@@ -14,3 +14,12 @@ export function pct(n: number): string {
   const s = n > 0 ? "+" : "";
   return `${s}${Math.round(n * 10) / 10}%`;
 }
+
+/**
+ * Wraps merchant text (a product or campaign name) in Unicode first strong
+ * isolate marks, so it keeps its own direction where an element like <bdi>
+ * cannot be used, such as the text of a select option in the Arabic layout.
+ */
+export function isolate(s: string): string {
+  return `⁨${s}⁩`;
+}
