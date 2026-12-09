@@ -14,10 +14,9 @@ import type { DraftResult } from "@/lib/campaigns/builder";
 import { formatMoney, formatCompact } from "@/lib/utils/format";
 import { Sparkles, Rocket, Loader2, Wand2, Pause, Play, TrendingUp } from "lucide-react";
 
-const CHANNELS: { id: AdChannel; label: string }[] = [
-  { id: "google", label: "Google Ads" }, { id: "meta", label: "Meta" }, { id: "tiktok", label: "TikTok" },
-  { id: "pinterest", label: "Pinterest" }, { id: "amazon", label: "Amazon" },
-];
+// Labels come from the channel.<id> translations, the same names the draft
+// line and the creative studio use in each language.
+const CHANNELS: AdChannel[] = ["google", "meta", "tiktok", "pinterest", "amazon"];
 
 type LiveCampaign = CampaignView;
 
@@ -96,9 +95,9 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2}
           className="w-full rounded-xl bg-surface-2 border border-line p-3 text-sm outline-none focus:border-forge mb-3" />
         <div className="flex items-center gap-2 flex-wrap">
-          <select value={channel} onChange={(e) => setChannel(e.target.value as AdChannel)}
+          <select value={channel} onChange={(e) => setChannel(e.target.value as AdChannel)} aria-label={t("creative.channel")}
             className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
-            {CHANNELS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
           <Button onClick={doDraft}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
         </div>
