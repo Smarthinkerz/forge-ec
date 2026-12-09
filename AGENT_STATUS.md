@@ -1,37 +1,34 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-09 06:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-09 00:38 Muscat (UTC+4)
-- Finished: 2026-12-09 01:08 Muscat (UTC+4)
+- Started: 2026-12-09 06:38 Muscat (UTC+4)
+- Finished: 2026-12-09 07:02 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: edab3ad (merge of PR #90). GitHub CI still blocked by the account billing lock (job "verify" ran 0 steps on main edab3ad). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after merge.
+- Main at end of run: 6b1e84b (merge of PR #94). GitHub CI still blocked by the account billing lock (job "verify" ran 0 steps on 6b1e84b: "account is locked due to a billing issue"). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after merge.
 
 ## Audited
-- No open PRs at start; main ba52a76. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 493/493 at start and 504/504 at end, production build green.
+- No open PRs at start; main edab3ad. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 504/504 at start and 516/516 at end, production build green.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Next step 4 (orchestration offers): the onsite banner preview showed fixed offers the merchant never set (10% off today, free shipping on the first order, loyalty points); the new visitor headline promised free shipping.
-- Next step 5 (English only server copy): the Agents screen showed rationale, guardrail notes, skip reasons, run summary and hyphenated rule codes in English in every language, with dashes ("clamped to -50%", "no-op", "higher-ROAS"); English labels "conf", "/day", "rule:".
-- New finding: the app header showed "Demo workspace" and the raw role (owner, viewer) in English in ar and ja.
+- Next step 4: Agents showed budgets with a hard coded "$", spend and guardrail amounts unformatted, per channel names in English ("google campaigns") in every language, and reallocation as signed numbers ("google campaigns -37").
+- Next step 5: the campaign builder channel select showed English product names (Google Ads, Meta) while the draft line and the creative studio use translated names.
+- Next step 6: the AI store audit (summary, findings, recommendations) and the AI campaign draft (name, audience) were always written in English.
 
 ## Fixed and merged
-1. PR #88 agent/20261209-merchant-offer (e53a3f1). Per segment "Your offer" input; the merchant's text replaces the sample in the banner preview, otherwise the sample is labeled as an example ForgeEC never promises. New visitor headline no longer promises free shipping (en, ar, ja). 5 tests; reverting the component fails one.
-2. PR #89 agent/20261209-agents-i18n (919f55f). Rules record values, guardrails record note and skip codes; lib/agents/text.ts renders rationale, notes, skips, summary, rule names and "Portfolio" in en, ar, ja. English audit and API text reworded without hyphens. 4 tests; reverting the component fails one.
-3. PR #90 agent/20261209-header-i18n (edab3ad). Header workspace fallback and member role translated. 2 tests; reverting fails one.
-- All code only, no schema, payments, env or deploy change.
+1. PR #91 agent/20261209-agents-money-names (dd1481b). Agents money via formatMoney, translated per channel campaign names, reallocation as "$37 less per day" / "$259 more per day", budget arrow replaced by a word in en and ar for right to left. 4 tests; reverting the component fails one.
+2. PR #92 agent/20261209-campaign-channel-select (3769c7e). Builder channel select uses channel.<id> translations plus an accessible label. 2 tests; reverting fails one.
+3. PR #93 agent/20261209-store-audit-language (3035c2e). Store audit prompt asks for the viewer's language (en, ar, ja); severity stays a code. 3 tests.
+4. PR #94 agent/20261209-campaign-draft-language (6b1e84b). Campaign draft name and audience in the viewer's language; shared lib/i18n/server.ts requestLocale used by stores and campaigns actions. 3 tests.
+- All code only, no schema, payments, env or deploy change. Tests use the keyless mock provider (no outbound requests).
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start), 390px: /orchestration in en and ar (offer input, example label, merchant offer replaces sample, RTL), /agents in ar and ja after a run (all action text translated). No horizontal scroll.
+- Local production build (next start), 390px: /agents after a run in en, ar and ja (translated channel names, money format, more or less wording, RTL budget line). No horizontal scroll.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: CI does not run (still true 2026-12-09 00:38 run, PRs #88, #89, #90 and main edab3ad, job "verify" ran 0 steps). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
+0. GitHub Actions: CI does not run (still true 2026-12-09 06:38 run, PRs #91 to #94 and main 6b1e84b, job "verify" ran 0 steps). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
@@ -42,7 +39,7 @@
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b). The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (80 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-09 06:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 85 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
 12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
@@ -55,15 +52,24 @@
 
 21. Product note: the onsite personalization offer typed on Orchestration (PR #88) lives only in the browser session; it is a preview, not saved and not shown on the store. Saving offers per segment needs a table (production migration) and an onsite script; decide if wanted.
 
+22. Currency: the app has no workspace currency setting; dashboard, analytics and now Agents all format money as USD. Store currency is saved per store. Decide whether money should follow the connected store's currency (code change only, I can do it once you confirm which store wins when there are several).
+
 ## Next steps for the next run (in order)
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration (offer input, each landing language), /creative (each ad language, simulated A/B), /analytics (insights in ar and ja), /agents (ar and ja run), /dashboard, /auth/callback, /api/health.
-3. If Fathi answers item 17 (plan limits), 18 (white label in the app shell) or 21 (saved offers), implement it.
-4. Agents: budget amounts are shown with a hard coded "$" and sample campaign names ("google campaigns") come from sample data in English; use the store currency (formatMoney) and translate sample names. Reallocation shifts show negative numbers with a minus sign; consider "less" or "more" wording.
-5. Campaigns: the channel select uses English product names (Google Ads, Meta) while the creative studio transliterates them in ar; pick one convention.
-6. Sweep remaining server generated English (stores audit findings, campaign builder output, dashboard) for ar and ja.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores (audit in ar and ja with an AI key), /campaigns (channel select, draft in ar), /orchestration, /creative, /analytics, /agents (ar and ja run), /dashboard, /auth/callback, /api/health.
+3. If Fathi answers item 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
+4. Keyless sample outputs: check whether the mock campaign draft name, store audit sample and other sample text shown on screen are English only in ar and ja; label or translate them.
+5. Stores audit panel: the recommendation line starts with a "→" arrow that points the wrong way in Arabic; use a direction aware icon.
+6. Sweep remaining server generated English (dashboard insights, creative studio errors, API error text shown on screen) for ar and ja.
 7. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 8. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-09 00:38)
+- Finished 01:08 Muscat. Main edab3ad. Merged:
+1. PR #88 agent/20261209-merchant-offer (e53a3f1). Merchant offer input in banner preview, no promised free shipping. 5 tests.
+2. PR #89 agent/20261209-agents-i18n (919f55f). Agents rationale, notes, skips, summary translated. 4 tests.
+3. PR #90 agent/20261209-header-i18n (edab3ad). Header workspace fallback and role translated. 2 tests.
+- All code only, no schema, payments, env or deploy change.
 
 ## Previous run (2026-12-08 18:38)
 - Finished 18:56 Muscat. Main ba52a76. Merged:
