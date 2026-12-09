@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { selectProvider } from "@/lib/ai/router";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
-import type { Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 
 const LANGUAGE_NAME: Record<Locale, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
 
@@ -34,5 +34,9 @@ export async function draftCampaign(text: string, channel: AdChannel, currency =
   });
   const match = res.text.match(/\{[\s\S]*\}/);
   const parsed = draftSchema.parse(JSON.parse(match ? match[0] : res.text));
-  return { ...parsed, channel, currency, sample: res.provider === "mock" };
+  const sample = res.provider === "mock";
+  // A sample draft gets a neutral placeholder name in the viewer's language
+  // instead of an English name that reads like a plan made from the brief.
+  const name = sample ? t(language, "campaigns.draftSampleName") : parsed.name;
+  return { ...parsed, name, channel, currency, sample };
 }

@@ -107,7 +107,11 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
           <div className="mt-4 rounded-xl border border-forge/30 bg-forge/5 p-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <div className="font-medium flex items-center gap-2">{draft.name}{draft.sample && <Badge tone="default">{t("campaigns.draftSampleBadge")}</Badge>}</div>
+                <div className="font-medium flex items-center gap-2">
+                  <input value={draft.name} maxLength={120} aria-label={t("campaigns.draftName")}
+                    onChange={(e) => { setLaunchError(false); setDraft({ ...draft, name: e.target.value }); }}
+                    className="min-w-0 w-56 max-w-full rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm font-medium outline-none focus:border-forge" />
+                  {draft.sample &&<Badge tone="default">{t("campaigns.draftSampleBadge")}</Badge>}</div>
                 <div className="text-xs text-dim mt-0.5 capitalize">{codeLabel(t, "channel", draft.channel)} · {codeLabel(t, "objective", draft.objective)}{draft.sample ? "" : ` · ${draft.audience}`}</div>
                 {draft.sample && <p className="text-xs text-dim mt-1">{t("campaigns.draftSampleNote")}</p>}
               </div>
