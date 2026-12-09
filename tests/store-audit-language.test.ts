@@ -22,7 +22,8 @@ test("the store actions pass the viewer's language to every audit", () => {
   const src = readFileSync("app/(app)/stores/actions.ts", "utf8");
   assert.doesNotMatch(src, /runSiteAudit\(synced\.store\.domain\)/);
   assert.equal(src.match(/runSiteAudit\(synced\.store\.domain, "", language\)/g)?.length, 2);
-  assert.match(src, /get\("locale"\)/);
+  assert.match(src, /const language = await requestLocale\(\)/);
+  assert.match(readFileSync("lib/i18n/server.ts", "utf8"), /get\("locale"\)/);
 });
 
 test("the keyless audit still runs with a language (no outbound request)", async () => {

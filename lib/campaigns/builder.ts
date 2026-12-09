@@ -3,6 +3,15 @@
 import { z } from "zod";
 import { selectProvider } from "@/lib/ai/router";
 import type { AdChannel, CampaignDraft } from "@/lib/channels/types";
+import type { Locale } from "@/lib/i18n";
+
+const LANGUAGE_NAME: Record<Locale, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
+
+/** Draft instructions; the name and audience are written in the viewer's language. */
+export function campaignDraftSystem(language: Locale = "en"): string {
+  const lang = LANGUAGE_NAME[language] ?? LANGUAGE_NAME.en;
+  return `You are a paid media strategist. Convert the brief into a structured campaign. Write name and audience in ${lang}; objective stays one of conversions, traffic, awareness, catalog_sales. Output strict JSON {name, objective, budgetDaily, audience}.`;
+}
 
 const draftSchema = z.object({
   name: z.string(),
@@ -14,12 +23,12 @@ const draftSchema = z.object({
 /** sample: written by the keyless mock provider (placeholder, not a plan from the brief). */
 export type DraftResult = CampaignDraft & { sample: boolean };
 
-export async function draftCampaign(text: string, channel: AdChannel, currency = "USD"): Promise<DraftResult> {
+export async function draftCampaign(text: string, channel: AdChannel, currency = "USD", language: Locale = "en"): Promise<DraftResult> {
   const provider = selectProvider();
   const res = await provider.complete({
     task: "campaign_draft",
     json: true,
-    system: "You are a paid-media strategist. Convert the brief into a structured campaign. Output strict JSON {name, objective, budgetDaily, audience}.",
+    system: campaignDraftSystem(language),
     prompt: `BRIEF: ${text}\nCHANNEL: ${channel}\nReturn a concise campaign name, an objective, a sensible daily budget (number), and a one-line audience definition.`,
     maxTokens: 400,
   });
