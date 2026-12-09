@@ -10,7 +10,7 @@ import { attribute, type Journey, type AttributionModel } from "@/lib/analytics-
 import type { ForecastPoint } from "@/lib/analytics-engine/forecast";
 import { insightText, type Insight } from "@/lib/analytics-engine/insights";
 import { formatMoney } from "@/lib/utils/format";
-import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, ArrowRight, Minus } from "lucide-react";
 
 export type PanelSources = { forecast: boolean; attribution: boolean; insights: boolean };
 
@@ -128,7 +128,7 @@ export function AnalyticsClient({
                 </div>
                 <p className="text-xs text-dim mt-1">{insightText(t, ins, "detail")}</p>
                 <p className="text-xs text-dim mt-1"><span className="text-dim/80">{t("analytics.why")}</span> {insightText(t, ins, "reasoning")}</p>
-                <p className="text-xs text-forge mt-1">→ {insightText(t, ins, "action")}</p>
+                <p className="text-xs text-forge mt-1 flex items-start gap-1"><ArrowRight aria-hidden="true" className="h-3.5 w-3.5 mt-px shrink-0 rtl:-scale-x-100" /><span>{insightText(t, ins, "action")}</span></p>
               </div>
             ))}
           </div>

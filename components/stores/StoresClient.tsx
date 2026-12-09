@@ -13,7 +13,7 @@ import { CREDENTIAL_FIELDS, PLATFORMS, platformLabel } from "@/lib/stores/fields
 import { storeErrorText } from "@/lib/stores/errors";
 import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
 import { formatMoney } from "@/lib/utils/format";
-import { Store, Sparkles, CheckCircle2, AlertTriangle, Loader2, KeyRound, RefreshCw, Trash2, X } from "lucide-react";
+import { Store, Sparkles, CheckCircle2, AlertTriangle, Loader2, KeyRound, RefreshCw, Trash2, X, ArrowRight } from "lucide-react";
 
 const CHANNELS = ["google", "meta", "tiktok", "pinterest", "amazon"];
 const sevTone: Record<string, string> = { high: "error", medium: "draft", low: "default" };
@@ -238,7 +238,7 @@ function AuditPanel({ audit }: { audit: ConnectResult["audit"] }) {
                 <Badge tone={sevTone[f.severity]}>{t(`sev.${f.severity}`)}</Badge>
               </div>
               <p className="text-xs text-dim mt-1">{f.finding}</p>
-              <p className="text-xs text-forge mt-1">→ {f.recommendation}</p>
+              <p className="text-xs text-forge mt-1 flex items-start gap-1"><ArrowRight aria-hidden="true" className="h-3.5 w-3.5 mt-px shrink-0 rtl:-scale-x-100" /><span>{f.recommendation}</span></p>
             </div>
           </div>
         ))}
