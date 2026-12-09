@@ -14,6 +14,18 @@ import { createClient } from "@/lib/supabase/server";
 import { saveConnectedStore, replaceCatalog, removeStore } from "@/lib/stores/persist";
 import { storeFail, type StoreFailure } from "@/lib/stores/errors";
 import { allowLiveSync, STORE_RATE_LIMITED } from "@/lib/stores/limits";
+import { cookies } from "next/headers";
+import { isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
+
+/** The viewer's interface language, so the AI audit is written in it. */
+async function viewerLocale(): Promise<Locale> {
+  try {
+    const lc = (await cookies()).get("locale")?.value;
+    return isLocale(lc) ? lc : DEFAULT_LOCALE;
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
 
 /** Map an authorization denial to its code. */
 function authzFail(reason: string): StoreFailure {
@@ -111,7 +123,8 @@ export async function connectStore(
     return storeFail("connectionFailed", msg.slice(0, 300));
   }
 
-  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
+  const language = await viewerLocale();
+  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain, "", language)).catch(() => FALLBACK_AUDIT);
 
   let persisted = false;
   let credentialsSaved = false;
@@ -196,7 +209,8 @@ export async function resyncStore(storeId: string): Promise<ConnectOutcome> {
   // The catalog was fetched but not stored; the previous catalog is kept.
   if (!saved) return storeFail("syncSaveFailed", STORE_SYNC_SAVE_FAILED);
 
-  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain)).catch(() => FALLBACK_AUDIT);
+  const language = await viewerLocale();
+  const audit = await withAiBudget(() => runSiteAudit(synced.store.domain, "", language)).catch(() => FALLBACK_AUDIT);
   return { ok: true, result: { store: synced.store, products: synced.products, audit, persisted: true, credentialsSaved: true, mode: "live" } };
 }
 
