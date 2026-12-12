@@ -17,7 +17,7 @@ export function LangSwitch({ locale }: { locale: string }) {
           key={l}
           onClick={() => setLocale(l)}
           aria-pressed={locale === l}
-          className={`rounded-full px-2.5 py-1 transition-colors ${
+          className={`whitespace-nowrap rounded-full px-2 sm:px-2.5 py-1 transition-colors ${
             locale === l ? "bg-forge text-on-forge" : "text-dim hover:text-ink"
           }`}
         >

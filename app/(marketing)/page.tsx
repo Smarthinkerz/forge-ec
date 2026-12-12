@@ -32,15 +32,15 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   return (
     <main className="min-h-screen">
       <nav className="h-16 border-b border-line flex items-center">
-        <div className="mx-auto max-w-6xl w-full px-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-on-forge font-bold text-sm">F</span>
-            <span className="font-semibold tracking-tight">Forge<span className="text-forge">EC</span></span>
+        <div className="mx-auto max-w-6xl w-full px-4 sm:px-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <span aria-hidden="true" className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-on-forge font-bold text-sm">F</span>
+            <span className="sr-only sm:not-sr-only font-semibold tracking-tight">Forge<span className="text-forge">EC</span></span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LangSwitch locale={locale} />
-            <Link href="/login" className="text-sm text-dim hover:text-ink transition-colors">{t(locale, "landing.signIn")}</Link>
-            <Button href="/login?plan=free">{t(locale, "marketing.cta")} <ArrowRight className="h-4 w-4" /></Button>
+            <Link href="/login" className="hidden sm:inline whitespace-nowrap text-sm text-dim hover:text-ink transition-colors">{t(locale, "landing.signIn")}</Link>
+            <Button href="/login?plan=free" className="whitespace-nowrap">{t(locale, "marketing.cta")} <ArrowRight aria-hidden="true" className="hidden sm:block h-4 w-4 rtl:-scale-x-100" /></Button>
           </div>
         </div>
       </nav>
