@@ -92,7 +92,7 @@ export default async function DashboardPage() {
 
       <Card className="p-5">
         <h2 className="font-medium mb-4">{t(locale, "dash.topCampaigns")}</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t(locale, "dash.topCampaigns")}>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-dim text-left border-b border-line">
