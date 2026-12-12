@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/client";
 import type { BrandingState } from "@/lib/settings/branding";
 import { settingsErrorText } from "@/lib/settings/errors";
+import { readableTextOn } from "@/lib/utils/format";
 import { generateKeyAction, saveBrandingAction } from "@/app/(app)/settings/actions";
 import { Key, Loader2, Copy, Check, Palette, ExternalLink } from "lucide-react";
 
@@ -114,10 +115,10 @@ function Branding({ initial }: { initial: BrandingState }) {
         <div className="rounded-xl border border-line p-4 flex flex-col items-center justify-center gap-3">
           <div className="text-xs text-dim">{t("settings.preview")}</div>
           <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-7 w-7 rounded-lg text-white font-bold text-sm" style={{ background: accent }}>{name.slice(0, 1)}</span>
+            <span className="grid place-items-center h-7 w-7 rounded-lg font-bold text-sm" style={{ background: accent, color: readableTextOn(accent) }}>{name.slice(0, 1)}</span>
             <span className="font-semibold tracking-tight">{name}</span>
           </div>
-          <span className="rounded-full px-4 py-1.5 text-xs text-white" style={{ background: accent }}>{t("settings.primaryAction")}</span>
+          <span className="rounded-full px-4 py-1.5 text-xs" style={{ background: accent, color: readableTextOn(accent) }}>{t("settings.primaryAction")}</span>
         </div>
       </div>
     </Card>

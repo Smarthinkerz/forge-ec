@@ -34,7 +34,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <nav className="h-16 border-b border-line flex items-center">
         <div className="mx-auto max-w-6xl w-full px-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-white font-bold text-sm">F</span>
+            <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-on-forge font-bold text-sm">F</span>
             <span className="font-semibold tracking-tight">Forge<span className="text-forge">EC</span></span>
           </div>
           <div className="flex items-center gap-3">
@@ -101,7 +101,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               return (
                 <Card key={plan.id} className={`relative p-6 flex flex-col ${popular ? "border-forge ring-1 ring-forge/40" : ""}`}>
                   {popular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-forge text-white text-xs font-medium px-3 py-1">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-forge text-on-forge text-xs font-medium px-3 py-1">
                       {t(locale, "billing.mostPopular")}
                     </span>
                   )}
@@ -132,7 +132,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <footer className="border-t border-line px-6 py-10">
         <div className="mx-auto max-w-6xl flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-dim">
           <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-6 w-6 rounded-md bg-forge text-white font-bold text-xs">F</span>
+            <span className="grid place-items-center h-6 w-6 rounded-md bg-forge text-on-forge font-bold text-xs">F</span>
             ForgeEC
           </div>
           <span>© {new Date().getFullYear()} ForgeEC · {t(locale, "landing.footerNote")}</span>

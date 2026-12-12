@@ -23,3 +23,22 @@ export function pct(n: number): string {
 export function isolate(s: string): string {
   return `⁨${s}⁩`;
 }
+
+/**
+ * Readable text color for a solid background given as #rgb or #rrggbb:
+ * whichever of white or near black has the higher WCAG contrast ratio.
+ * Anything unparseable falls back to near black.
+ */
+export function readableTextOn(hex: string): "#ffffff" | "#0b0e14" {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "#0b0e14";
+  const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+  const lum = (r: number, g: number, b: number) => {
+    const [x, y, z] = [r, g, b].map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  };
+  const bg = lum(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16));
+  const white = 1.05 / (bg + 0.05);
+  const dark = (bg + 0.05) / (lum(11, 14, 20) + 0.05);
+  return white >= dark ? "#ffffff" : "#0b0e14";
+}

@@ -14,6 +14,7 @@ const config: Config = {
         ink: c("--text"),
         dim: c("--text-dim"),
         forge: { DEFAULT: c("--forge"), bright: c("--forge-bright") },
+        "on-forge": c("--on-forge"),
         cyan: c("--cyan"),
         pos: c("--green"),
         neg: c("--red"),
