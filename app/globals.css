@@ -15,6 +15,8 @@
   --text-dim: 139 147 167;
   --forge: 255 107 44;
   --forge-bright: 255 138 76;
+  /* Text on forge backgrounds: white is only 2.8:1 on the orange, this is 6.8:1 or more. */
+  --on-forge: 11 14 20;
   --cyan: 56 189 248;
   --green: 52 211 153;
   --red: 248 113 113;

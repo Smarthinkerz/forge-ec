@@ -18,7 +18,7 @@ export function AuthForm({ checkEmail, confirmFailed, plan, locale }: { checkEma
   return (
     <div className="w-full max-w-sm">
       <Link href="/" className="flex items-center gap-2 mb-10">
-        <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-white font-bold text-sm">F</span>
+        <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-on-forge font-bold text-sm">F</span>
         <span className="font-semibold tracking-tight">Forge<span className="text-forge">EC</span></span>
       </Link>
 

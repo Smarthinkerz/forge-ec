@@ -21,7 +21,7 @@ export function Sidebar({ labels }: { labels: Record<string, string> }) {
   return (
     <aside className="w-60 shrink-0 border-e border-line bg-surface min-h-screen sticky top-0 hidden md:flex flex-col">
       <Link href="/dashboard" className="flex items-center gap-2 px-5 h-16 border-b border-line">
-        <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-white font-bold text-sm">F</span>
+        <span className="grid place-items-center h-7 w-7 rounded-lg bg-forge text-on-forge font-bold text-sm">F</span>
         <span className="font-semibold tracking-tight">Forge<span className="text-forge">EC</span></span>
       </Link>
       <nav className="p-3 flex flex-col gap-1">

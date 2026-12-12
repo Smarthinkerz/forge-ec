@@ -112,7 +112,7 @@ function PersonalizationPanel() {
       <div className="flex flex-wrap gap-2 mb-4">
         {SEGMENT_IDS.map((s) => (
           <button key={s} onClick={() => setSegment(s)}
-            className={`rounded-full px-3 py-1.5 text-xs transition-colors ${segment === s ? "bg-forge text-white" : "bg-surface-2 text-dim hover:text-ink"}`}>{t(`orch.seg.${s}`)}</button>
+            className={`rounded-full px-3 py-1.5 text-xs transition-colors ${segment === s ? "bg-forge text-on-forge" : "bg-surface-2 text-dim hover:text-ink"}`}>{t(`orch.seg.${s}`)}</button>
         ))}
       </div>
       <div className="rounded-xl border border-line overflow-hidden">
@@ -120,7 +120,7 @@ function PersonalizationPanel() {
           <div className="text-xs text-dim mb-1">{t("orch.bannerPreview")}</div>
           <div className="font-medium">{t(`orch.p.${p.segment}.headline`)}</div>
           <div className="text-xs text-forge mt-1">{offer.text}</div>
-          <span className="inline-block mt-3 rounded-full bg-forge px-4 py-1.5 text-xs text-white">{t(`orch.p.${p.segment}.cta`)}</span>
+          <span className="inline-block mt-3 rounded-full bg-forge px-4 py-1.5 text-xs text-on-forge">{t(`orch.p.${p.segment}.cta`)}</span>
         </div>
       </div>
       <label className="block mt-3 text-xs text-dim" htmlFor="orch-offer">{t("orch.offerLabel")}</label>
