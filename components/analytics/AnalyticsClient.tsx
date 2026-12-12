@@ -95,7 +95,7 @@ export function AnalyticsClient({
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <h2 className="font-medium flex items-center gap-2">{t("analytics.attribution")} {sampleTag(real.attribution)}</h2>
-            <select value={model} onChange={(e) => setModel(e.target.value as AttributionModel)}
+            <select value={model} onChange={(e) => setModel(e.target.value as AttributionModel)} aria-label={t("analytics.attribution")}
               className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-1.5 outline-none">
               {MODEL_IDS.map((m) => <option key={m} value={m}>{t(`analytics.model.${m}`)}</option>)}
             </select>
@@ -127,7 +127,7 @@ export function AnalyticsClient({
                   <Badge tone={ins.severity === "high" ? "error" : ins.severity === "medium" ? "draft" : "default"}>{t(`sev.${ins.severity}`)}</Badge>
                 </div>
                 <p className="text-xs text-dim mt-1">{insightText(t, ins, "detail")}</p>
-                <p className="text-xs text-dim mt-1"><span className="text-dim/80">{t("analytics.why")}</span> {insightText(t, ins, "reasoning")}</p>
+                <p className="text-xs text-dim mt-1"><span className="font-medium">{t("analytics.why")}</span> {insightText(t, ins, "reasoning")}</p>
                 <p className="text-xs text-forge mt-1 flex items-start gap-1"><ArrowRight aria-hidden="true" className="h-3.5 w-3.5 mt-px shrink-0 rtl:-scale-x-100" /><span>{insightText(t, ins, "action")}</span></p>
               </div>
             ))}

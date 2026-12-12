@@ -92,7 +92,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
       {/* NL builder */}
       <Card className="p-5">
         <div className="flex items-center gap-2 mb-3 text-sm font-medium"><Wand2 className="h-4 w-4 text-forge" /> {t("campaigns.nlBuilder")}</div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} aria-label={t("campaigns.nlBuilder")}
           className="w-full rounded-xl bg-surface-2 border border-line p-3 text-sm outline-none focus:border-forge mb-3" />
         <div className="flex items-center gap-2 flex-wrap">
           <select value={channel} onChange={(e) => setChannel(e.target.value as AdChannel)} aria-label={t("creative.channel")}

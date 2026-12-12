@@ -129,7 +129,7 @@ function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; app
           )}
           {notes.length > 0 && <p className="text-xs text-dim mt-1">⚠ {notes.join(" · ")}</p>}
           {skip && <p className="text-xs text-neg mt-1">{t("agents.skippedColon")} {skip}</p>}
-          <p className="text-[10px] tracking-wide text-dim/70 mt-1">{t("agents.rule")} {ruleName(t, a.rule)}</p>
+          <p className="text-[10px] tracking-wide text-dim mt-1">{t("agents.rule")} {ruleName(t, a.rule)}</p>
         </div>
       </div>
       {onApprove ? (
