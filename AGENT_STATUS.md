@@ -1,45 +1,43 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-13 00:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-09 18:38 Muscat (UTC+4)
-- Finished: 2026-12-09 18:58 Muscat (UTC+4)
+- Started: 2026-12-13 00:38 Muscat (UTC+4)
+- Finished: 2026-12-13 01:02 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 46cd696 (merge of PR #98). GitHub CI still blocked by the account billing lock (job "verify" ran 0 steps on 46cd696: "account is locked due to a billing issue"). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on the branch and on main after merge.
+- Main at end of run: 305a588 (merge of PR #101). GitHub CI still blocked by the account billing lock (check "verify" on 305a588: "The job was not started because your account is locked due to a billing issue"). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after the merges.
 
 ## Audited
-- No open PRs at start; main 57e3519. npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 526/526 at start and 529/529 at end, production build green.
+- No open PRs and no replies from Fathi on GitHub since the last run. Main 46cd696 at start: npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 529/529, production build green.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Next step 5 (funnel landing generator language): already correct. generateLandingVariants takes the ad language from Orchestration and names it in the prompt; nothing to change.
-- Next step 4 (merchant text direction): store names, campaign names (draft input, launched list, budget split, dashboard table, agents list) and creative studio product options had no direction isolation in the Arabic layout. Orchestration products are translated samples, fine as is.
+- Next step 4 (accessibility): axe-core WCAG 2 A and AA scan at 390px of /, /login, /forgot-password, /dashboard, /stores, /campaigns, /creative, /orchestration, /analytics, /agents, /settings (demo mode). Found: unnamed campaign builder textarea and attribution select (critical), dashboard table scroll region not keyboard reachable, low contrast captions, and white on orange text on every primary button (2.84:1). Keyboard Tab run through /, /login, /stores, /campaigns, /creative, /settings: every focused element has a visible focus indicator.
+- Landing nav at 360 and 390px: wrapped in English and ran off screen in Japanese and Arabic (horizontal scroll).
 
 ## Fixed and merged
-1. PR #98 agent/20261209-merchant-text-direction (46cd696). <bdi>, dir=auto, and a new isolate() helper (Unicode isolate marks for select options). 3 tests; they fail without the change.
-- Code only, no schema, payments, env or deploy change. No outbound requests in tests.
+1. PR #99 agent/20261213-a11y-labels (c9de46d). Accessible names for the campaign builder textarea and attribution select, keyboard reachable named dashboard table region, full contrast captions on Analytics and Agents. 5 tests.
+2. PR #100 agent/20261213-brand-contrast (520cdbd). New on-forge color token: orange buttons, logo mark, language switch, segment pills and badge now use near black text (6.8:1 dark, 5.4:1 light). Branding preview picks a readable text color for the merchant accent (readableTextOn). 3 tests. Visible change: orange buttons now have dark text instead of white; checkout success page left as is (payments area).
+3. PR #101 agent/20261213-mobile-nav (305a588). Landing nav fits phones: below sm the wordmark is screen reader only, the duplicate Sign in link is hidden (Start free opens the same /login page), labels never wrap, arrow mirrors in right to left. Desktop unchanged. 3 tests.
+- All code only, no schema, payments, env or deploy change. No outbound requests in tests. Tests 540/540 on main.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start), Arabic, 390px: /dashboard, /campaigns, /creative, /stores, /agents all 200, dir rtl, no horizontal scroll; creative product options render wrapped in isolate marks.
+- Local production build of main 305a588 (next start, demo mode): axe-core reports 0 WCAG A or AA violations on all routes above; en, ar, ja at 360px: all routes 200 (/api/health included) and no horizontal scroll; landing nav checked at 360, 390 and 1280 in all three languages.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: CI does not run (still true 2026-12-09 18:38 run, PR #98 and main 46cd696, job "verify" ran 0 steps). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
+0. GitHub Actions: CI does not run (still true 2026-12-13 00:38 run, PRs #99 to #101 and main 305a588, job "verify" not started). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
 4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
 5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
-6. Payments copy: dashes remain in app/checkout/success/page.tsx, lib/billing/providers/index.ts errors and the billing webhook demo note. The checkout pages (success, pending, cancelled) are English only in ar and ja.
+6. Payments copy: dashes remain in app/checkout/success/page.tsx (its check mark circle also still uses white on orange, 2.84:1; switch it to text-on-forge like the rest of the app, PR #100), lib/billing/providers/index.ts errors and the billing webhook demo note. The checkout pages (success, pending, cancelled) are English only in ar and ja.
 7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists. Plan feature names also still use hyphens ("Multi-touch attribution", "White-label / agency", "Performance-fee billing"). The plan names, features and the "Free", "Custom" and "/mo" price text (displayPrice) are English only on the landing and Settings in ar and ja; I will translate them once you confirm the final feature list (no translation of claims that are not built).
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-09 18:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-13 00:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
 12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
@@ -58,9 +56,12 @@
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Accessibility pass: check form labels, focus order and color contrast on the app screens (keyboard only run through /stores, /campaigns, /creative at 390px).
+4. Accessibility, second pass: light theme axe scan (toggle the light class), screen reader names for icon only buttons in the app shell (sidebar, header) and chart summaries (recharts has no text alternative) on /dashboard and /analytics.
 5. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-09 18:38)
+- Finished 18:58 Muscat. Main 46cd696. Merged PR #98 (merchant text direction). Code only.
 
 ## Previous run (2026-12-09 12:38)
 - Finished 13:05 Muscat. Main 57e3519. Merged PR #95 (campaign draft name), #96 (RTL arrows), #97 (optimize language). All code only.
