@@ -58,7 +58,8 @@ function ApiKeys() {
           <div className="flex items-center gap-2">
             <code className="text-xs break-all flex-1">{fresh}</code>
             <button onClick={() => { navigator.clipboard?.writeText(fresh); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-              className="rounded-lg p-1.5 text-dim hover:bg-surface-2">{copied ? <Check className="h-4 w-4 text-pos" /> : <Copy className="h-4 w-4" />}</button>
+              aria-label={t(copied ? "settings.keyCopied" : "settings.copyKey")} title={t("settings.copyKey")}
+              className="rounded-lg p-1.5 text-dim hover:bg-surface-2">{copied ? <Check className="h-4 w-4 text-pos" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}</button>
           </div>
         </div>
       )}

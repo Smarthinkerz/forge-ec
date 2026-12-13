@@ -9,6 +9,9 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "stores.closeForm": "Close",
+  "settings.copyKey": "Copy API key",
+  "settings.keyCopied": "Copied",
   "a11y.creativeReady": "New creative is ready below.",
   "a11y.agentReady": "Agent run finished. The results are below.",
   "a11y.draftReady": "Campaign draft is ready below.",
@@ -529,6 +532,9 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "stores.closeForm": "إغلاق",
+  "settings.copyKey": "نسخ مفتاح API",
+  "settings.keyCopied": "تم النسخ",
   "a11y.creativeReady": "الإعلان الجديد جاهز في الأسفل.",
   "a11y.agentReady": "اكتمل تشغيل الوكيل. النتائج في الأسفل.",
   "a11y.draftReady": "مسودة الحملة جاهزة في الأسفل.",
@@ -1049,6 +1055,9 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "stores.closeForm": "閉じる",
+  "settings.copyKey": "APIキーをコピー",
+  "settings.keyCopied": "コピーしました",
   "a11y.creativeReady": "新しいクリエイティブを下に表示しました。",
   "a11y.agentReady": "エージェントの実行が完了しました。結果は下にあります。",
   "a11y.draftReady": "キャンペーンの下書きを下に表示しました。",

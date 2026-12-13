@@ -68,7 +68,7 @@ export function StoresClient() {
       {/* Platform picker */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {PLATFORMS.map((p) => (
-          <button key={p.id} onClick={() => pick(p.id)} disabled={pending}
+          <button key={p.id} onClick={() => pick(p.id)} disabled={pending} aria-pressed={selected === p.id}
             className={`rounded-xl border bg-surface p-4 text-center transition-colors disabled:opacity-50 ${selected === p.id ? "border-forge bg-surface-2" : "border-line hover:border-forge hover:bg-surface-2"}`}>
             <Store className="h-5 w-5 mx-auto mb-2 text-dim" />
             <div className="text-sm font-medium">{platformLabel(t, p.id)}</div>
@@ -81,7 +81,7 @@ export function StoresClient() {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-medium flex items-center gap-2"><KeyRound className="h-4 w-4 text-forge" /> {t("stores.enterCreds")}</h2>
-            <button onClick={() => { setSelected(null); setError(null); }} className="text-dim hover:text-ink"><X className="h-4 w-4" /></button>
+            <button onClick={() => { setSelected(null); setError(null); }} aria-label={t("stores.closeForm")} title={t("stores.closeForm")} className="text-dim hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             {fields.map((f) => (
