@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Sun, Moon, Languages } from "lucide-react";
 import { useState, useEffect } from "react";
-import { LOCALES } from "@/lib/i18n";
+import { LOCALES, isLocale, t, DEFAULT_LOCALE } from "@/lib/i18n";
 
 function setCookie(name: string, value: string) {
   document.cookie = `${name}=${value};path=/;max-age=31536000;samesite=lax`;
@@ -11,6 +11,7 @@ function setCookie(name: string, value: string) {
 
 export function Controls({ locale }: { locale: string }) {
   const router = useRouter();
+  const lc = isLocale(locale) ? locale : DEFAULT_LOCALE;
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
@@ -36,13 +37,15 @@ export function Controls({ locale }: { locale: string }) {
 
   return (
     <div className="flex items-center gap-1">
-      <button onClick={switchLocale} title="Language"
+      <button type="button" onClick={switchLocale} title={t(lc, "app.language")} aria-label={`${t(lc, "app.language")}: ${locale.toUpperCase()}`}
         className="flex items-center gap-1.5 rounded-full px-3 py-1.5 me-3 text-sm text-dim hover:bg-surface-2 hover:text-ink transition-colors">
-        <Languages className="h-4 w-4" /> {locale.toUpperCase()}
+        <Languages aria-hidden="true" className="h-4 w-4" /> {locale.toUpperCase()}
       </button>
-      <button onClick={toggleTheme} title="Theme"
+      <button type="button" onClick={toggleTheme}
+        title={t(lc, theme === "light" ? "app.themeToDark" : "app.themeToLight")}
+        aria-label={t(lc, theme === "light" ? "app.themeToDark" : "app.themeToLight")}
         className="rounded-full p-2 text-dim hover:bg-surface-2 hover:text-ink transition-colors">
-        {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        {theme === "light" ? <Moon aria-hidden="true" className="h-4 w-4" /> : <Sun aria-hidden="true" className="h-4 w-4" />}
       </button>
     </div>
   );
