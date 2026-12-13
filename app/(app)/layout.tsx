@@ -25,6 +25,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <LocaleProvider locale={locale}>
+      {/* First Tab stop: jump past the sidebar and header to the page content. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow">
+        {t(locale, "a11y.skipToMain")}
+      </a>
       <div className="flex">
         <Sidebar labels={labels} />
         <div className="flex-1 min-w-0">
@@ -55,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               {t(locale, "app.demoBanner")}
             </div>
           )}
-          <main className="p-6">{children}</main>
+          <main id="main" tabIndex={-1} className="p-6">{children}</main>
         </div>
       </div>
     </LocaleProvider>
