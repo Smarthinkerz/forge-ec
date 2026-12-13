@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { useT, useLocale } from "@/lib/i18n/client";
 import { AD_LANGUAGES, AD_LANGUAGE_LABEL, type AdLanguage } from "@/lib/creative/types";
 import { simulateFlowAction, generateLandingAction } from "@/app/(app)/orchestration/actions";
@@ -45,11 +46,13 @@ function FlowsPanel() {
   const [result, setResult] = useState<{ template: FlowTemplate; projection: FlowProjection; provider: string; sample: boolean } | null>(null);
 
   const [failed, setFailed] = useState(false);
+  const [announce, setAnnounce] = useState("");
 
   function run() {
     setFailed(false);
+    setAnnounce("");
     start(async () => {
-      try { setResult(await simulateFlowAction(flowId, provider)); } catch { setFailed(true); }
+      try { setResult(await simulateFlowAction(flowId, provider)); setAnnounce(t("a11y.flowReady")); } catch { setFailed(true); }
     });
   }
 
@@ -70,6 +73,7 @@ function FlowsPanel() {
         <Button onClick={run} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Workflow className="h-4 w-4" />} {t("orch.simulateFlow")}</Button>
       </div>
       {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("orch.actionFailed")}</p>}
+      <LiveStatus message={announce} />
 
       {result && (
         <div>
@@ -146,12 +150,14 @@ function LandingPanel() {
   const [result, setResult] = useState<LandingResult | null>(null);
 
   const [failed, setFailed] = useState(false);
+  const [announce, setAnnounce] = useState("");
 
   function gen() {
     const p = PRODUCTS[pi];
     setFailed(false);
+    setAnnounce("");
     start(async () => {
-      try { setResult(await generateLandingAction(p.title, p.description, language)); } catch { setFailed(true); }
+      try { setResult(await generateLandingAction(p.title, p.description, language)); setAnnounce(t("a11y.landingReady")); } catch { setFailed(true); }
     });
   }
 
@@ -172,6 +178,7 @@ function LandingPanel() {
         <Button onClick={gen} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
       </div>
       {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("creative.generateFailed")}</p>}
+      <LiveStatus message={announce} />
       {result && (
         <div className="space-y-3">
           {result.sample

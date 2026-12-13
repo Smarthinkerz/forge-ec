@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { useT } from "@/lib/i18n/client";
 import { runAgentAction } from "@/app/(app)/agents/actions";
 import type { AutonomyLevel, AgentRun, DecidedAction, Risk } from "@/lib/agents/types";
@@ -27,13 +28,15 @@ export function AgentsClient() {
   const [approved, setApproved] = useState<DecidedAction[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState(false);
+  const [announce, setAnnounce] = useState("");
 
   function go() {
-    setApproved([]); setDismissed(new Set()); setFailed(false);
+    setApproved([]); setDismissed(new Set()); setFailed(false); setAnnounce("");
     start(async () => {
       try {
         const r = await runAgentAction(level);
         setRun(r.run); setIsReal(r.isReal);
+        setAnnounce(t("a11y.agentReady"));
       } catch {
         setFailed(true);
       }
@@ -65,6 +68,7 @@ export function AgentsClient() {
         </div>
         <Button onClick={go} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />} {t("agents.runAgent")}</Button>
         {failed && <p role="alert" className="mt-3 text-sm text-neg">{t("agents.runFailed")}</p>}
+        <LiveStatus message={announce} />
       </Card>
 
       {run && (

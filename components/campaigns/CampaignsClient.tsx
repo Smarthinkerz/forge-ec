@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { useT } from "@/lib/i18n/client";
 import { codeLabel } from "@/lib/i18n";
 import { draftCampaignAction, launchCampaignAction, setCampaignPausedAction } from "@/app/(app)/campaigns/actions";
@@ -37,18 +38,21 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
   const [draftError, setDraftError] = useState(false);
   const [drafting, startDraft] = useTransition();
   const [launching, startLaunch] = useTransition();
+  const [announce, setAnnounce] = useState("");
 
   function doDraft() {
     setDraft(null);
     setLaunchError(false);
     setDraftError(false);
+    setAnnounce("");
     startDraft(async () => {
-      try { setDraft(await draftCampaignAction(text, channel)); } catch { setDraftError(true); }
+      try { setDraft(await draftCampaignAction(text, channel)); setAnnounce(t("a11y.draftReady")); } catch { setDraftError(true); }
     });
   }
   function doLaunch() {
     if (!draft) return;
     setLaunchError(false);
+    setAnnounce("");
     startLaunch(async () => {
       try {
         const c = await launchCampaignAction(draft);
@@ -58,6 +62,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
         };
         setCampaigns((prev) => [view, ...prev]);
         setDraft(null);
+        setAnnounce(t("a11y.launchDone"));
       } catch {
         // Invalid draft (for example a budget of 0): keep it so the user can fix it.
         setLaunchError(true);
@@ -107,6 +112,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
           <Button onClick={doDraft} busy={drafting}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
         </div>
         {draftError && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.generateFailed")}</p>}
+        <LiveStatus message={announce} />
 
         {draft && (
           <div className="mt-4 rounded-xl border border-forge/30 bg-forge/5 p-4">
