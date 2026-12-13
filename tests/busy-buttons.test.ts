@@ -3,20 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import "./react-global";
-import { createElement } from "react";
 import { Button } from "../components/ui/Button";
 
 // AI and launch buttons stayed clickable while their work ran, so a double
 // click sent a second AI request or launched (and saved) the campaign twice.
 
 test("a busy button is disabled and announced as busy", () => {
-  const html = renderToStaticMarkup(createElement(Button, { busy: true, children: "Go" }));
+  const html = renderToStaticMarkup(Button({ busy: true, children: "Go" }));
   assert.match(html, /disabled=""/);
   assert.match(html, /aria-busy="true"/);
 });
 
 test("an idle button is enabled and has no aria-busy", () => {
-  const html = renderToStaticMarkup(createElement(Button, { children: "Go" }));
+  const html = renderToStaticMarkup(Button({ children: "Go" }));
   assert.doesNotMatch(html, /disabled/);
   assert.doesNotMatch(html, /aria-busy/);
 });
