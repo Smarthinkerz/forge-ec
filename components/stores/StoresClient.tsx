@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -30,6 +31,23 @@ export function StoresClient() {
   const [saved, setSaved] = useState<SavedStore[]>([]);
 
   const [listFailed, setListFailed] = useState(false);
+  const [announce, setAnnounce] = useState("");
+
+  // The form (and the button that closed it) disappears, so put keyboard
+  // focus back on the platform button that opened it. Wait until the picker
+  // buttons are enabled again (they are disabled while connecting).
+  const [returnTo, setReturnTo] = useState<Platform | null>(null);
+  function focusPicker(p: Platform) { setReturnTo(p); }
+  useEffect(() => {
+    if (pending || !returnTo) return;
+    document.querySelector<HTMLElement>(`[data-platform="${returnTo}"]`)?.focus();
+    setReturnTo(null);
+  }, [pending, returnTo]);
+  function closeForm() {
+    const p = selected;
+    setSelected(null); setError(null);
+    if (p) focusPicker(p);
+  }
 
   function refreshSaved() {
     listSavedStores()
@@ -44,11 +62,15 @@ export function StoresClient() {
   }
 
   function connect(platform: Platform, mode: "live" | "sandbox") {
-    setError(null);
+    setError(null); setAnnounce("");
     start(async () => {
       try {
         const out = await connectStore(platform, creds, { mode, save: saveCreds });
-        if (out.ok) { setResult(out.result); setSelected(null); refreshSaved(); }
+        if (out.ok) {
+          setResult(out.result); setSelected(null); refreshSaved();
+          setAnnounce(t("a11y.storeReady"));
+          focusPicker(platform);
+        }
         else setError(storeErrorText(t, out));
       } catch {
         setError(t("stores.actionFailed"));
@@ -68,7 +90,7 @@ export function StoresClient() {
       {/* Platform picker */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {PLATFORMS.map((p) => (
-          <button key={p.id} onClick={() => pick(p.id)} disabled={pending} aria-pressed={selected === p.id}
+          <button key={p.id} type="button" data-platform={p.id} onClick={() => pick(p.id)} disabled={pending} aria-pressed={selected === p.id}
             className={`rounded-xl border bg-surface p-4 text-center transition-colors disabled:opacity-50 ${selected === p.id ? "border-forge bg-surface-2" : "border-line hover:border-forge hover:bg-surface-2"}`}>
             <Store className="h-5 w-5 mx-auto mb-2 text-dim" />
             <div className="text-sm font-medium">{platformLabel(t, p.id)}</div>
@@ -76,12 +98,14 @@ export function StoresClient() {
         ))}
       </div>
 
+      <LiveStatus message={announce} />
+
       {/* Credentials form */}
       {selected && fields.length > 0 && (
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-medium flex items-center gap-2"><KeyRound className="h-4 w-4 text-forge" /> {t("stores.enterCreds")}</h2>
-            <button onClick={() => { setSelected(null); setError(null); }} aria-label={t("stores.closeForm")} title={t("stores.closeForm")} className="text-dim hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
+            <button type="button" onClick={closeForm} aria-label={t("stores.closeForm")} title={t("stores.closeForm")} className="text-dim hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             {fields.map((f) => (
