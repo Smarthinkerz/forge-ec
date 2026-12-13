@@ -202,8 +202,11 @@ function BudgetAllocator({ pool }: { pool: AllocationPool }) {
   const [total, setTotal] = useState(totalCurrent);
   const [alloc, setAlloc] = useState<Allocation[] | null>(null);
 
+  const [announce, setAnnounce] = useState("");
+
   function recommend() {
     setAlloc(allocateBudget(total, pool.items));
+    setAnnounce(t("a11y.splitReady"));
   }
 
   return (
@@ -218,6 +221,7 @@ function BudgetAllocator({ pool }: { pool: AllocationPool }) {
           <Button variant="ghost" onClick={recommend} className="text-xs py-1.5">{t("campaigns.recommendSplit")}</Button>
         </div>
       </div>
+      <LiveStatus message={announce} />
       <p className="text-xs text-dim mb-3">{t("campaigns.allocNote")} {t("campaigns.allocActiveOnly")}</p>
       {pool.otherCurrencyCount > 0 && (
         <p className="text-xs text-dim mb-3">{t("campaigns.allocOtherCurrency").replace("{currency}", currency).replace("{count}", String(pool.otherCurrencyCount))}</p>

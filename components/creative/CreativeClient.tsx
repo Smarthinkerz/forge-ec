@@ -107,6 +107,7 @@ export function CreativeClient({
     setAb(runABTest(creatives.slice(0, 3).map((c, i) => ({
       id: c.id, label: `${t("creative.variant")} ${String.fromCharCode(65 + i)}`, copy: c.copy, prediction: c.prediction,
     }))));
+    setAnnounce(t("a11y.abReady"));
   }
 
   return (
