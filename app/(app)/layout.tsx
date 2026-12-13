@@ -28,19 +28,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex">
         <Sidebar labels={labels} />
         <div className="flex-1 min-w-0">
-          <header className="h-16 border-b border-line bg-surface/70 backdrop-blur sticky top-0 z-30 flex items-center justify-between px-6">
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-dim">{t(locale, "app.workspace")}</span>
-              <span className="font-medium">{orgLabel}</span>
-              {org && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-dim">{t(locale, `role.${org.role}`)}</span>}
+          <header className="h-16 border-b border-line bg-surface/70 backdrop-blur sticky top-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              {/* On phones the workspace name gets the room: the label hides and the name truncates to one line. */}
+              <span className="hidden sm:inline shrink-0 whitespace-nowrap text-dim">{t(locale, "app.workspace")}</span>
+              <span className="min-w-0 truncate whitespace-nowrap font-medium" title={orgLabel}>{orgLabel}</span>
+              {org && <span className="shrink-0 whitespace-nowrap rounded-full bg-surface-2 px-2 py-0.5 text-xs text-dim">{t(locale, `role.${org.role}`)}</span>}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <Controls locale={locale} />
               {isSupabaseConfigured() ? (
                 <form action={signOut}>
                   <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-dim hover:text-ink hover:bg-surface-2 transition-colors">
                     <LogOut aria-hidden="true" className="h-4 w-4" />
-                    <span>{t(locale, "app.signOut")}</span>
+                    <span className="sr-only sm:not-sr-only">{t(locale, "app.signOut")}</span>
                   </button>
                 </form>
               ) : (
@@ -50,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </header>
           <MobileNav labels={labels} />
           {!isSupabaseConfigured() && (
-            <div className="bg-forge/10 text-forge text-sm px-6 py-2 border-b border-forge/20">
+            <div className="bg-forge/10 text-forge text-sm px-4 sm:px-6 py-2 border-b border-forge/20">
               {t(locale, "app.demoBanner")}
             </div>
           )}
