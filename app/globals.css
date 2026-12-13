@@ -57,3 +57,11 @@ body {
 
 .tnum { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 .hairline { height: 1px; background: rgb(var(--border)); }
+
+/* Visible keyboard focus on every interactive element, including controls
+   that set outline-none for mouse users. Forge is 6.5:1 or more on the page
+   backgrounds in both themes. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--forge));
+  outline-offset: 2px;
+}

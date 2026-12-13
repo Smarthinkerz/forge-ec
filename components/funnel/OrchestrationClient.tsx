@@ -115,7 +115,7 @@ function PersonalizationPanel() {
       <div className="flex items-center gap-2 mb-3 text-sm font-medium"><UserCircle className="h-4 w-4 text-forge" /> {t("orch.personalization")}</div>
       <div className="flex flex-wrap gap-2 mb-4">
         {SEGMENT_IDS.map((s) => (
-          <button key={s} onClick={() => setSegment(s)}
+          <button key={s} onClick={() => setSegment(s)} aria-pressed={segment === s}
             className={`rounded-full px-3 py-1.5 text-xs transition-colors ${segment === s ? "bg-forge text-on-forge" : "bg-surface-2 text-dim hover:text-ink"}`}>{t(`orch.seg.${s}`)}</button>
         ))}
       </div>
