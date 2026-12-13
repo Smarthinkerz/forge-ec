@@ -1,47 +1,46 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-13 06:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-13 00:38 Muscat (UTC+4)
-- Finished: 2026-12-13 01:02 Muscat (UTC+4)
+- Started: 2026-12-13 06:38 Muscat (UTC+4)
+- Finished: 2026-12-13 07:18 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 305a588 (merge of PR #101). GitHub CI still blocked by the account billing lock (check "verify" on 305a588: "The job was not started because your account is locked due to a billing issue"). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after the merges.
+- Main at end of run: 0dc0d0c (merge of PR #106). GitHub CI still blocked by the account billing lock (check "verify" on 305a588 and on every PR this run: "The job was not started because your account is locked due to a billing issue"). Every CI step (npm ci, npm audit production, typecheck, lint, test, build) passed locally on each branch and on main after the merges.
 
 ## Audited
-- No open PRs and no replies from Fathi on GitHub since the last run. Main 46cd696 at start: npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 529/529, production build green.
+- No open PRs and no replies from Fathi on GitHub since the last run. Main 305a588 at start: npm ci, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors and 1 warning (billing, unchanged), tests 540/540, production build green.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Next step 4 (accessibility): axe-core WCAG 2 A and AA scan at 390px of /, /login, /forgot-password, /dashboard, /stores, /campaigns, /creative, /orchestration, /analytics, /agents, /settings (demo mode). Found: unnamed campaign builder textarea and attribution select (critical), dashboard table scroll region not keyboard reachable, low contrast captions, and white on orange text on every primary button (2.84:1). Keyboard Tab run through /, /login, /stores, /campaigns, /creative, /settings: every focused element has a visible focus indicator.
-- Landing nav at 360 and 390px: wrapped in English and ran off screen in Japanese and Arabic (horizontal scroll).
+- Found: below md (768px) the app sidebar is hidden and nothing replaced it, so phone users could not move between app pages (missed by earlier 360px checks, which only looked for errors and horizontal scroll).
+- Next step 4 (accessibility, second pass): axe-core WCAG 2 A and AA in light theme on /, /login, /dashboard, /stores, /campaigns, /creative, /orchestration, /analytics, /agents, /settings in en, ar, ja at 390 and 1280px: orange text 3.3 to 3.6:1 and cyan, green, red status text 3.2 to 3.8:1 on every page; dark theme login tagline 4.44:1. Header theme button named only by the English title "Theme". Dashboard and forecast charts had no text alternative and English tooltip names.
+- Analytics forecast legend says dashed = projected but the line was all solid.
 
 ## Fixed and merged
-1. PR #99 agent/20261213-a11y-labels (c9de46d). Accessible names for the campaign builder textarea and attribution select, keyboard reachable named dashboard table region, full contrast captions on Analytics and Agents. 5 tests.
-2. PR #100 agent/20261213-brand-contrast (520cdbd). New on-forge color token: orange buttons, logo mark, language switch, segment pills and badge now use near black text (6.8:1 dark, 5.4:1 light). Branding preview picks a readable text color for the merchant accent (readableTextOn). 3 tests. Visible change: orange buttons now have dark text instead of white; checkout success page left as is (payments area).
-3. PR #101 agent/20261213-mobile-nav (305a588). Landing nav fits phones: below sm the wordmark is screen reader only, the duplicate Sign in link is hidden (Start free opens the same /login page), labels never wrap, arrow mirrors in right to left. Desktop unchanged. 3 tests.
-- All code only, no schema, payments, env or deploy change. No outbound requests in tests. Tests 540/540 on main.
+1. PR #102 agent/20261213-app-mobile-nav (6714fb9). Phone navigation strip under the header below md; both navigations named (translated) with aria-current. 4 tests.
+2. PR #103 agent/20261213-header-controls-labels (655e5f3). Translated names for the theme and language buttons, decorative header icons hidden. 3 tests.
+3. PR #104 agent/20261213-light-theme-contrast (2f8ae46). Light theme tokens darkened (forge, forge-bright, cyan, green, red), white text on the light theme orange, login tagline readable. Visible change in light mode only: deeper orange buttons with white text. 4 tests.
+4. PR #105 agent/20261213-chart-text-alternatives (f998bcb). Dashboard and forecast charts are figures with a translated summary caption built from the charted data; translated tooltip names. 5 tests.
+5. PR #106 agent/20261213-forecast-dashed (0dc0d0c). Projected ROAS drawn as a dashed line joined to the actual line, as the legend says. 4 tests.
+- All code only, no schema, payments, env or deploy change. No outbound requests in tests. Tests 560/560 on main.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build of main 305a588 (next start, demo mode): axe-core reports 0 WCAG A or AA violations on all routes above; en, ar, ja at 360px: all routes 200 (/api/health included) and no horizontal scroll; landing nav checked at 360, 390 and 1280 in all three languages.
+- Local production build of main 0dc0d0c (next start, demo mode): axe-core 0 WCAG A or AA violations on the 10 routes above in en, ar, ja at 390 and 1280px in both dark and light themes. All routes 200 (/forgot-password, /reset-password and /api/health included). Phone nav at 360px in en, ar, ja: visible, navigates, no horizontal scroll.
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: CI does not run (still true 2026-12-13 00:38 run, PRs #99 to #101 and main 305a588, job "verify" not started). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
+0. GitHub Actions: CI does not run (still true 2026-12-13 06:38 run, PRs #102 to #106 and main 0dc0d0c, job "verify" not started). PR checks fail with "The job was not started because your account is locked due to a billing issue" (no step ran). Fix the GitHub billing for the Smarthinkerz account. Until then this agent verifies locally with the exact CI steps (npm ci, npm audit high, typecheck, lint, test, build) before merging.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
 4. Payments: startCheckout (app/(app)/settings/actions.ts) has no authorization. Suggest authorize("billing.manage") and org id in session metadata.
 5. Payments: /api/webhooks/billing dedupes in memory and trusts plan/org from the body after HMAC; use processed_webhook_events like the Tap webhook. Neither payment webhook has a body size cap (lib/api/body.ts can be reused with req.text()).
-6. Payments copy: dashes remain in app/checkout/success/page.tsx (its check mark circle also still uses white on orange, 2.84:1; switch it to text-on-forge like the rest of the app, PR #100), lib/billing/providers/index.ts errors and the billing webhook demo note. The checkout pages (success, pending, cancelled) are English only in ar and ja.
+6. Payments copy: dashes remain in app/checkout/success/page.tsx (its check mark circle also still uses white on orange, 2.84:1 dark theme; switch it to text-on-forge like the rest of the app, PR #100 and #104), lib/billing/providers/index.ts errors and the billing webhook demo note. The checkout pages (success, pending, cancelled) are English only in ar and ja.
 7. Plans copy (lib/billing/plans.ts): Enterprise lists "Public API + SSO" and "Performance-fee billing"; neither SSO nor performance fee billing exists. Plan feature names also still use hyphens ("Multi-touch attribution", "White-label / agency", "Performance-fee billing"). The plan names, features and the "Free", "Custom" and "/mo" price text (displayPrice) are English only on the landing and Settings in ar and ja; I will translate them once you confirm the final feature list (no translation of claims that are not built).
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-13 00:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-13 06:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
 12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
@@ -58,11 +57,16 @@
 
 ## Next steps for the next run (in order)
 1. Check whether GitHub Actions runs again; keep verifying every CI step locally until it does.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja.
+2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Accessibility, second pass: light theme axe scan (toggle the light class), screen reader names for icon only buttons in the app shell (sidebar, header) and chart summaries (recharts has no text alternative) on /dashboard and /analytics.
-5. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
-6. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+4. Charts follow the theme: recharts strokes, grid, axis and tooltip colors are hard coded dark theme values (tooltip is a dark box in light mode); read them from the CSS tokens.
+5. Phone header at 360px: workspace label wraps to two lines next to the controls; tighten it (truncate the workspace name, hide the "Workspace" label below sm).
+6. Accessibility, third pass: keyboard and screen reader run of dialogs and toasts in Stores, Campaigns, Creative (focus return, live regions).
+7. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
+8. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-13 00:38)
+- Finished 01:02 Muscat. Main 305a588. Merged PR #99 (a11y labels), #100 (brand contrast, on-forge token), #101 (landing mobile nav). All code only.
 
 ## Previous run (2026-12-09 18:38)
 - Finished 18:58 Muscat. Main 46cd696. Merged PR #98 (merchant text direction). Code only.
