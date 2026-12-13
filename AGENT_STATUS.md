@@ -1,40 +1,32 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-14 00:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-13 18:38 Muscat (UTC+4)
-- Finished: 2026-12-13 19:02 Muscat (UTC+4)
+- Started: 2026-12-14 00:38 Muscat (UTC+4)
+- Finished: 2026-12-14 01:10 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 5d5c2f9 (merge of PR #114). GitHub Actions runs again: job "verify" green on PRs #112, #113, #114 and on main 5d5c2f9 (all steps). Every CI step also passed locally on each branch and on main.
+- Main at end of run: 711ecaf (merge of PR #116). GitHub Actions job "verify" green on PR #115, PR #116 and on main e285dca; every step also passed locally on each branch and on main 711ecaf (tests 590/590, build green).
 
 ## Audited
-- No open PRs and no replies from Fathi on GitHub since the last run.
-- Main e6cd04e at start: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, tests 573/573, build green, but LINT FAILED: 2 errors (react/no-children-prop) in tests/busy-buttons.test.ts added by PR #110 last run. Fixed first.
-- Found: Button silently dropped aria-label (TypeScript does not check hyphenated props), so the Creative archive button never got its row name.
-- Found: campaign pause or resume, creative save and archive, store resync and remove had no busy state, no double click guard and no row name; two store rows could run at once and overwrite each other's busy state.
-- Found: AI results (Creative, Agents, Campaigns draft and launch, Orchestration flow and landing) arrived with no screen reader announcement.
-- Found: 15 selects and inputs set outline-none with no focus style (keyboard focus invisible); picker buttons (store platform, agent autonomy, orchestration segment) did not expose the selected option; the Stores form close (X) and Settings API key copy buttons had no name.
+- No open PRs, issues or comments from Fathi on GitHub since the last run.
+- Main 5d5c2f9 at start: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning, billing area, item 8), tests 584/584, build green.
+- Found: Agents approve and dismiss icon buttons were all named just "Approve" or "Dismiss"; deciding removed the focused row so keyboard focus fell back to the page start, with no announcement.
+- Found: the simulated A/B test (Creative) and the budget split (Campaigns) appeared with no screen reader announcement.
+- Found: no skip link on app pages (keyboard users Tab through 8 sidebar links and the header every page); closing the Stores credentials form or connecting a store dropped focus to the page start; a connected store was not announced.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
 
 ## Fixed and merged
-1. PR #111 agent/20261213-lint-test-children (e0fbd47). Lint green again (test calls Button directly).
-2. PR #112 agent/20261213-inline-busy (7aa785b). Busy state, double click guard and row names on row buttons; Button forwards aria-label. 5 tests.
-3. PR #113 agent/20261213-results-announce (b7f34f1). LiveStatus polite region announces AI results in en, ar, ja. 3 tests.
-4. PR #114 agent/20261213-keyboard-pass (5d5c2f9). Global visible focus outline, aria-pressed on pickers, names for close and copy buttons (en, ar, ja). 3 tests.
-- All code only, no schema, payments, env or deploy change. No outbound requests in tests. Tests 584/584 on main.
+1. PR #115 agent/20261214-decide-announce (e285dca). Per row names on approve and dismiss, "Approved: ..." or "Dismissed: ..." announced, focus moves to the next pending row, then the results heading, then the summary. A/B and budget split announce. en, ar, ja. 3 tests.
+2. PR #116 agent/20261214-skip-link (711ecaf). Skip link to main content as the first Tab stop on app pages; Stores form close and connect return focus to the platform button; connected store announced. en, ar, ja. 3 tests.
+- All code only, no schema, payments, env or deploy change. No outbound requests in tests.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start, demo mode): /, /stores, /campaigns, /creative, /api/health 200. Playwright: status region reads "Campaign draft is ready below.", "New creative is ready below.", "Agent run finished. The results are below." after the click; a focused select shows a 2px forge outline; Shopify picker aria-pressed=true; close button named. axe-core WCAG A and AA 0 violations on /stores, /agents, /orchestration, /settings, /creative, /campaigns in en and ar (after the fade in animation settles).
+- Local production build (next start, demo mode), Playwright: approve button names ("Approve: Scale up, Google campaigns"), status "Approved: Scale up, Google campaigns.", focus moved to the next approve button and, after the last dismiss, to the "Approved changes" heading; "Simulated A/B result is ready below." and "Recommended budget split is ready below." announced; first Tab on /stores is the visible skip link in en and ar, Enter then Tab lands inside main; Stores close returns focus to Shopify, sandbox connect returns focus to Custom and announces "Store connected. Products and the audit are below."
 
 ## Open pull requests
 - None.
 
 ## Needs Fathi
-0. GitHub Actions: RESOLVED. CI runs again since 2026-12-13 about 18:48 Muscat; job "verify" passed every step (npm ci, audit, typecheck, lint, test, build) on PRs #112 to #114 and on main 5d5c2f9. Thank you.
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
 2. Payments copy: landing says "Upgrade or cancel anytime" (landing.pricingSub) and "Local currency (OMR, AED, SAR) available at checkout" (landing.priceNote) in en, ar, ja while checkout does not exist.
 3. Payments: /api/checkout grants any paid plan for free ("simulated") when no billing key is set but the Supabase service role is set. Gate behind an explicit flag, never in production.
@@ -45,7 +37,7 @@
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-13 12:38. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-14 01:05. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
 12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
@@ -61,13 +53,16 @@
 22. Currency: the app has no workspace currency setting; dashboard, analytics and now Agents all format money as USD. Store currency is saved per store. Decide whether money should follow the connected store's currency (code change only, I can do it once you confirm which store wins when there are several).
 
 ## Next steps for the next run (in order)
-1. CI works again: wait for the GitHub "verify" check to be green on each PR before merging (this run merged right after the local checks; CI later passed on all of them). Keep running the local steps too.
+1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Keyboard pass part 2: focus order and RTL arrow keys on every app page with a real keyboard walk (Playwright Tab sequence) in en and ar; skip link to main content; return focus to the picker after closing the Stores credentials form.
-5. Agents approve and dismiss buttons, Creative A/B run and Campaigns budget allocator: check busy state and announcements like PR #112 and #113.
+4. Keyboard pass part 3: full Tab order walk with Playwright on every app page in en and ar (check visual order matches DOM order in RTL); arrow key support for the picker groups (store platform, agent autonomy, orchestration segment) or confirm Tab only is fine; Settings and Orchestration focus after their async actions.
+5. axe-core rerun on /dashboard and /analytics in en, ar, ja, both themes (last full run covered six other pages).
 6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-13 18:38)
+- Finished 19:02 Muscat. Main 5d5c2f9. Merged PR #111 (lint test children), #112 (inline busy), #113 (results announce), #114 (keyboard pass). All code only.
 
 ## Previous run (2026-12-13 12:38)
 - Finished 13:11 Muscat. Main e6cd04e. Merged PR #107 (chart theme), #108 (phone header), #109 (error text contrast), #110 (busy buttons). All code only.
