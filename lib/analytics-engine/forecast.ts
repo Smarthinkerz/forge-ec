@@ -59,3 +59,20 @@ export function cac(spend: number, newCustomers: number): number {
 export function ltvCacRatio(ltv: number, c: number): number {
   return c > 0 ? Math.round((ltv / c) * 100) / 100 : 0;
 }
+
+export interface ForecastChartPoint { date: string; actual: number | null; projected: number | null; }
+
+/**
+ * Split a forecast into an actual series (solid line) and a projected series
+ * (dashed line). The last actual point is repeated in the projected series so
+ * the dashed line starts where the solid one ends.
+ */
+export function splitForecast(points: ForecastPoint[]): ForecastChartPoint[] {
+  const lastActual = points.reduce((idx, p, i) => (p.projected ? idx : i), -1);
+  const hasProjection = points.some((p) => p.projected);
+  return points.map((p, i) => ({
+    date: p.date,
+    actual: p.projected ? null : p.roas,
+    projected: p.projected || (hasProjection && i === lastActual) ? p.roas : null,
+  }));
+}
