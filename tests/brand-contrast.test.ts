@@ -20,8 +20,8 @@ const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].so
 test("on-forge text meets 4.5:1 on forge and forge-bright in both themes", () => {
   const css = read("app/globals.css");
   const [dark, light] = css.split(".light {");
-  const on = channels(dark, "on-forge");
   for (const block of [dark, light]) {
+    const on = channels(block, "on-forge");
     assert.ok(ratio(on, channels(block, "forge")) >= 4.5);
     assert.ok(ratio(on, channels(block, "forge-bright")) >= 4.5);
   }
