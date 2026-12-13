@@ -2,14 +2,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
-import { Sidebar } from "@/components/app/Sidebar";
+import { Sidebar, MobileNav } from "@/components/app/Sidebar";
 import { Controls } from "@/components/app/Controls";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { getOrgContext, getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-const NAV_KEYS = ["nav.dashboard", "nav.stores", "nav.campaigns", "nav.creative", "nav.analytics", "nav.agents", "nav.orchestration", "nav.settings"];
+const NAV_KEYS = ["nav.dashboard", "nav.stores", "nav.campaigns", "nav.creative", "nav.analytics", "nav.agents", "nav.orchestration", "nav.settings", "app.navLabel"];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
@@ -48,6 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               )}
             </div>
           </header>
+          <MobileNav labels={labels} />
           {!isSupabaseConfigured() && (
             <div className="bg-forge/10 text-forge text-sm px-6 py-2 border-b border-forge/20">
               {t(locale, "app.demoBanner")}
