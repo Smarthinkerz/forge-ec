@@ -7,6 +7,7 @@ import { formatMoney, formatCompact, pct } from "@/lib/utils/format";
 import { t, codeLabel, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { TrendingUp, DollarSign, ShoppingCart, Target, Leaf } from "lucide-react";
 import { sustainabilityScore } from "@/lib/sustainability";
+import { revenueSpendSummary } from "@/lib/charts/summary";
 
 export const metadata = { title: "Dashboard · ForgeEC" };
 
@@ -69,7 +70,11 @@ export default async function DashboardPage() {
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cyan" /> {t(locale, "metric.spend")}</span>
           </div>
         </div>
-        <PerformanceChart data={series} />
+        <PerformanceChart
+          data={series}
+          summary={revenueSpendSummary(series, (k) => t(locale, k))}
+          labels={{ revenue: t(locale, "metric.revenue"), spend: t(locale, "metric.spend") }}
+        />
       </Card>
 
       <Card className="p-5">

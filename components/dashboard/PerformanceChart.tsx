@@ -3,9 +3,10 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import type { DayMetric } from "@/lib/demo";
 
-export function PerformanceChart({ data }: { data: DayMetric[] }) {
+export function PerformanceChart({ data, summary, labels }: { data: DayMetric[]; summary: string; labels: { revenue: string; spend: string } }) {
   return (
-    <div className="h-72 w-full">
+    <figure className="h-72 w-full">
+      <figcaption className="sr-only">{summary}</figcaption>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
           <defs>
@@ -25,10 +26,10 @@ export function PerformanceChart({ data }: { data: DayMetric[] }) {
             contentStyle={{ background: "rgb(18 22 32)", border: "1px solid rgb(38 44 58)", borderRadius: 12, fontSize: 12 }}
             labelStyle={{ color: "rgb(139 147 167)" }}
           />
-          <Area type="monotone" dataKey="revenue" stroke="rgb(255 107 44)" strokeWidth={2} fill="url(#rev)" name="Revenue" />
-          <Area type="monotone" dataKey="spend" stroke="rgb(56 189 248)" strokeWidth={2} fill="url(#spd)" name="Spend" />
+          <Area type="monotone" dataKey="revenue" stroke="rgb(255 107 44)" strokeWidth={2} fill="url(#rev)" name={labels.revenue} />
+          <Area type="monotone" dataKey="spend" stroke="rgb(56 189 248)" strokeWidth={2} fill="url(#spd)" name={labels.spend} />
         </AreaChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
   );
 }
