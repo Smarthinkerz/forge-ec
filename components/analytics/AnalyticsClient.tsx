@@ -9,6 +9,7 @@ import { codeLabel } from "@/lib/i18n";
 import { attribute, type Journey, type AttributionModel } from "@/lib/analytics-engine/attribution";
 import { splitForecast, type ForecastPoint } from "@/lib/analytics-engine/forecast";
 import { forecastSummary } from "@/lib/charts/summary";
+import { chartAxisTick, chartColors, chartTooltip } from "@/lib/charts/theme";
 import { insightText, type Insight } from "@/lib/analytics-engine/insights";
 import { formatMoney } from "@/lib/utils/format";
 import { ArrowUpRight, ArrowDownRight, ArrowRight, Minus } from "lucide-react";
@@ -83,13 +84,13 @@ export function AnalyticsClient({
           <figcaption className="sr-only">{forecastSummary(forecast, t)}</figcaption>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={forecastChart} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgb(255 255 255 / 0.06)" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "rgb(139 147 167)" }} tickFormatter={(d) => String(d).slice(5)} minTickGap={28} />
-              <YAxis tick={{ fontSize: 11, fill: "rgb(139 147 167)" }} tickFormatter={(v) => `${v}x`} />
-              <Tooltip contentStyle={{ background: "rgb(18 22 32)", border: "1px solid rgb(38 44 58)", borderRadius: 12, fontSize: 12 }} />
-              {firstProjected && <ReferenceLine x={firstProjected} stroke="rgb(255 107 44 / 0.5)" strokeDasharray="4 4" />}
-              <Line type="monotone" dataKey="actual" name={t("analytics.actual")} stroke="rgb(255 107 44)" strokeWidth={2} dot={false} connectNulls={false} />
-              <Line type="monotone" dataKey="projected" name={t("analytics.projected")} stroke="rgb(255 107 44)" strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} vertical={false} />
+              <XAxis dataKey="date" tick={chartAxisTick} tickFormatter={(d) => String(d).slice(5)} minTickGap={28} />
+              <YAxis tick={chartAxisTick} tickFormatter={(v) => `${v}x`} />
+              <Tooltip {...chartTooltip} />
+              {firstProjected && <ReferenceLine x={firstProjected} stroke={chartColors.marker} strokeDasharray="4 4" />}
+              <Line type="monotone" dataKey="actual" name={t("analytics.actual")} stroke={chartColors.roas} strokeWidth={2} dot={false} connectNulls={false} />
+              <Line type="monotone" dataKey="projected" name={t("analytics.projected")} stroke={chartColors.roas} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} />
             </LineChart>
           </ResponsiveContainer>
         </figure>
