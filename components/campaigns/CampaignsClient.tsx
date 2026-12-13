@@ -32,6 +32,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
   const localSeq = useRef(0);
   const [pauseError, setPauseError] = useState(false);
   const [pausing, startPause] = useTransition();
+  const [pausingId, setPausingId] = useState<string | null>(null);
   const [launchError, setLaunchError] = useState(false);
   const [draftError, setDraftError] = useState(false);
   const [drafting, startDraft] = useTransition();
@@ -67,17 +68,21 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
     setCampaigns((prev) => prev.map((c) => (c.externalId === id ? { ...c, paused, status: paused ? "paused" : "active" } : c)));
   }
   function togglePause(c: LiveCampaign) {
+    if (pausing) return;
     const next = !c.paused;
     setPauseError(false);
     // Unsaved sandbox launches only exist on this screen.
     if (!c.dbId) { applyPaused(c.externalId, next); return; }
     const dbId = c.dbId;
+    setPausingId(c.externalId);
     startPause(async () => {
       try {
         const r = await setCampaignPausedAction(dbId, next);
         if (r.ok) applyPaused(c.externalId, next); else setPauseError(true);
       } catch {
         setPauseError(true);
+      } finally {
+        setPausingId(null);
       }
     });
   }
@@ -153,7 +158,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}
                   </div>
                   {(c.status === "active" || c.status === "paused") && (
-                    <button onClick={() => togglePause(c)} disabled={pausing} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1 disabled:opacity-50">
+                    <button onClick={() => togglePause(c)} disabled={pausing} aria-busy={(pausing && pausingId === c.externalId) || undefined} aria-label={`${c.paused ? t("campaigns.resume") : t("campaigns.pause")}: ${c.draft.name}`} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1 disabled:opacity-50">
                       {c.paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />} {c.paused ? t("campaigns.resume") : t("campaigns.pause")}
                     </button>
                   )}
