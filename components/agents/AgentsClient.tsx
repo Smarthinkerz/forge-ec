@@ -63,7 +63,7 @@ export function AgentsClient() {
             </button>
           ))}
         </div>
-        <Button onClick={go}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />} {t("agents.runAgent")}</Button>
+        <Button onClick={go} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />} {t("agents.runAgent")}</Button>
         {failed && <p role="alert" className="mt-3 text-sm text-neg">{t("agents.runFailed")}</p>}
       </Card>
 

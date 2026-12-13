@@ -104,7 +104,7 @@ export function StoresClient() {
           </label>
           {error && <p className="mt-3 text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
           <div className="flex items-center gap-2 mt-4 flex-wrap">
-            <Button onClick={() => connect(selected, "live")} disabled={pending}>
+            <Button onClick={() => connect(selected, "live")} busy={pending}>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t("stores.connect")}
             </Button>
             <Button variant="ghost" onClick={() => connect(selected, "sandbox")} disabled={pending}>{t("stores.useSample")}</Button>
@@ -197,7 +197,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {s.hasCredentials && (
-                <Button variant="ghost" className="text-xs py-1.5" onClick={() => doResync(s.id)} disabled={busy === s.id}>
+                <Button variant="ghost" className="text-xs py-1.5" onClick={() => doResync(s.id)} busy={busy === s.id}>
                   {busy === s.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} {t("stores.resync")}
                 </Button>
               )}
@@ -284,7 +284,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
           <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t("creative.channel")} className="rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
             {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
-          <Button variant="ghost" onClick={optimize} className="text-xs py-1.5">
+          <Button variant="ghost" onClick={optimize} busy={pending} className="text-xs py-1.5">
             {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />} {t("stores.optimize")}
           </Button>
         </div>
