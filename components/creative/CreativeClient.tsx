@@ -190,7 +190,7 @@ function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }:
                 <p className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
                 <p className="text-xs text-dim mt-0.5">{t(`creative.formatName.${s.format}`)} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
               </div>
-              <Button variant="ghost" onClick={() => onArchive(s.id)} disabled={archivingId !== null} aria-label={`${t("creative.archive")}: ${s.headline}`}>
+              <Button variant="ghost" onClick={() => onArchive(s.id)} disabled={archivingId !== null} busy={archivingId === s.id} aria-label={`${t("creative.archive")}: ${s.headline}`}>
                 {archivingId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />} {t("creative.archive")}
               </Button>
             </li>
@@ -240,7 +240,7 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
       </div>
       {canSave && (
         <div className="mt-3">
-          <Button variant="ghost" onClick={onSave} disabled={saving || isSaved}>
+          <Button variant="ghost" onClick={onSave} disabled={isSaved} busy={saving}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
             {" "}{isSaved ? t("creative.savedBadge") : t("creative.save")}
           </Button>

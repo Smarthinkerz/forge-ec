@@ -26,7 +26,7 @@ test("every AI, launch, connect and resync button passes its running state as bu
     ["components/agents/AgentsClient.tsx", [/<Button onClick=\{go\} busy=\{pending\}>/]],
     ["components/funnel/OrchestrationClient.tsx", [/<Button onClick=\{run\} busy=\{pending\}>/, /<Button onClick=\{gen\} busy=\{pending\}>/]],
     ["components/campaigns/CampaignsClient.tsx", [/<Button onClick=\{doDraft\} busy=\{drafting\}>/, /<Button onClick=\{doLaunch\} busy=\{launching\}>/]],
-    ["components/stores/StoresClient.tsx", [/onClick=\{optimize\} busy=\{pending\}/, /connect\(selected, "live"\)\} busy=\{pending\}/, /doResync\(s\.id\)\} busy=\{busy === s\.id\}/]],
+    ["components/stores/StoresClient.tsx", [/onClick=\{optimize\} busy=\{pending\}/, /connect\(selected, "live"\)\} busy=\{pending\}/, /doResync\(s\.id\)\} disabled=\{busy !== null\} busy=\{busy === s\.id\}/]],
   ];
   for (const [f, res] of cases) {
     const src = readFileSync(f, "utf8");

@@ -156,6 +156,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
   const [rowError, setRowError] = useState<string | null>(null);
 
   async function doResync(id: string) {
+    if (busy) return;
     setBusy(id); setRowError(null);
     try {
       const out = await resyncStore(id);
@@ -168,6 +169,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
     }
   }
   async function doDelete(id: string) {
+    if (busy) return;
     setBusy(id); setRowError(null);
     try {
       const out = await deleteStore(id);
@@ -197,12 +199,12 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {s.hasCredentials && (
-                <Button variant="ghost" className="text-xs py-1.5" onClick={() => doResync(s.id)} busy={busy === s.id}>
+                <Button variant="ghost" className="text-xs py-1.5" onClick={() => doResync(s.id)} disabled={busy !== null} busy={busy === s.id} aria-label={`${t("stores.resync")}: ${s.name}`}>
                   {busy === s.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} {t("stores.resync")}
                 </Button>
               )}
-              <button onClick={() => doDelete(s.id)} disabled={busy === s.id} title={t("stores.remove")} className="rounded-lg p-1.5 text-dim hover:bg-surface-2 hover:text-neg">
-                <Trash2 className="h-4 w-4" />
+              <button onClick={() => doDelete(s.id)} disabled={busy !== null} aria-busy={busy === s.id || undefined} title={t("stores.remove")} aria-label={`${t("stores.remove")}: ${s.name}`} className="rounded-lg p-1.5 text-dim hover:bg-surface-2 hover:text-neg disabled:opacity-50">
+                {busy === s.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
