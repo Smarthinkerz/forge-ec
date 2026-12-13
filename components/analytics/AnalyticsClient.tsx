@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { codeLabel } from "@/lib/i18n";
 import { attribute, type Journey, type AttributionModel } from "@/lib/analytics-engine/attribution";
 import type { ForecastPoint } from "@/lib/analytics-engine/forecast";
+import { forecastSummary } from "@/lib/charts/summary";
 import { insightText, type Insight } from "@/lib/analytics-engine/insights";
 import { formatMoney } from "@/lib/utils/format";
 import { ArrowUpRight, ArrowDownRight, ArrowRight, Minus } from "lucide-react";
@@ -77,7 +78,8 @@ export function AnalyticsClient({
           <h2 className="font-medium flex items-center gap-2">{t("analytics.forecastTitle")} {sampleTag(real.forecast)}</h2>
           <span className="text-xs text-dim">{t("analytics.forecastLegend")}</span>
         </div>
-        <div className="h-64 w-full">
+        <figure className="h-64 w-full">
+          <figcaption className="sr-only">{forecastSummary(forecast, t)}</figcaption>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={forecast} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(255 255 255 / 0.06)" vertical={false} />
@@ -88,7 +90,7 @@ export function AnalyticsClient({
               <Line type="monotone" dataKey="roas" stroke="rgb(255 107 44)" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
-        </div>
+        </figure>
       </Card>
 
       <div className="grid lg:grid-cols-2 gap-5">
