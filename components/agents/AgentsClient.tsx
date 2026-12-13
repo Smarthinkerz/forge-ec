@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -43,6 +43,22 @@ export function AgentsClient() {
     });
   }
   const key = (a: DecidedAction) => `${a.type}:${a.campaignId}`;
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // The decided row disappears, so keyboard focus would fall back to the page
+  // start. Move it to the next row waiting for a decision, or to the applied
+  // list heading when none is left, and say what happened.
+  function decide(a: DecidedAction, decision: "approved" | "dismissed") {
+    if (decision === "approved") setApproved((p) => [...p, { ...a, decision: "applied" }]);
+    else setDismissed((p) => new Set(p).add(key(a)));
+    setAnnounce(t(decision === "approved" ? "a11y.approved" : "a11y.dismissed").replace("{name}", `${t(`action.${a.type}`)}, ${campaignLabel(t, a)}`));
+    requestAnimationFrame(() => {
+      const root = resultsRef.current;
+      const next = root?.querySelector<HTMLElement>("[data-decide]") 
+        ?? root?.querySelector<HTMLElement>("[data-results-heading]")
+        ?? root?.querySelector<HTMLElement>("[data-results-summary]");
+      next?.focus();
+    });
+  }
   const pendingProposed = run?.proposed.filter((a) => !dismissed.has(key(a)) && !approved.some((x) => key(x) === key(a))) ?? [];
 
   return (
@@ -72,8 +88,8 @@ export function AgentsClient() {
       </Card>
 
       {run && (
-        <>
-          <p className="text-sm text-dim">{summaryText(t, run)}</p>
+        <div ref={resultsRef} className="space-y-6">
+          <p data-results-summary tabIndex={-1} className="text-sm text-dim">{summaryText(t, run)}</p>
 
           {pendingProposed.length > 0 && (
             <Card className="p-5">
@@ -81,8 +97,8 @@ export function AgentsClient() {
               <div className="space-y-2">
                 {pendingProposed.map((a) => (
                   <ActionRow key={key(a)} a={a}
-                    onApprove={() => setApproved((p) => [...p, { ...a, decision: "applied" }])}
-                    onDismiss={() => setDismissed((p) => new Set(p).add(key(a)))} />
+                    onApprove={() => decide(a, "approved")}
+                    onDismiss={() => decide(a, "dismissed")} />
                 ))}
               </div>
             </Card>
@@ -90,7 +106,7 @@ export function AgentsClient() {
 
           {(run.applied.length > 0 || approved.length > 0) && (
             <Card className="p-5">
-              <h2 className="font-medium mb-3">{t("agents.applied")} {approved.length > 0 && <span className="text-dim text-sm">({run.applied.length} {t("agents.auto")} + {approved.length} {t("agents.approvedWord")})</span>}</h2>
+              <h2 data-results-heading tabIndex={-1} className="font-medium mb-3">{t("agents.applied")} {approved.length > 0 && <span className="text-dim text-sm">({run.applied.length} {t("agents.auto")} + {approved.length} {t("agents.approvedWord")})</span>}</h2>
               <div className="space-y-2">
                 {[...run.applied, ...approved].map((a, i) => <ActionRow key={`${key(a)}-${i}`} a={a} applied />)}
               </div>
@@ -99,13 +115,13 @@ export function AgentsClient() {
 
           {run.skipped.length > 0 && (
             <Card className="p-5">
-              <h2 className="font-medium mb-3">{t("agents.skipped")}</h2>
+              <h2 data-results-heading tabIndex={-1} className="font-medium mb-3">{t("agents.skipped")}</h2>
               <div className="space-y-2">
                 {run.skipped.map((a, i) => <ActionRow key={`${key(a)}-${i}`} a={a} />)}
               </div>
             </Card>
           )}
-        </>
+        </div>
       )}
     </div>
   );
@@ -116,6 +132,7 @@ function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; app
   const Icon = icons[a.type];
   const notes = notesText(t, a);
   const skip = skipText(t, a);
+  const rowName = `${t(`action.${a.type}`)}, ${campaignLabel(t, a)}`;
   return (
     <div className="rounded-xl border border-line p-3 flex items-start justify-between gap-3">
       <div className="flex items-start gap-3 min-w-0">
@@ -138,8 +155,8 @@ function ActionRow({ a, applied, onApprove, onDismiss }: { a: DecidedAction; app
       </div>
       {onApprove ? (
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={onApprove} title={t("agents.approve")} className="rounded-lg p-1.5 text-pos hover:bg-pos/10"><Check className="h-4 w-4" /></button>
-          <button onClick={onDismiss} title={t("agents.dismiss")} className="rounded-lg p-1.5 text-dim hover:bg-surface-2"><X className="h-4 w-4" /></button>
+          <button type="button" data-decide onClick={onApprove} title={t("agents.approve")} aria-label={`${t("agents.approve")}: ${rowName}`} className="rounded-lg p-1.5 text-pos hover:bg-pos/10"><Check className="h-4 w-4" /></button>
+          <button type="button" onClick={onDismiss} title={t("agents.dismiss")} aria-label={`${t("agents.dismiss")}: ${rowName}`} className="rounded-lg p-1.5 text-dim hover:bg-surface-2"><X className="h-4 w-4" /></button>
         </div>
       ) : applied ? <Check className="h-4 w-4 text-pos shrink-0" /> : null}
     </div>
