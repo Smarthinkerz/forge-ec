@@ -39,12 +39,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               {isSupabaseConfigured() ? (
                 <form action={signOut}>
                   <button type="submit" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-dim hover:text-ink hover:bg-surface-2 transition-colors">
-                    <LogOut className="h-4 w-4" />
+                    <LogOut aria-hidden="true" className="h-4 w-4" />
                     <span>{t(locale, "app.signOut")}</span>
                   </button>
                 </form>
               ) : (
-                <span className="h-8 w-8 rounded-full bg-surface-2 grid place-items-center text-xs text-dim">D</span>
+                <span aria-hidden="true" className="h-8 w-8 rounded-full bg-surface-2 grid place-items-center text-xs text-dim">D</span>
               )}
             </div>
           </header>
