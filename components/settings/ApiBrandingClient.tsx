@@ -51,7 +51,7 @@ function ApiKeys() {
       <p className="text-xs text-dim mb-3">{t("settings.apiKeyHelpPre")}<code className="text-ink">/api/v1</code>{t("settings.apiKeyHelpPost")}</p>
       <Button onClick={gen}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Key className="h-4 w-4" />} {t("settings.generateKey")}</Button>
 
-      {keyError && <p className="text-sm text-red-500 mb-3" role="alert">{keyError}</p>}
+      {keyError && <p className="text-sm text-neg mb-3" role="alert">{keyError}</p>}
       {fresh && (
         <div className="mt-3 rounded-xl border border-forge/30 bg-forge/5 p-3">
           <div className="text-xs text-dim mb-1">{t("settings.copyNow")}</div>

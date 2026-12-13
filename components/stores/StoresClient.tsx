@@ -289,7 +289,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
           </Button>
         </div>
       </div>
-      {failed && <p role="alert" className="mt-2 text-xs text-red-400">{t("creative.generateFailed")}</p>}
+      {failed && <p role="alert" className="mt-2 text-xs text-neg">{t("creative.generateFailed")}</p>}
       {copy && (
         <div className="mt-2 rounded-lg bg-surface-2 p-3 text-xs">
           {copy.sample ? (

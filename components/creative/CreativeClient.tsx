@@ -140,13 +140,13 @@ export function CreativeClient({
           )}
         </div>
         {sampleProducts && !productsFailed && <p className="mt-3 text-xs text-dim">{t("creative.sampleProducts")}</p>}
-        {productsFailed && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.productsFailed")}</p>}
-        {failed && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.generateFailed")}</p>}
+        {productsFailed && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.productsFailed")}</p>}
+        {failed && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.generateFailed")}</p>}
       </Card>
 
       {ab && <ABPanel ab={ab} />}
 
-      {saveError && <Card className="p-4"><p role="alert" className="text-sm text-red-400">{t(SAVE_ERROR_KEY[saveError])}</p></Card>}
+      {saveError && <Card className="p-4"><p role="alert" className="text-sm text-neg">{t(SAVE_ERROR_KEY[saveError])}</p></Card>}
 
       {creatives.length > 0 && (
         <div className="grid md:grid-cols-2 gap-5">
@@ -169,9 +169,9 @@ function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }:
     <Card className="p-5">
       <h2 className="font-medium flex items-center gap-2"><Bookmark className="h-4 w-4 text-forge" /> {t("creative.savedTitle")}</h2>
       <p className="text-xs text-dim mt-1">{t("creative.savedNote")}</p>
-      {archiveError && <p role="alert" className="mt-3 text-sm text-red-400">{t(archiveError)}</p>}
+      {archiveError && <p role="alert" className="mt-3 text-sm text-neg">{t(archiveError)}</p>}
       {loadFailed ? (
-        <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.loadFailed")}</p>
+        <p role="alert" className="mt-3 text-sm text-neg">{t("creative.loadFailed")}</p>
       ) : saved.length === 0 ? (
         <p className="mt-3 text-sm text-dim">{t("creative.savedEmpty")}</p>
       ) : (

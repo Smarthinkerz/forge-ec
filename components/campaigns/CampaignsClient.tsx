@@ -101,7 +101,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
           </select>
           <Button onClick={doDraft}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
         </div>
-        {draftError && <p role="alert" className="mt-3 text-sm text-red-400">{t("creative.generateFailed")}</p>}
+        {draftError && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.generateFailed")}</p>}
 
         {draft && (
           <div className="mt-4 rounded-xl border border-forge/30 bg-forge/5 p-4">
@@ -125,14 +125,14 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
               </div>
             </div>
             {launchError && (
-              <p role="alert" className="mt-3 text-sm text-red-400">{t("campaigns.launchRejected")}</p>
+              <p role="alert" className="mt-3 text-sm text-neg">{t("campaigns.launchRejected")}</p>
             )}
           </div>
         )}
       </Card>
 
       {loadFailed && (
-        <Card className="p-5"><p role="alert" className="text-sm text-red-400">{t("campaigns.loadFailed")}</p></Card>
+        <Card className="p-5"><p role="alert" className="text-sm text-neg">{t("campaigns.loadFailed")}</p></Card>
       )}
 
       {pool.currency && <BudgetAllocator key={pool.items.map((i) => i.id).join(",")} pool={pool} />}
@@ -141,7 +141,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
       {campaigns.length > 0 && (
         <Card className="p-5">
           <h2 className="font-medium mb-4">{t("campaigns.launched")}</h2>
-          {pauseError && <p role="alert" className="mb-3 text-sm text-red-400">{t("campaigns.pauseFailed")}</p>}
+          {pauseError && <p role="alert" className="mb-3 text-sm text-neg">{t("campaigns.pauseFailed")}</p>}
           <div className="space-y-3">
             {campaigns.map((c) => (
               <div key={c.externalId} className="rounded-xl border border-line p-4">

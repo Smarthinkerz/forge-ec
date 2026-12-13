@@ -69,7 +69,7 @@ function FlowsPanel() {
         </label>
         <Button onClick={run}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Workflow className="h-4 w-4" />} {t("orch.simulateFlow")}</Button>
       </div>
-      {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("orch.actionFailed")}</p>}
+      {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("orch.actionFailed")}</p>}
 
       {result && (
         <div>
@@ -171,7 +171,7 @@ function LandingPanel() {
         </label>
         <Button onClick={gen}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
       </div>
-      {failed && <p role="alert" className="mb-4 text-sm text-red-400">{t("creative.generateFailed")}</p>}
+      {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("creative.generateFailed")}</p>}
       {result && (
         <div className="space-y-3">
           {result.sample
