@@ -67,7 +67,7 @@ function FlowsPanel() {
             {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         </label>
-        <Button onClick={run}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Workflow className="h-4 w-4" />} {t("orch.simulateFlow")}</Button>
+        <Button onClick={run} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Workflow className="h-4 w-4" />} {t("orch.simulateFlow")}</Button>
       </div>
       {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("orch.actionFailed")}</p>}
 
@@ -169,7 +169,7 @@ function LandingPanel() {
             {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{AD_LANGUAGE_LABEL[l]}</option>)}
           </select>
         </label>
-        <Button onClick={gen}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
+        <Button onClick={gen} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("orch.generate")}</Button>
       </div>
       {failed && <p role="alert" className="mb-4 text-sm text-neg">{t("creative.generateFailed")}</p>}
       {result && (

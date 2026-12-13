@@ -99,7 +99,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
             className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
-          <Button onClick={doDraft}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
+          <Button onClick={doDraft} busy={drafting}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
         </div>
         {draftError && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.generateFailed")}</p>}
 
@@ -121,7 +121,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
                     onChange={(e) => { setLaunchError(false); setDraft({ ...draft, budgetDaily: Number(e.target.value) }); }}
                     className="ms-2 w-20 rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm tnum outline-none" />
                 </label>
-                <Button onClick={doLaunch}>{launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />} {t("campaigns.launchSandbox")}</Button>
+                <Button onClick={doLaunch} busy={launching}>{launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />} {t("campaigns.launchSandbox")}</Button>
               </div>
             </div>
             {launchError && (

@@ -134,7 +134,7 @@ export function CreativeClient({
               {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{LANGUAGE_LABEL[l]}</option>)}
             </select>
           </label>
-          <Button onClick={generate}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("creative.generate")}</Button>
+          <Button onClick={generate} busy={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("creative.generate")}</Button>
           {creatives.length >= 2 && (
             <Button variant="ghost" onClick={runTest}><FlaskConical className="h-4 w-4" /> {t("creative.runAb")}</Button>
           )}
