@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-3xl font-semibold leading-snug tracking-tight">
             {t(locale, "auth.quote1")}<span className="text-forge">{t(locale, "auth.quote2")}</span>
           </p>
-          <p className="text-sm text-dim mt-5">{t(locale, "marketing.tagline")}</p>
+          <p className="text-sm text-ink/80 mt-5">{t(locale, "marketing.tagline")}</p>
         </blockquote>
       </div>
     </main>

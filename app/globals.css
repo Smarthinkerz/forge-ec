@@ -29,11 +29,17 @@
   --border: 226 230 236;
   --text: 22 26 34;
   --text-dim: 91 100 114;
-  --forge: 234 88 12;
-  --forge-bright: 249 115 22;
-  --cyan: 2 132 199;
-  --green: 5 150 105;
-  --red: 220 38 38;
+  /* Darker orange in light mode: the dark theme orange was 3.3 to 3.6:1 as text
+     on these light surfaces. This is 6.5:1 or more on bg, surface and surface-2,
+     and 5.8:1 on the forge/10 and forge/12 tints. */
+  --forge: 154 52 18;
+  --forge-bright: 194 65 12;
+  /* On the darker light theme orange, white text is 5.2:1 or more. */
+  --on-forge: 255 255 255;
+  /* Status colors darkened for text on light surfaces and their 15 to 20% tints. */
+  --cyan: 7 89 133;
+  --green: 6 95 70;
+  --red: 153 27 27;
 }
 
 * { border-color: rgb(var(--border)); }
