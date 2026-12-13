@@ -9,6 +9,12 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "a11y.creativeReady": "New creative is ready below.",
+  "a11y.agentReady": "Agent run finished. The results are below.",
+  "a11y.draftReady": "Campaign draft is ready below.",
+  "a11y.launchDone": "Campaign launched in the sandbox. It is listed below.",
+  "a11y.flowReady": "Flow simulation is ready below.",
+  "a11y.landingReady": "Landing page variants are ready below.",
   "campaigns.draftSampleBadge": "Sample",
   "campaigns.draftSampleNote": "No AI provider is connected, so this draft was not written from your brief. The name and budget are placeholders; edit them before you launch. Add an AI provider key (Anthropic, OpenAI or Gemini) to draft from your brief.",
   "orch.landingSampleBadge": "Sample",
@@ -523,6 +529,12 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "a11y.creativeReady": "الإعلان الجديد جاهز في الأسفل.",
+  "a11y.agentReady": "اكتمل تشغيل الوكيل. النتائج في الأسفل.",
+  "a11y.draftReady": "مسودة الحملة جاهزة في الأسفل.",
+  "a11y.launchDone": "أُطلقت الحملة في بيئة الاختبار. تجدها في القائمة أدناه.",
+  "a11y.flowReady": "محاكاة المسار جاهزة في الأسفل.",
+  "a11y.landingReady": "نسخ صفحة الهبوط جاهزة في الأسفل.",
   "campaigns.draftSampleBadge": "نموذج",
   "campaigns.draftSampleNote": "لا يوجد مزود ذكاء اصطناعي متصل، لذلك لم تتم كتابة هذه المسودة من وصفك. الاسم والميزانية مؤقتان؛ عدّلهما قبل الإطلاق. أضف مفتاح مزود ذكاء اصطناعي (Anthropic أو OpenAI أو Gemini) لإنشاء مسودة من وصفك.",
   "orch.landingSampleBadge": "نموذج",
@@ -1037,6 +1049,12 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "a11y.creativeReady": "新しいクリエイティブを下に表示しました。",
+  "a11y.agentReady": "エージェントの実行が完了しました。結果は下にあります。",
+  "a11y.draftReady": "キャンペーンの下書きを下に表示しました。",
+  "a11y.launchDone": "キャンペーンをサンドボックスで開始しました。下の一覧にあります。",
+  "a11y.flowReady": "フローのシミュレーション結果を下に表示しました。",
+  "a11y.landingReady": "ランディングページの案を下に表示しました。",
   "campaigns.draftSampleBadge": "サンプル",
   "campaigns.draftSampleNote": "AIプロバイダーが接続されていないため、この下書きはブリーフから作成されていません。名前と予算は仮の値です。配信前に編集してください。ブリーフから下書きを作成するには、AIプロバイダーのキー（Anthropic、OpenAI、Gemini）を追加してください。",
   "orch.landingSampleBadge": "サンプル",

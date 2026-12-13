@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { isolate } from "@/lib/utils/format";
 import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
@@ -48,16 +49,19 @@ export function CreativeClient({
   const [creatives, setCreatives] = useState<GenCreative[]>([]);
   const [ab, setAb] = useState<ABResult | null>(null);
   const [failed, setFailed] = useState(false);
+  const [announce, setAnnounce] = useState("");
 
   function generate() {
     const p = products[pi] ?? products[0];
     if (!p) return;
     setFailed(false);
+    setAnnounce("");
     start(async () => {
       try {
         const c = await generateCreativeAction({ productTitle: p.title, productDescription: p.description, price: p.price, channel, format, language });
         setCreatives((prev) => [c, ...prev].slice(0, 4));
         setAb(null);
+        setAnnounce(t("a11y.creativeReady"));
       } catch {
         setFailed(true);
       }
@@ -142,6 +146,7 @@ export function CreativeClient({
         {sampleProducts && !productsFailed && <p className="mt-3 text-xs text-dim">{t("creative.sampleProducts")}</p>}
         {productsFailed && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.productsFailed")}</p>}
         {failed && <p role="alert" className="mt-3 text-sm text-neg">{t("creative.generateFailed")}</p>}
+        <LiveStatus message={announce} />
       </Card>
 
       {ab && <ABPanel ab={ab} />}
