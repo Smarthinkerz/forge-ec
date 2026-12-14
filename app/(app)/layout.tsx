@@ -55,9 +55,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </header>
           <MobileNav labels={labels} />
           {!isSupabaseConfigured() && (
-            <div className="bg-forge/10 text-forge text-sm px-4 sm:px-6 py-2 border-b border-forge/20">
+            // A named landmark, so screen reader users moving by region do not skip it.
+            <aside aria-label={t(locale, "app.demoWorkspace")} className="bg-forge/10 text-forge text-sm px-4 sm:px-6 py-2 border-b border-forge/20">
               {t(locale, "app.demoBanner")}
-            </div>
+            </aside>
           )}
           <main id="main" tabIndex={-1} className="p-6">{children}</main>
         </div>
