@@ -1,31 +1,26 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-14 18:38 Muscat (UTC+4)
-- State: RUNNING
-
 ## Last run
-- Started: 2026-12-14 12:38 Muscat (UTC+4)
-- Finished: 2026-12-14 13:00 Muscat (UTC+4)
+- Started: 2026-12-14 18:38 Muscat (UTC+4)
+- Finished: 2026-12-14 19:05 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 0b76ec8 (merge of PR #120). GitHub "verify" green on PR #119, PR #120 and on main 0b76ec8; locally on main 0b76ec8: npm ci ok, typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 605/605, build green.
-- Main at start: ea79eba. Locally on main: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning, billing area, Needs Fathi 8), tests 596/596, build green.
+- Main at end of run: 1222832 (merge of PR #122). GitHub "verify" green on PR #121, PR #122 and on main 1222832; locally on that tree: npm ci ok, typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 612/612, build green.
+- Main at start: 0b76ec8. Locally: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning), tests 605/605, build green.
 
 ## Audited
 - No open PRs, issues or comments from Fathi on GitHub since the last run.
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Reduced motion: no prefers-reduced-motion handling in the app CSS; every app page slid in and html used smooth scrolling regardless. Recharts 3.8 charts already follow the setting (isAnimationActive "auto").
-- Reflow: Playwright on the production build, /, /login, /forgot-password and all eight app pages at 320px width and at 200 percent zoom, en and ar: no horizontal overflow.
-- Keyboard pass part 4: full Tab walk on all those pages, en and ar, desktop and phone width: no focus on hidden or off screen elements, no traps, same number of stops in en and ar.
-- Found: every busy button was disabled while running, and a disabled button gives up keyboard focus, so pressing Enter on Draft with AI, Launch, Generate creative, Generate key and similar sent focus to the page start (measured: focus on BODY). Launch and store removal also removed the focused button; the Creative Save button became disabled after saving.
+- Japanese pass (next step 4): Playwright on the production build, all 11 pages (/, /login, /forgot-password and the eight app pages) at 320px and 1280px in ja, then again in en and ar. Found: /orchestration in ja scrolled sideways by 20px at 320px (the landing page product select sized itself to the longest Japanese product name and the grid track grew to fit). Tab walk: no focus on hidden or off screen elements, same number of Tab stops in en, ar and ja on every page. No clipped buttons or badges.
+- Screen reader names (next step 5): every aria-label, title and alt on all 11 pages is translated in ar and ja; every chart sits in a named region; no control without a name.
+- Found: browser tab titles were English in ar and ja on every page (for example "Dashboard · ForgeEC"). Visible English left in ar and ja is plan names and features (Needs Fathi 7) and brand or platform names (Shopify, Google, ROAS).
 
 ## Fixed and merged (code only, no schema, payments, env or deploy change; no outbound requests in tests)
-1. PR #119 agent/20261214-reduced-motion (b67c97b). With reduced motion: no page slide in, no smooth scroll; spinners kept as the only busy sign. 3 tests.
-2. PR #120 agent/20261214-busy-keeps-focus (0b76ec8). Button busy state uses aria-disabled and aria-busy, stays focusable and ignores clicks (also blocks a second form submit from Enter); new done state for Creative "Saved"; Campaigns pause keeps focus; after Launch focus moves to the Launched campaigns heading; after removing a store focus moves to the Saved stores heading. 6 new tests, 2 test files updated. Suite 602/602.
+1. PR #121 agent/20261214-ja-narrow-reflow (1171bd7). Every select (billing excluded) capped to its container, labels around selects can shrink, responsive grids start from one shrinkable column. 3 new tests, 1 test regex relaxed.
+2. PR #122 agent/20261214-translated-titles (1222832). Tab titles for all auth and app pages and the site title follow the interface language through lib/i18n/meta.ts; English titles unchanged; checkout pages untouched. 4 new tests.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start, demo mode), Playwright: with reduced motion the fade up animation is none and opacity 1, scroll behavior auto. Focus stays on Draft, Launch, Generate creative and Generate key during and after the action; after Launch focus is on the Launched campaigns heading and the next Tab reaches its Pause button; Enter pressed twice during Launch still created exactly one campaign.
+- Local production build (next start, demo mode): after PR #121 all 66 page, width and language combinations have no horizontal overflow; after PR #122 titles checked in en, ar and ja for /, /login, /forgot-password, /reset-password, /dashboard, /creative, /settings.
 
 ## Open pull requests
 - None.
@@ -60,10 +55,13 @@
 1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Japanese pass: repeat the 320px reflow and Tab walk in ja (only en and ar were walked this run); check long Japanese strings in buttons and badges do not clip.
-5. Screen reader names: check every icon only control and every chart region has a name in ar and ja (axe covers presence, not translation).
-6. Auth: once Supabase is restored, test reset, change password (Enter twice while busy should submit once), other session revoke and the local Sign out end to end.
+4. Interactive states in ja and ar at 320px: run Draft with AI, Launch, Generate creative, Simulate flow, Connect store (demo) and Generate key, then recheck overflow and focus on the result panels (this run checked pages as loaded).
+5. Light theme pass at 320px in all three languages (this run used the dark default).
+6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-14 12:38)
+- Finished 13:00 Muscat. Main 0b76ec8. Merged PR #119 (reduced motion), #120 (busy keeps focus). All code only.
 
 ## Previous run (2026-12-14 06:38)
 - Finished 07:20 Muscat. Main ea79eba. Merged PR #117 (settings busy and announce), #118 (demo banner landmark). All code only.
