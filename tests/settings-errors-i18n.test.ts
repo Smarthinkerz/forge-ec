@@ -38,7 +38,7 @@ test("uncoded or unknown failures fall back to the text, then the generic messag
 test("the settings screen translates errors and the helper stays client safe", () => {
   const client = readFileSync(new URL("../components/settings/ApiBrandingClient.tsx", import.meta.url), "utf8");
   assert.match(client, /setKeyError\(r\.error \? settingsErrorText\(t, r\) : null\)/);
-  assert.match(client, /setStatus\(r\.error \? settingsErrorText\(t, r\)/);
+  assert.match(client, /if \(r\.error\) setError\(settingsErrorText\(t, r\)\);/);
   const helper = readFileSync(new URL("../lib/settings/errors.ts", import.meta.url), "utf8");
   assert.doesNotMatch(helper, /^import /m);
 });

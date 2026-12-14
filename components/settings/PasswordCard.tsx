@@ -17,7 +17,7 @@ export function PasswordCard() {
 
   return (
     <Card className="p-5">
-      <h2 className="font-medium flex items-center gap-2 mb-1"><Lock className="h-4 w-4 text-forge" /> {t("settings.passwordTitle")}</h2>
+      <h2 className="font-medium flex items-center gap-2 mb-1"><Lock aria-hidden="true" className="h-4 w-4 text-forge" /> {t("settings.passwordTitle")}</h2>
       <p className="text-xs text-dim mb-3">{t("settings.passwordSub")}</p>
       <form ref={formRef} action={formAction} className="space-y-3 max-w-sm">
         <label className="block text-xs text-dim">{t("settings.currentPassword")}
@@ -31,7 +31,7 @@ export function PasswordCard() {
         </label>
         {state?.error && <p role="alert" className="text-neg text-xs">{isAuthErrorCode(state.code) ? t(`auth.err.${state.code}`) : t("settings.actionFailed")}</p>}
         {state?.saved && <p role="status" className="text-pos text-xs">{t(state.othersKept ? "settings.passwordSavedOthersKept" : "settings.passwordSaved")}</p>}
-        <Button type="submit" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("auth.savePassword")}</Button>
+        <Button type="submit" busy={pending}>{pending ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : null} {t("auth.savePassword")}</Button>
       </form>
       <OtherSessions />
     </Card>
@@ -43,11 +43,11 @@ function OtherSessions() {
   const [state, formAction, pending] = useActionState(signOutOthersAction, undefined);
   return (
     <form action={formAction} className="mt-6 pt-5 border-t border-line max-w-sm space-y-2">
-      <h3 className="text-sm font-medium flex items-center gap-2"><MonitorSmartphone className="h-4 w-4 text-forge" /> {t("settings.sessionsTitle")}</h3>
+      <h3 className="text-sm font-medium flex items-center gap-2"><MonitorSmartphone aria-hidden="true" className="h-4 w-4 text-forge" /> {t("settings.sessionsTitle")}</h3>
       <p className="text-xs text-dim">{t("settings.sessionsSub")}</p>
       {state?.code && <p role="alert" className="text-neg text-xs">{t(`settings.sessionsErr.${state.code}`)}</p>}
       {state?.ok && <p role="status" className="text-pos text-xs">{t("settings.sessionsDone")}</p>}
-      <Button type="submit" variant="ghost" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t("settings.sessionsButton")}</Button>
+      <Button type="submit" variant="ghost" busy={pending}>{pending ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : null} {t("settings.sessionsButton")}</Button>
     </form>
   );
 }
