@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/i18n/meta";
 import { cookies } from "next/headers";
 import { ResetForm } from "./ResetForm";
 import { AuthShell } from "../AuthShell";
@@ -5,7 +6,7 @@ import { getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 
-export const metadata = { title: "Choose a new password · ForgeEC" };
+export const generateMetadata = () => pageMetadata("meta.newPassword");
 export const dynamic = "force-dynamic";
 
 export default async function ResetPasswordPage() {

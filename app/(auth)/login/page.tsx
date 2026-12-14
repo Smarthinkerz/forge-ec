@@ -1,8 +1,9 @@
+import { pageMetadata } from "@/lib/i18n/meta";
 import { cookies } from "next/headers";
 import { AuthForm } from "./AuthForm";
 import { LangSwitch } from "@/components/marketing/LangSwitch";
 import { t, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
-export const metadata = { title: "Sign in · ForgeEC" };
+export const generateMetadata = () => pageMetadata("landing.signIn");
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ checkEmail?: string; plan?: string; confirm?: string }> }) {
   const { checkEmail, plan, confirm } = await searchParams;
   const jar = await cookies();

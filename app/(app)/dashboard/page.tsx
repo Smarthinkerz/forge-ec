@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/i18n/meta";
 import { cookies } from "next/headers";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -9,7 +10,7 @@ import { TrendingUp, DollarSign, ShoppingCart, Target, Leaf } from "lucide-react
 import { sustainabilityScore } from "@/lib/sustainability";
 import { revenueSpendSummary } from "@/lib/charts/summary";
 
-export const metadata = { title: "Dashboard · ForgeEC" };
+export const generateMetadata = () => pageMetadata("nav.dashboard");
 
 function Kpi({ icon: Icon, label, value, delta, vsPrev }: { icon: React.ElementType; label: string; value: string; delta: number | null; vsPrev: string }) {
   return (
