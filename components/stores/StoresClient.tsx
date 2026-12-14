@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { LiveStatus } from "@/components/ui/LiveStatus";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -178,6 +178,9 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
   const t = useT();
   const [busy, setBusy] = useState<string | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
+  // Removing a store takes its focused button away; focus moves to the list
+  // heading instead of the page start.
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   async function doResync(id: string) {
     if (busy) return;
@@ -203,12 +206,13 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
     } finally {
       setBusy(null);
       onChange();
+      headingRef.current?.focus();
     }
   }
 
   return (
     <Card className="p-5">
-      <h2 className="font-medium mb-4">{t("stores.savedStores")}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="font-medium mb-4">{t("stores.savedStores")}</h2>
       {rowError && <p role="alert" className="mb-3 text-sm text-neg">{rowError}</p>}
       <div className="space-y-2">
         {saved.map((s) => (
@@ -227,7 +231,7 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
                   {busy === s.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} {t("stores.resync")}
                 </Button>
               )}
-              <button onClick={() => doDelete(s.id)} disabled={busy !== null} aria-busy={busy === s.id || undefined} title={t("stores.remove")} aria-label={`${t("stores.remove")}: ${s.name}`} className="rounded-lg p-1.5 text-dim hover:bg-surface-2 hover:text-neg disabled:opacity-50">
+              <button onClick={() => doDelete(s.id)} disabled={busy !== null && busy !== s.id} aria-disabled={busy !== null || undefined} aria-busy={busy === s.id || undefined} title={t("stores.remove")} aria-label={`${t("stores.remove")}: ${s.name}`} className="rounded-lg p-1.5 text-dim hover:bg-surface-2 hover:text-neg disabled:opacity-50">
                 {busy === s.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>

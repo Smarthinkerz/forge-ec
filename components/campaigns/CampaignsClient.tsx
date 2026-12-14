@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -39,6 +39,13 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
   const [drafting, startDraft] = useTransition();
   const [launching, startLaunch] = useTransition();
   const [announce, setAnnounce] = useState("");
+  const launchedRef = useRef<HTMLHeadingElement>(null);
+  const [focusLaunched, setFocusLaunched] = useState(false);
+  useEffect(() => {
+    if (!focusLaunched) return;
+    launchedRef.current?.focus();
+    setFocusLaunched(false);
+  }, [focusLaunched]);
 
   function doDraft() {
     setDraft(null);
@@ -63,6 +70,9 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
         setCampaigns((prev) => [view, ...prev]);
         setDraft(null);
         setAnnounce(t("a11y.launchDone"));
+        // The Launch button goes away with the draft; keep keyboard focus on
+        // the list that now holds the new campaign.
+        setFocusLaunched(true);
       } catch {
         // Invalid draft (for example a budget of 0): keep it so the user can fix it.
         setLaunchError(true);
@@ -151,7 +161,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
       {/* Launched campaigns */}
       {campaigns.length > 0 && (
         <Card className="p-5">
-          <h2 className="font-medium mb-4">{t("campaigns.launched")}</h2>
+          <h2 ref={launchedRef} tabIndex={-1} className="font-medium mb-4">{t("campaigns.launched")}</h2>
           {pauseError && <p role="alert" className="mb-3 text-sm text-neg">{t("campaigns.pauseFailed")}</p>}
           <div className="space-y-3">
             {campaigns.map((c) => (
@@ -164,7 +174,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}
                   </div>
                   {(c.status === "active" || c.status === "paused") && (
-                    <button onClick={() => togglePause(c)} disabled={pausing} aria-busy={(pausing && pausingId === c.externalId) || undefined} aria-label={`${c.paused ? t("campaigns.resume") : t("campaigns.pause")}: ${c.draft.name}`} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1 disabled:opacity-50">
+                    <button onClick={() => togglePause(c)} disabled={pausing && pausingId !== c.externalId} aria-disabled={pausing || undefined} aria-busy={(pausing && pausingId === c.externalId) || undefined} aria-label={`${c.paused ? t("campaigns.resume") : t("campaigns.pause")}: ${c.draft.name}`} className="text-xs text-dim hover:text-ink inline-flex items-center gap-1 disabled:opacity-50">
                       {c.paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />} {c.paused ? t("campaigns.resume") : t("campaigns.pause")}
                     </button>
                   )}
