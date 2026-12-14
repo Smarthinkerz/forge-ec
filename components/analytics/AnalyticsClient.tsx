@@ -96,12 +96,12 @@ export function AnalyticsClient({
         </figure>
       </Card>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <h2 className="font-medium flex items-center gap-2">{t("analytics.attribution")} {sampleTag(real.attribution)}</h2>
             <select value={model} onChange={(e) => setModel(e.target.value as AttributionModel)} aria-label={t("analytics.attribution")}
-              className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-1.5 outline-none">
+              className="max-w-full rounded-lg bg-surface-2 border border-line text-sm px-3 py-1.5 outline-none">
               {MODEL_IDS.map((m) => <option key={m} value={m}>{t(`analytics.model.${m}`)}</option>)}
             </select>
           </div>

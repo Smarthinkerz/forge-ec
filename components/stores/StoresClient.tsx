@@ -107,7 +107,7 @@ export function StoresClient() {
             <h2 className="font-medium flex items-center gap-2"><KeyRound className="h-4 w-4 text-forge" /> {t("stores.enterCreds")}</h2>
             <button type="button" onClick={closeForm} aria-label={t("stores.closeForm")} title={t("stores.closeForm")} className="text-dim hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
           </div>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {fields.map((f) => (
               <label key={f.key} className="text-xs text-dim block">
                 {f.label}
@@ -311,7 +311,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="tnum text-sm">{formatMoney(product.price, currency)}</span>
-          <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t("creative.channel")} className="rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
+          <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t("creative.channel")} className="max-w-full rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
             {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
           <Button variant="ghost" onClick={optimize} busy={pending} className="text-xs py-1.5">
