@@ -45,6 +45,16 @@
 * { border-color: rgb(var(--border)); }
 
 html { scroll-behavior: smooth; }
+
+/* People who ask their system for less motion get no page slide in and no
+   smooth scrolling (the skip link and landing anchors jump straight there).
+   Content shows in its final state at once. Charts follow the same setting
+   through Recharts. Busy spinners keep turning: they are the only sign that
+   an action is still running and they stay small and in place. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fade-up { animation: none; opacity: 1; transform: none; }
+}
 body {
   background: rgb(var(--bg));
   color: rgb(var(--text));
