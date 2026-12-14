@@ -1,31 +1,27 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-14 06:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-14 00:38 Muscat (UTC+4)
-- Finished: 2026-12-14 01:03 Muscat (UTC+4)
+- Started: 2026-12-14 06:38 Muscat (UTC+4)
+- Finished: 2026-12-14 07:20 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 711ecaf (merge of PR #116). GitHub Actions job "verify" green on PR #115, PR #116 and on main e285dca; every step also passed locally on each branch and on main 711ecaf (tests 590/590, build green).
+- Main at end of run: ea79eba (merge of PR #118). GitHub Actions job "verify" green on PR #117, PR #118 and on main ea79eba; locally on main ea79eba: npm ci ok, typecheck clean, lint 0 errors (1 warning, billing area, Needs Fathi 8), tests 596/596, build green.
 
 ## Audited
 - No open PRs, issues or comments from Fathi on GitHub since the last run.
-- Main 5d5c2f9 at start: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning, billing area, item 8), tests 584/584, build green.
-- Found: Agents approve and dismiss icon buttons were all named just "Approve" or "Dismiss"; deciding removed the focused row so keyboard focus fell back to the page start, with no announcement.
-- Found: the simulated A/B test (Creative) and the budget split (Campaigns) appeared with no screen reader announcement.
-- Found: no skip link on app pages (keyboard users Tab through 8 sidebar links and the header every page); closing the Stores credentials form or connecting a store dropped focus to the page start; a connected store was not announced.
+- Main 711ecaf at start: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning), tests 590/590, build green.
+- axe-core (wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice) on /dashboard and /analytics in en, ar, ja, dark and light, desktop and phone width; plus /, /login, /forgot-password and every other app page. Only finding: the demo mode banner sat outside every landmark on all app pages. No horizontal scroll at 390px.
+- Keyboard pass part 3: the picker groups (store platform, agent autonomy, orchestration segment, landing language) are toggle buttons with aria-pressed, so Tab only is the correct pattern; no arrow keys needed. Orchestration async results already announce (PR #113).
+- Found in Settings: Generate key, Save branding, Change password and Sign out other sessions did not pass busy (Generate key stayed clickable while running, so a double click could create two keys); the new key was not announced; the branding result region mounted only with content (often not read); "Copied" showed even when the browser refused to copy (plain http has no clipboard API).
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
 
 ## Fixed and merged
-1. PR #115 agent/20261214-decide-announce (e285dca). Per row names on approve and dismiss, "Approved: ..." or "Dismissed: ..." announced, focus moves to the next pending row, then the results heading, then the summary. A/B and budget split announce. en, ar, ja. 3 tests.
-2. PR #116 agent/20261214-skip-link (711ecaf). Skip link to main content as the first Tab stop on app pages; Stores form close and connect return focus to the platform button; connected store announced. en, ar, ja. 3 tests.
+1. PR #117 agent/20261214-settings-busy-announce (f12ac8e). Busy state on all four Settings buttons, new key announced (a11y.keyReady, en, ar, ja), mounted branding status with errors as alerts, Copied only after a successful clipboard write. 5 tests.
+2. PR #118 agent/20261214-demo-banner-landmark (ea79eba). Demo banner is a named aside. axe now 0 violations on all eight app pages in en and ar, both themes. 1 test.
 - All code only, no schema, payments, env or deploy change. No outbound requests in tests.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start, demo mode), Playwright: approve button names ("Approve: Scale up, Google campaigns"), status "Approved: Scale up, Google campaigns.", focus moved to the next approve button and, after the last dismiss, to the "Approved changes" heading; "Simulated A/B result is ready below." and "Recommended budget split is ready below." announced; first Tab on /stores is the visible skip link in en and ar, Enter then Tab lands inside main; Stores close returns focus to Shopify, sandbox connect returns focus to Custom and announces "Store connected. Products and the audit are below."
+- Local production build (next start, demo mode), Playwright: Generate key disabled while running, status region read "New API key is ready below. Copy it now, it is shown only once."; Copy without clipboard permission stays "Copy API key"; Save branding result appears in the status region; axe clean as above.
 
 ## Open pull requests
 - None.
@@ -60,10 +56,13 @@
 1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Keyboard pass part 3: full Tab order walk with Playwright on every app page in en and ar (check visual order matches DOM order in RTL); arrow key support for the picker groups (store platform, agent autonomy, orchestration segment) or confirm Tab only is fine; Settings and Orchestration focus after their async actions.
-5. axe-core rerun on /dashboard and /analytics in en, ar, ja, both themes (last full run covered six other pages).
+4. Keyboard pass part 4: full Tab order walk with Playwright on every app page in en and ar (visual order matches DOM order in RTL); focus after Settings password change and after the Campaigns archive action.
+5. Reduced motion: check animate-fade-up and spinners respect prefers-reduced-motion; 200 percent zoom and 320px width reflow on every app page.
 6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-14 00:38)
+- Finished 01:03 Muscat. Main 711ecaf. Merged PR #115 (decide announce), #116 (skip link). All code only.
 
 ## Previous run (2026-12-13 18:38)
 - Finished 19:02 Muscat. Main 5d5c2f9. Merged PR #111 (lint test children), #112 (inline busy), #113 (results announce), #114 (keyboard pass). All code only.
