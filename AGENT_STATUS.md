@@ -1,34 +1,29 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-14 12:38 Muscat (UTC+4)
-- State: IN PROGRESS
-
 ## Last run
-- Started: 2026-12-14 06:38 Muscat (UTC+4)
-- Finished: 2026-12-14 07:20 Muscat (UTC+4)
-- State: FINISHED
-- Main at end of run: ea79eba (merge of PR #118). GitHub Actions job "verify" green on PR #117, PR #118 and on main ea79eba; locally on main ea79eba: npm ci ok, typecheck clean, lint 0 errors (1 warning, billing area, Needs Fathi 8), tests 596/596, build green.
+- Started: 2026-12-14 12:38 Muscat (UTC+4)
+- Finished: 2026-12-14 13:10 Muscat (UTC+4)
+- State: FINISHED (merges of PR #119 and #120 waiting on the GitHub "verify" check; see Open pull requests)
+- Main at start: ea79eba. Locally on main: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning, billing area, Needs Fathi 8), tests 596/596, build green.
 
 ## Audited
 - No open PRs, issues or comments from Fathi on GitHub since the last run.
-- Main 711ecaf at start: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning), tests 590/590, build green.
-- axe-core (wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice) on /dashboard and /analytics in en, ar, ja, dark and light, desktop and phone width; plus /, /login, /forgot-password and every other app page. Only finding: the demo mode banner sat outside every landmark on all app pages. No horizontal scroll at 390px.
-- Keyboard pass part 3: the picker groups (store platform, agent autonomy, orchestration segment, landing language) are toggle buttons with aria-pressed, so Tab only is the correct pattern; no arrow keys needed. Orchestration async results already announce (PR #113).
-- Found in Settings: Generate key, Save branding, Change password and Sign out other sessions did not pass busy (Generate key stayed clickable while running, so a double click could create two keys); the new key was not announced; the branding result region mounted only with content (often not read); "Copied" showed even when the browser refused to copy (plain http has no clipboard API).
 - Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Reduced motion: no prefers-reduced-motion handling in the app CSS; every app page slid in and html used smooth scrolling regardless. Recharts 3.8 charts already follow the setting (isAnimationActive "auto").
+- Reflow: Playwright on the production build, /, /login, /forgot-password and all eight app pages at 320px width and at 200 percent zoom, en and ar: no horizontal overflow.
+- Keyboard pass part 4: full Tab walk on all those pages, en and ar, desktop and phone width: no focus on hidden or off screen elements, no traps, same number of stops in en and ar.
+- Found: every busy button was disabled while running, and a disabled button gives up keyboard focus, so pressing Enter on Draft with AI, Launch, Generate creative, Generate key and similar sent focus to the page start (measured: focus on BODY). Launch and store removal also removed the focused button; the Creative Save button became disabled after saving.
 
-## Fixed and merged
-1. PR #117 agent/20261214-settings-busy-announce (f12ac8e). Busy state on all four Settings buttons, new key announced (a11y.keyReady, en, ar, ja), mounted branding status with errors as alerts, Copied only after a successful clipboard write. 5 tests.
-2. PR #118 agent/20261214-demo-banner-landmark (ea79eba). Demo banner is a named aside. axe now 0 violations on all eight app pages in en and ar, both themes. 1 test.
-- All code only, no schema, payments, env or deploy change. No outbound requests in tests.
+## Fixed (code only, no schema, payments, env or deploy change; no outbound requests in tests)
+1. PR #119 agent/20261214-reduced-motion. With reduced motion: no page slide in, no smooth scroll; spinners kept as the only busy sign. 3 tests.
+2. PR #120 agent/20261214-busy-keeps-focus. Button busy state uses aria-disabled and aria-busy, stays focusable and ignores clicks (also blocks a second form submit from Enter); new done state for Creative "Saved"; Campaigns pause keeps focus; after Launch focus moves to the Launched campaigns heading; after removing a store focus moves to the Saved stores heading. 6 new tests, 2 test files updated. Suite 602/602.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build (next start, demo mode), Playwright: Generate key disabled while running, status region read "New API key is ready below. Copy it now, it is shown only once."; Copy without clipboard permission stays "Copy API key"; Save branding result appears in the status region; axe clean as above.
+- Local production build (next start, demo mode), Playwright: with reduced motion the fade up animation is none and opacity 1, scroll behavior auto. Focus stays on Draft, Launch, Generate creative and Generate key during and after the action; after Launch focus is on the Launched campaigns heading and the next Tab reaches its Pause button; Enter pressed twice during Launch still created exactly one campaign.
 
 ## Open pull requests
-- None.
+- #119 and #120: local checks all green; merging once the GitHub "verify" check passes (this line is replaced after merge).
 
 ## Needs Fathi
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
@@ -57,13 +52,16 @@
 22. Currency: the app has no workspace currency setting; dashboard, analytics and now Agents all format money as USD. Store currency is saved per store. Decide whether money should follow the connected store's currency (code change only, I can do it once you confirm which store wins when there are several).
 
 ## Next steps for the next run (in order)
-1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
+1. If #119 or #120 is still open, check its "verify" result and merge it (code only).
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Keyboard pass part 4: full Tab order walk with Playwright on every app page in en and ar (visual order matches DOM order in RTL); focus after Settings password change and after the Campaigns archive action.
-5. Reduced motion: check animate-fade-up and spinners respect prefers-reduced-motion; 200 percent zoom and 320px width reflow on every app page.
-6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
+4. Japanese pass: repeat the 320px reflow and Tab walk in ja (only en and ar were walked this run); check long Japanese strings in buttons and badges do not clip.
+5. Screen reader names: check every icon only control and every chart region has a name in ar and ja (axe covers presence, not translation).
+6. Auth: once Supabase is restored, test reset, change password (Enter twice while busy should submit once), other session revoke and the local Sign out end to end.
 7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-14 06:38)
+- Finished 07:20 Muscat. Main ea79eba. Merged PR #117 (settings busy and announce), #118 (demo banner landmark). All code only.
 
 ## Previous run (2026-12-14 00:38)
 - Finished 01:03 Muscat. Main 711ecaf. Merged PR #115 (decide announce), #116 (skip link). All code only.
