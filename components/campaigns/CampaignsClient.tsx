@@ -127,8 +127,8 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
         {draft && (
           <div className="mt-4 rounded-xl border border-forge/30 bg-forge/5 p-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <div className="font-medium flex items-center gap-2">
+              <div className="min-w-0 max-w-full">
+                <div className="font-medium flex flex-wrap items-center gap-2">
                   <input dir="auto" value={draft.name} maxLength={120} aria-label={t("campaigns.draftName")}
                     onChange={(e) => { setLaunchError(false); setDraft({ ...draft, name: e.target.value }); }}
                     className="min-w-0 w-56 max-w-full rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm font-medium outline-none focus:border-forge" />
