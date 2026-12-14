@@ -31,6 +31,15 @@ export function wrap(text: string, max: number, maxLines: number): string[] {
   return lines.slice(0, maxLines);
 }
 
+/**
+ * Accessible name of the banner: the same words the image shows, so screen
+ * reader users hear the ad (an SVG with role img and no title has no name).
+ */
+export function bannerLabel(copy: CreativeCopy, productTitle: string, price?: string): string {
+  return [copy.headline, [productTitle, price].filter(Boolean).join(" "), copy.cta]
+    .map((part) => part.trim()).filter(Boolean).join(". ");
+}
+
 export function bannerSVG(opts: {
   brand: BrandProfile; copy: CreativeCopy; productTitle: string; price?: string; w?: number; h?: number;
   /** Right to left layout for Arabic copy. */
@@ -46,6 +55,7 @@ export function bannerSVG(opts: {
   const x = opts.rtl ? w - 44 : 44;
   const ctaX = opts.rtl ? w - 244 : 44;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" direction="${opts.rtl ? "rtl" : "ltr"}"${opts.rtl ? ` xml:lang="ar"` : ""}>
+  <title>${esc(bannerLabel(copy, productTitle, price))}</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="${brand.primaryColor}"/>
