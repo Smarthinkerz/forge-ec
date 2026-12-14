@@ -1,10 +1,11 @@
+import { pageMetadata } from "@/lib/i18n/meta";
 import { AnalyticsClient, AnalyticsLoadError } from "@/components/analytics/AnalyticsClient";
 import { getForecastSeries, getChannelPeriods, getJourneys } from "@/lib/analytics-engine/source";
 import { forecastROAS, predictLTV, ltvInputs, cac, ltvCacRatio } from "@/lib/analytics-engine/forecast";
 import { generateInsights } from "@/lib/analytics-engine/insights";
 import { getGA4Summary } from "@/lib/analytics-engine/ga4";
 
-export const metadata = { title: "Analytics · ForgeEC" };
+export const generateMetadata = () => pageMetadata("nav.analytics");
 
 export default async function AnalyticsPage() {
   const [seriesS, periodsS, journeysS, ga4] = await Promise.all([

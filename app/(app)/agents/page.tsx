@@ -1,5 +1,6 @@
+import { pageMetadata } from "@/lib/i18n/meta";
 import { AgentsClient } from "@/components/agents/AgentsClient";
-export const metadata = { title: "Agents · ForgeEC" };
+export const generateMetadata = () => pageMetadata("nav.agents");
 export default function AgentsPage() {
   return <AgentsClient />;
 }

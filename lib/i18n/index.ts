@@ -9,6 +9,9 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "meta.resetPassword": "Reset password",
+  "meta.newPassword": "Choose a new password",
+  "meta.creative": "Creative Studio",
   "stores.closeForm": "Close",
   "settings.copyKey": "Copy API key",
   "settings.keyCopied": "Copied",
@@ -539,6 +542,9 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "meta.resetPassword": "إعادة تعيين كلمة المرور",
+  "meta.newPassword": "اختيار كلمة مرور جديدة",
+  "meta.creative": "استوديو الإبداع",
   "stores.closeForm": "إغلاق",
   "settings.copyKey": "نسخ مفتاح API",
   "settings.keyCopied": "تم النسخ",
@@ -1069,6 +1075,9 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "meta.resetPassword": "パスワードの再設定",
+  "meta.newPassword": "新しいパスワードの設定",
+  "meta.creative": "クリエイティブスタジオ",
   "stores.closeForm": "閉じる",
   "settings.copyKey": "APIキーをコピー",
   "settings.keyCopied": "コピーしました",

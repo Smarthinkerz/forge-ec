@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
-import { dir, isLocale, DEFAULT_LOCALE } from "@/lib/i18n";
+import { dir, t, isLocale, DEFAULT_LOCALE } from "@/lib/i18n";
+import { requestLocale } from "@/lib/i18n/server";
+import { siteTitle } from "@/lib/i18n/meta";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jb" });
 
-export const metadata: Metadata = {
-  title: "ForgeEC: The autonomous growth OS for global commerce",
+// The tab title follows the viewer's language; pages override it with their own.
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await requestLocale();
+  return { ...baseMetadata, title: siteTitle(t(locale, "marketing.tagline")) };
+}
+
+const baseMetadata: Metadata = {
   description:
     "ForgeEC is an AI powered ecommerce growth operating system: campaign planning across ad channels, creative generation, attribution and agent driven budget recommendations. Built for global commerce, privacy first.",
   openGraph: { title: "ForgeEC", description: "The autonomous growth OS for global commerce.", type: "website" },
