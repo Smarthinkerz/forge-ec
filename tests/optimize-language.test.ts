@@ -41,7 +41,7 @@ test("the optimize action passes the request language", () => {
 test("the product row channel select is labeled and translated", () => {
   const src = readFileSync("components/stores/StoresClient.tsx", "utf8");
   assert.doesNotMatch(src, /<option key=\{c\} value=\{c\}>\{c\}<\/option>/);
-  assert.match(src, /aria-label=\{t\("creative\.channel"\)\} className="rounded-lg bg-surface-2 border border-line text-xs/);
+  assert.match(src, /aria-label=\{t\("creative\.channel"\)\} className="(max-w-full )?rounded-lg bg-surface-2 border border-line text-xs/);
   assert.equal(codeLabel((k) => t("ar", k), "channel", "google"), "جوجل");
 });
 

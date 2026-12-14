@@ -125,7 +125,7 @@ function Branding({ initial }: { initial: BrandingState }) {
       <h2 className="font-medium flex items-center gap-2 mb-3"><Palette aria-hidden="true" className="h-4 w-4 text-forge" /> {t("settings.whiteLabel")}</h2>
       {initial.unavailable && <p role="alert" className="text-sm text-neg mb-3">{t("settings.brandingLoadFailed")}</p>}
       {initial.sample && <p className="text-xs text-dim mb-3">{t("settings.sampleBrand")}</p>}
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-3">
           <label className="block text-xs text-dim">{t("settings.brandName")}
             <input value={name} onChange={(e) => setName(e.target.value)} className="block mt-1 w-full rounded-lg bg-surface-2 border border-line px-3 py-2 text-sm outline-none" />

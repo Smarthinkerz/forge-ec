@@ -30,7 +30,7 @@ export function OrchestrationClient() {
         <p className="text-dim text-sm mt-1">{t("orch.subtitle")}</p>
       </div>
       <FlowsPanel />
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <PersonalizationPanel />
         <LandingPanel />
       </div>
@@ -60,13 +60,13 @@ function FlowsPanel() {
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-3 text-sm font-medium"><Workflow className="h-4 w-4 text-forge" /> {t("orch.lifecycleFlows")}</div>
       <div className="flex flex-wrap items-end gap-3 mb-4">
-        <label className="text-xs text-dim">{t("orch.flow")}
-          <select value={flowId} onChange={(e) => setFlowId(e.target.value)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+        <label className="min-w-0 max-w-full text-xs text-dim">{t("orch.flow")}
+          <select value={flowId} onChange={(e) => setFlowId(e.target.value)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {FLOW_TEMPLATES.map((f) => <option key={f.id} value={f.id}>{t(`orch.flowName.${f.id}`)}</option>)}
           </select>
         </label>
-        <label className="text-xs text-dim">{t("orch.provider")}
-          <select value={provider} onChange={(e) => setProvider(e.target.value as MessagingProvider)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+        <label className="min-w-0 max-w-full text-xs text-dim">{t("orch.provider")}
+          <select value={provider} onChange={(e) => setProvider(e.target.value as MessagingProvider)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         </label>
@@ -165,13 +165,13 @@ function LandingPanel() {
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-3 text-sm font-medium"><Layout className="h-4 w-4 text-forge" /> {t("orch.landingTitle")}</div>
       <div className="flex flex-wrap items-end gap-3 mb-4">
-        <label className="text-xs text-dim">{t("creative.product")}
-          <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+        <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.product")}
+          <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {PRODUCTS.map((p, i) => <option key={p.title} value={i}>{p.title}</option>)}
           </select>
         </label>
-        <label className="text-xs text-dim">{t("creative.language")}
-          <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+        <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.language")}
+          <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{AD_LANGUAGE_LABEL[l]}</option>)}
           </select>
         </label>
