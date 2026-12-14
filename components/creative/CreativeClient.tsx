@@ -265,25 +265,27 @@ function ABPanel({ ab }: { ab: ABResult }) {
         <Badge tone={ab.confidence === "high" ? "active" : ab.confidence === "medium" ? "draft" : "paused"}>{t(`conf.${ab.confidence}`)} {t("creative.confidence")}</Badge>
       </div>
       <p className="text-xs text-dim mb-3">{t("creative.abSimNote")}</p>
-      <table className="w-full text-sm mb-4">
-        <thead><tr className="text-dim text-left border-b border-line">
-          <th className="font-medium py-2">{t("creative.variant")}</th><th className="font-medium py-2 text-right">{t("metric.impr")}</th>
-          <th className="font-medium py-2 text-right">{t("metric.clicks")}</th><th className="font-medium py-2 text-right">{t("metric.conv")}</th>
-          <th className="font-medium py-2 text-right">{t("creative.ctr")}</th><th className="font-medium py-2 text-right">{t("creative.cvr")}</th>
+      <div role="region" aria-label={t("creative.abResults")} tabIndex={0} className="mb-4 max-w-full overflow-x-auto rounded-lg">
+      <table className="w-full text-sm whitespace-nowrap">
+        <thead><tr className="text-dim text-start border-b border-line">
+          <th className="font-medium py-2 pe-3">{t("creative.variant")}</th><th className="font-medium py-2 ps-3 text-end">{t("metric.impr")}</th>
+          <th className="font-medium py-2 ps-3 text-end">{t("metric.clicks")}</th><th className="font-medium py-2 ps-3 text-end">{t("metric.conv")}</th>
+          <th className="font-medium py-2 ps-3 text-end">{t("creative.ctr")}</th><th className="font-medium py-2 ps-3 text-end">{t("creative.cvr")}</th>
         </tr></thead>
         <tbody>
           {ab.variants.map((v) => (
             <tr key={v.id} className={`border-b border-line/60 last:border-0 ${v.id === ab.winnerId ? "text-pos" : ""}`}>
-              <td className="py-2">{v.label}{v.id === ab.winnerId ? ` · ${t("creative.winner")}` : ""}</td>
-              <td className="py-2 text-right tnum">{v.impressions.toLocaleString()}</td>
-              <td className="py-2 text-right tnum">{v.clicks.toLocaleString()}</td>
-              <td className="py-2 text-right tnum">{v.conversions.toLocaleString()}</td>
-              <td className="py-2 text-right tnum">{(v.ctr * 100).toFixed(2)}%</td>
-              <td className="py-2 text-right tnum">{(v.cvr * 100).toFixed(2)}%</td>
+              <td className="py-2 pe-3">{v.label}{v.id === ab.winnerId ? ` · ${t("creative.winner")}` : ""}</td>
+              <td className="py-2 ps-3 text-end tnum">{v.impressions.toLocaleString()}</td>
+              <td className="py-2 ps-3 text-end tnum">{v.clicks.toLocaleString()}</td>
+              <td className="py-2 ps-3 text-end tnum">{v.conversions.toLocaleString()}</td>
+              <td className="py-2 ps-3 text-end tnum">{(v.ctr * 100).toFixed(2)}%</td>
+              <td className="py-2 ps-3 text-end tnum">{(v.cvr * 100).toFixed(2)}%</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
       <p className="text-sm"><span className="text-forge font-medium">+{ab.liftPct}% {t("creative.lift")}</span> <span className="text-dim">{t(ab.recommendationKey)}</span></p>
     </Card>
   );
