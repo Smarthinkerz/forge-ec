@@ -2,8 +2,9 @@
 
 ## Last run
 - Started: 2026-12-14 12:38 Muscat (UTC+4)
-- Finished: 2026-12-14 13:10 Muscat (UTC+4)
-- State: FINISHED (merges of PR #119 and #120 waiting on the GitHub "verify" check; see Open pull requests)
+- Finished: 2026-12-14 13:00 Muscat (UTC+4)
+- State: FINISHED
+- Main at end of run: 0b76ec8 (merge of PR #120). GitHub "verify" green on PR #119, PR #120 and on main 0b76ec8; locally on main 0b76ec8: npm ci ok, typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 605/605, build green.
 - Main at start: ea79eba. Locally on main: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning, billing area, Needs Fathi 8), tests 596/596, build green.
 
 ## Audited
@@ -14,16 +15,16 @@
 - Keyboard pass part 4: full Tab walk on all those pages, en and ar, desktop and phone width: no focus on hidden or off screen elements, no traps, same number of stops in en and ar.
 - Found: every busy button was disabled while running, and a disabled button gives up keyboard focus, so pressing Enter on Draft with AI, Launch, Generate creative, Generate key and similar sent focus to the page start (measured: focus on BODY). Launch and store removal also removed the focused button; the Creative Save button became disabled after saving.
 
-## Fixed (code only, no schema, payments, env or deploy change; no outbound requests in tests)
-1. PR #119 agent/20261214-reduced-motion. With reduced motion: no page slide in, no smooth scroll; spinners kept as the only busy sign. 3 tests.
-2. PR #120 agent/20261214-busy-keeps-focus. Button busy state uses aria-disabled and aria-busy, stays focusable and ignores clicks (also blocks a second form submit from Enter); new done state for Creative "Saved"; Campaigns pause keeps focus; after Launch focus moves to the Launched campaigns heading; after removing a store focus moves to the Saved stores heading. 6 new tests, 2 test files updated. Suite 602/602.
+## Fixed and merged (code only, no schema, payments, env or deploy change; no outbound requests in tests)
+1. PR #119 agent/20261214-reduced-motion (b67c97b). With reduced motion: no page slide in, no smooth scroll; spinners kept as the only busy sign. 3 tests.
+2. PR #120 agent/20261214-busy-keeps-focus (0b76ec8). Button busy state uses aria-disabled and aria-busy, stays focusable and ignores clicks (also blocks a second form submit from Enter); new done state for Creative "Saved"; Campaigns pause keeps focus; after Launch focus moves to the Launched campaigns heading; after removing a store focus moves to the Saved stores heading. 6 new tests, 2 test files updated. Suite 602/602.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
 - Local production build (next start, demo mode), Playwright: with reduced motion the fade up animation is none and opacity 1, scroll behavior auto. Focus stays on Draft, Launch, Generate creative and Generate key during and after the action; after Launch focus is on the Launched campaigns heading and the next Tab reaches its Pause button; Enter pressed twice during Launch still created exactly one campaign.
 
 ## Open pull requests
-- #119 and #120: local checks all green; merging once the GitHub "verify" check passes (this line is replaced after merge).
+- None.
 
 ## Needs Fathi
 1. Payments: Stripe and Tap checkout are not implemented (lib/billing/providers/index.ts throws when STRIPE_SECRET_KEY or TAP_SECRET_KEY is set). Paid upgrades cannot work in production.
@@ -52,7 +53,7 @@
 22. Currency: the app has no workspace currency setting; dashboard, analytics and now Agents all format money as USD. Store currency is saved per store. Decide whether money should follow the connected store's currency (code change only, I can do it once you confirm which store wins when there are several).
 
 ## Next steps for the next run (in order)
-1. If #119 or #120 is still open, check its "verify" result and merge it (code only).
+1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
 2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
 4. Japanese pass: repeat the 320px reflow and Tab walk in ja (only en and ar were walked this run); check long Japanese strings in buttons and badges do not clip.
