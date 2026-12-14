@@ -8,9 +8,10 @@ import { Button } from "../components/ui/Button";
 // AI and launch buttons stayed clickable while their work ran, so a double
 // click sent a second AI request or launched (and saved) the campaign twice.
 
-test("a busy button is disabled and announced as busy", () => {
+test("a busy button is unavailable and announced as busy but keeps focus", () => {
   const html = renderToStaticMarkup(Button({ busy: true, children: "Go" }));
-  assert.match(html, /disabled=""/);
+  assert.doesNotMatch(html, /disabled=""/, "a disabled button would drop keyboard focus");
+  assert.match(html, /aria-disabled="true"/);
   assert.match(html, /aria-busy="true"/);
 });
 

@@ -20,7 +20,7 @@ test("Button without aria-label renders no aria-label", () => {
 
 test("creative save and archive show busy state", () => {
   const src = readFileSync("components/creative/CreativeClient.tsx", "utf8");
-  assert.match(src, /onClick=\{onSave\} disabled=\{isSaved\} busy=\{saving\}/);
+  assert.match(src, /onClick=\{onSave\} done=\{isSaved\} busy=\{saving\}/);
   assert.match(src, /disabled=\{archivingId !== null\} busy=\{archivingId === s\.id\}/);
 });
 
@@ -36,7 +36,7 @@ test("store row actions lock every row while one runs and name the store", () =>
   const src = readFileSync("components/stores/StoresClient.tsx", "utf8");
   assert.match(src, /async function doResync\(id: string\) \{\n    if \(busy\) return;/);
   assert.match(src, /async function doDelete\(id: string\) \{\n    if \(busy\) return;/);
-  assert.match(src, /onClick=\{\(\) => doDelete\(s\.id\)\} disabled=\{busy !== null\} aria-busy=\{busy === s\.id \|\| undefined\}/);
+  assert.match(src, /onClick=\{\(\) => doDelete\(s\.id\)\} disabled=\{busy !== null && busy !== s\.id\} aria-disabled=\{busy !== null \|\| undefined\} aria-busy=\{busy === s\.id \|\| undefined\}/);
   assert.match(src, /aria-label=\{`\$\{t\("stores\.remove"\)\}: \$\{s\.name\}`\}/);
   assert.match(src, /aria-label=\{`\$\{t\("stores\.resync"\)\}: \$\{s\.name\}`\}/);
 });

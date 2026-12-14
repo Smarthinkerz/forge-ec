@@ -246,7 +246,7 @@ function CreativeCard({ c, canSave, saving, isSaved, onSave }: {
       </div>
       {canSave && (
         <div className="mt-3">
-          <Button variant="ghost" onClick={onSave} disabled={isSaved} busy={saving}>
+          <Button variant="ghost" onClick={onSave} done={isSaved} busy={saving}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
             {" "}{isSaved ? t("creative.savedBadge") : t("creative.save")}
           </Button>
