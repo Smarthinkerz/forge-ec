@@ -119,23 +119,23 @@ export function CreativeClient({
 
       <Card className="p-5">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs text-dim">{t("creative.product")}
-            <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+          <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.product")}
+            <select value={pi} onChange={(e) => setPi(Number(e.target.value))} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
               {products.map((p, i) => <option key={`${i}-${p.title}`} value={i}>{isolate(p.title)}{p.price ? ` · ${p.price}` : ""}</option>)}
             </select>
           </label>
-          <label className="text-xs text-dim">{t("creative.channel")}
-            <select value={channel} onChange={(e) => setChannel(e.target.value)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+          <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.channel")}
+            <select value={channel} onChange={(e) => setChannel(e.target.value)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
               {CHANNELS.map((c) => <option key={c} value={c}>{t(`creative.channelName.${c}`)}</option>)}
             </select>
           </label>
-          <label className="text-xs text-dim">{t("creative.format")}
-            <select value={format} onChange={(e) => setFormat(e.target.value as CreativeFormat)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+          <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.format")}
+            <select value={format} onChange={(e) => setFormat(e.target.value as CreativeFormat)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
               {FORMATS.map((f) => <option key={f} value={f}>{t(`creative.formatName.${f}`)}</option>)}
             </select>
           </label>
-          <label className="text-xs text-dim">{t("creative.language")}
-            <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+          <label className="min-w-0 max-w-full text-xs text-dim">{t("creative.language")}
+            <select value={language} onChange={(e) => setLanguage(e.target.value as AdLanguage)} className="max-w-full block mt-1 rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
               {AD_LANGUAGES.map((l) => <option key={l} value={l} lang={l}>{LANGUAGE_LABEL[l]}</option>)}
             </select>
           </label>
@@ -155,7 +155,7 @@ export function CreativeClient({
       {saveError && <Card className="p-4"><p role="alert" className="text-sm text-neg">{t(SAVE_ERROR_KEY[saveError])}</p></Card>}
 
       {creatives.length > 0 && (
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {creatives.map((c) => (
             <CreativeCard key={c.id} c={c} canSave={canSave} saving={savingId === c.id} isSaved={!!savedIds[c.id]} onSave={() => save(c)} />
           ))}

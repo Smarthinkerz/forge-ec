@@ -116,7 +116,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
           className="w-full rounded-xl bg-surface-2 border border-line p-3 text-sm outline-none focus:border-forge mb-3" />
         <div className="flex items-center gap-2 flex-wrap">
           <select value={channel} onChange={(e) => setChannel(e.target.value as AdChannel)} aria-label={t("creative.channel")}
-            className="rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
+            className="max-w-full rounded-lg bg-surface-2 border border-line text-sm px-3 py-2 outline-none">
             {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}
           </select>
           <Button onClick={doDraft} busy={drafting}>{drafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} {t("campaigns.draftWithAi")}</Button>
@@ -137,7 +137,7 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
                 {draft.sample && <p className="text-xs text-dim mt-1">{t("campaigns.draftSampleNote")}</p>}
               </div>
               <div className="flex items-center gap-3">
-                <label className="text-xs text-dim">{t("campaigns.dailyBudget")}
+                <label className="min-w-0 max-w-full text-xs text-dim">{t("campaigns.dailyBudget")}
                   <input type="number" value={draft.budgetDaily} min={1}
                     onChange={(e) => { setLaunchError(false); setDraft({ ...draft, budgetDaily: Number(e.target.value) }); }}
                     className="ms-2 w-20 rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm tnum outline-none" />
@@ -224,7 +224,7 @@ function BudgetAllocator({ pool }: { pool: AllocationPool }) {
       <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
         <div className="flex items-center gap-2 text-sm font-medium"><TrendingUp className="h-4 w-4 text-forge" /> {t("campaigns.smartBudget")}</div>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-dim">{t("campaigns.totalDaily")}
+          <label className="min-w-0 max-w-full text-xs text-dim">{t("campaigns.totalDaily")}
             <input type="number" value={total} min={0} onChange={(e) => setTotal(Number(e.target.value))}
               className="ms-2 w-24 rounded-lg bg-surface-2 border border-line px-2 py-1 text-sm tnum outline-none" />
           </label>

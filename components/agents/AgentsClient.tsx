@@ -73,7 +73,7 @@ export function AgentsClient() {
       </div>
 
       <Card className="p-5">
-        <div className="grid sm:grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           {LEVELS.map((l) => (
             <button key={l.id} onClick={() => setLevel(l.id)} aria-pressed={level === l.id}
               className={`text-left rounded-xl border p-3 transition-colors ${level === l.id ? "border-forge bg-forge/5" : "border-line hover:bg-surface-2"}`}>

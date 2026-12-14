@@ -68,7 +68,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <section id="features" className="px-6 py-20 bg-surface/40 border-y border-line">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-12 text-center">{t(locale, "landing.featuresTitle")}</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => (
               <Card key={f.titleKey} className="p-6">
                 <f.icon className="h-6 w-6 text-forge mb-4" />
@@ -86,7 +86,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-3">{t(locale, "landing.pricingTitle")}</h2>
             <p className="text-dim">{t(locale, "landing.pricingSub")}</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
             {PLANS.map((plan) => {
               const popular = plan.id === "growth";
               const isEnterprise = plan.priceUSD === null;
