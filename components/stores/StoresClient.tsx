@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useTransition } from "react";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { LiveStatus } from "@/components/ui/LiveStatus";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -151,8 +152,8 @@ export function StoresClient() {
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="h-5 w-5 text-pos" />
                 <div>
-                  <div className="font-medium capitalize flex items-center gap-2">
-                    {result.store.name}
+                  <div className="font-medium flex flex-wrap items-center gap-2">
+                    <bdi className={`min-w-0 break-words ${result.mode === "sandbox" ? "capitalize" : ""}`}>{result.store.name}</bdi>
                     <Badge tone={result.mode === "live" ? "active" : "default"}>{result.mode === "live" ? t("stores.liveBadge") : t("stores.sandboxBadge")}</Badge>
                   </div>
                   <div className="text-xs text-dim">{result.store.domain} · {result.products.length} {t("stores.productsSynced")}</div>
@@ -216,13 +217,13 @@ function SavedStores({ saved, onChange, onResult }: { saved: SavedStore[]; onCha
       {rowError && <p role="alert" className="mb-3 text-sm text-neg">{rowError}</p>}
       <div className="space-y-2">
         {saved.map((s) => (
-          <div key={s.id} className="flex items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
-            <div className="min-w-0">
-              <div className="text-sm font-medium truncate flex items-center gap-2">
-                <bdi className="truncate">{s.name}</bdi> <span className="text-xs text-dim">{platformLabel(t, s.platform)}</span>
+          <div key={s.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
+            <div className="min-w-0 flex-1 basis-52">
+              <div className="text-sm font-medium flex items-center gap-2">
+                <bdi className="truncate">{s.name}</bdi> <span className="shrink-0 text-xs text-dim">{platformLabel(t, s.platform)}</span>
               </div>
               <div className="text-xs text-dim">
-                {t("stores.lastSynced")}: {s.lastSyncedAt ? new Date(s.lastSyncedAt).toLocaleString() : t("stores.never")}
+                {t("stores.lastSynced")}: {s.lastSyncedAt ? <LocalTime iso={s.lastSyncedAt} time /> : t("stores.never")}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -328,7 +329,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
           <div dir="auto" className="text-sm font-medium truncate">{product.title}</div>
           <div dir="auto" className="text-xs text-dim truncate">{product.description}</div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="tnum text-sm">{formatMoney(product.price, currency)}</span>
           <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t("creative.channel")} className="max-w-full rounded-lg bg-surface-2 border border-line text-xs px-2 py-1.5 outline-none">
             {CHANNELS.map((c) => <option key={c} value={c}>{codeLabel(t, "channel", c)}</option>)}

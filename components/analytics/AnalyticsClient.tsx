@@ -11,7 +11,7 @@ import { splitForecast, type ForecastPoint } from "@/lib/analytics-engine/foreca
 import { forecastSummary } from "@/lib/charts/summary";
 import { chartAxisTick, chartColors, chartTooltip } from "@/lib/charts/theme";
 import { insightText, type Insight } from "@/lib/analytics-engine/insights";
-import { formatMoney } from "@/lib/utils/format";
+import { formatCount, formatMoney } from "@/lib/utils/format";
 import { ArrowUpRight, ArrowDownRight, ArrowRight, Minus } from "lucide-react";
 
 export type PanelSources = { forecast: boolean; attribution: boolean; insights: boolean };
@@ -72,7 +72,7 @@ export function AnalyticsClient({
         <Kpi label={t("analytics.predictedLtv")} value={formatMoney(ltv)} sub={t(ltvAovReal ? "analytics.ltvAovReal" : "analytics.ltvAssumed")} />
         <Kpi label={t("analytics.cac")} value={formatMoney(cac)} tag={sampleTag(real.insights)} />
         <Kpi label={t("analytics.ltvCac")} value={`${ltvCac}x`} accent={ltvCac >= 3} sub={t(ltvAovReal ? "analytics.ltvAovReal" : "analytics.ltvAssumed")} />
-        <Kpi label={t("analytics.ga4Engagement")} value={`${Math.round(ga4.engagementRate * 100)}%`} sub={`${ga4.sessions.toLocaleString()} ${t("analytics.sessions")} · ${ga4.source}`} />
+        <Kpi label={t("analytics.ga4Engagement")} value={`${Math.round(ga4.engagementRate * 100)}%`} sub={`${formatCount(ga4.sessions)} ${t("analytics.sessions")} · ${ga4.source}`} />
       </div>
 
       <Card className="p-5">
@@ -82,6 +82,7 @@ export function AnalyticsClient({
         </div>
         <figure className="h-64 w-full">
           <figcaption className="sr-only">{forecastSummary(forecast, t)}</figcaption>
+          <div dir="ltr" className="h-full w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={forecastChart} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} vertical={false} />
@@ -93,6 +94,7 @@ export function AnalyticsClient({
               <Line type="monotone" dataKey="projected" name={t("analytics.projected")} stroke={chartColors.roas} strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls={false} />
             </LineChart>
           </ResponsiveContainer>
+          </div>
         </figure>
       </Card>
 

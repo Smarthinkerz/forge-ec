@@ -597,7 +597,7 @@ const ar: Dict = {
   "dash.chartTitle": "الإيرادات مقابل الإنفاق · آخر 30 يومًا",
   "dash.sustainability": "الاستدامة",
   "dash.sustainabilityDesc": "تقدير الكربون الناتج عن التسليم عبر الحملات النشطة، مع نصائح واعية بالكربون.",
-  "dash.perConversion": "g CO2e / تحويل",
+  "dash.perConversion": "غرام من مكافئ ثاني أكسيد الكربون لكل تحويل",
   "dash.topCampaigns": "أفضل الحملات",
   "dash.campaign": "الحملة",
   "dash.channel": "القناة",

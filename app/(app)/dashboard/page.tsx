@@ -64,7 +64,7 @@ export default async function DashboardPage() {
       </div>
 
       <Card className="p-5">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="font-medium">{t(locale, "dash.chartTitle")}</h2>
           <div className="flex items-center gap-4 text-xs text-dim">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-forge" /> {t(locale, "metric.revenue")}</span>
@@ -79,15 +79,15 @@ export default async function DashboardPage() {
       </Card>
 
       <Card className="p-5">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1 basis-56">
             <h2 className="font-medium flex items-center gap-2"><Leaf className="h-4 w-4 text-pos" /> {t(locale, "dash.sustainability")}</h2>
             <p className="text-dim text-sm mt-1">{t(locale, "dash.sustainabilityDesc")}</p>
           </div>
           {impressions > 0 && (
-            <div className="text-right">
+            <div className="sm:text-end">
               <div className="tnum text-2xl font-semibold">{sus.rating}</div>
-              <div className="text-xs text-dim">{sus.gPerConversion} {t(locale, "dash.perConversion")}</div>
+              <div className="text-xs text-dim"><bdi>{sus.gPerConversion}</bdi> {t(locale, "dash.perConversion")}</div>
             </div>
           )}
         </div>
@@ -101,13 +101,13 @@ export default async function DashboardPage() {
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t(locale, "dash.topCampaigns")}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-dim text-left border-b border-line">
-                <th className="font-medium py-2">{t(locale, "dash.campaign")}</th>
-                <th className="font-medium py-2">{t(locale, "dash.channel")}</th>
-                <th className="font-medium py-2">{t(locale, "dash.status")}</th>
-                <th className="font-medium py-2 text-right">{t(locale, "metric.spend")}</th>
-                <th className="font-medium py-2 text-right">{t(locale, "metric.revenue")}</th>
-                <th className="font-medium py-2 text-right">{t(locale, "metric.roas")}</th>
+              <tr className="text-dim text-start whitespace-nowrap border-b border-line">
+                <th className="font-medium py-2 pe-4 text-start">{t(locale, "dash.campaign")}</th>
+                <th className="font-medium py-2 pe-4 text-start">{t(locale, "dash.channel")}</th>
+                <th className="font-medium py-2 pe-4 text-start">{t(locale, "dash.status")}</th>
+                <th className="font-medium py-2 ps-4 text-end">{t(locale, "metric.spend")}</th>
+                <th className="font-medium py-2 ps-4 text-end">{t(locale, "metric.revenue")}</th>
+                <th className="font-medium py-2 ps-4 text-end">{t(locale, "metric.roas")}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,11 +117,11 @@ export default async function DashboardPage() {
               {campaigns.map((c) => (
                 <tr key={c.name} className="border-b border-line/60 last:border-0">
                   <td className="py-3 pe-4"><bdi>{c.name}</bdi></td>
-                  <td className="py-3 capitalize text-dim">{codeLabel((k) => t(locale, k), "channel", c.channel)}</td>
+                  <td className="py-3 pe-4 capitalize text-dim whitespace-nowrap">{codeLabel((k) => t(locale, k), "channel", c.channel)}</td>
                   <td className="py-3"><Badge tone={c.status}>{t(locale, `status.${c.status}`)}</Badge></td>
-                  <td className="py-3 text-right tnum">{formatMoney(c.spend)}</td>
-                  <td className="py-3 text-right tnum">{formatMoney(c.revenue)}</td>
-                  <td className={`py-3 text-right tnum font-medium ${c.roas >= 4 ? "text-pos" : c.roas >= 3 ? "text-ink" : "text-neg"}`}>{c.roas}x</td>
+                  <td className="py-3 ps-4 text-end tnum">{formatMoney(c.spend)}</td>
+                  <td className="py-3 ps-4 text-end tnum">{formatMoney(c.revenue)}</td>
+                  <td className={`py-3 ps-4 text-end tnum font-medium ${c.roas >= 4 ? "text-pos" : c.roas >= 3 ? "text-ink" : "text-neg"}`}>{c.roas}x</td>
                 </tr>
               ))}
             </tbody>
