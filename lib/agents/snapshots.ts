@@ -14,7 +14,8 @@ export async function getAgentSnapshots(): Promise<{ snapshots: CampaignSnapshot
     return {
       id: c.channel, name: `${c.channel} campaigns`, channel: c.channel,
       roas, prevRoas, spend: c.spend, conversions: c.conversions, clicks: c.clicks,
-      budgetDaily: Math.max(20, Math.round(c.spend / Math.max(1, c.days))), status: "active",
+      // What the channel really spends per day; the guardrails own the limits.
+      budgetDaily: Math.round(c.spend / Math.max(1, c.days)), status: "active",
     };
   });
   return { snapshots, isReal };

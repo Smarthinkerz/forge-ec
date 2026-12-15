@@ -87,6 +87,12 @@ test("a steady 100 a day reads as 100 a day, whatever length of history the org 
   }
 });
 
+test("a small channel shows what it really spends, not the minimum budget", async () => {
+  setDb(dbReturning({ data: Array.from({ length: 28 }, (_, i) =>
+    row(new Date(Date.UTC(2026, 10, 30) - i * 86_400_000).toISOString().slice(0, 10), "meta", 8, 30)), error: null }));
+  assert.equal((await getAgentSnapshots()).snapshots[0].budgetDaily, 8);
+});
+
 test("snapshots fail closed on a database error, with no sample numbers", async () => {
   setDb(dbReturning({ data: null, error: { message: "db down" } }));
   assert.deepEqual(await getAgentSnapshots(), { snapshots: [], isReal: false, failed: true });
