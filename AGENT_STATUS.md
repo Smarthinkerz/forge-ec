@@ -1,30 +1,27 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-15 12:38 Muscat (UTC+4)
-- State: RUNNING
-
 ## Last run
-- Started: 2026-12-15 06:38 Muscat (UTC+4)
-- Finished: 2026-12-15 07:25 Muscat (UTC+4)
+- Started: 2026-12-15 12:38 Muscat (UTC+4)
+- Finished: 2026-12-15 13:02 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 43f74ef (merge of PR #129). GitHub "verify" green on PR #126 to #129 and on main; locally on that tree: typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 644/644, build green.
-- Main at start: 9d01046. npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors, tests 619/619, build green.
+- Main at end of run: 73deb84 (merge of PR #135). GitHub "verify" green on PR #130 to #135 and on main; locally on that exact tree: typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 663/663, build green.
+- Main at start: 43f74ef. npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors, tests 644/644, build green.
 
 ## Audited
-- No open PRs or issues. Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Code read of data sources, agents, store adapters, sync, ingest, auth and authorization.
-- First pass of the signed in screens: production build against a local in memory stand in for Supabase and for a WooCommerce shop, all in app screens plus /reset-password, /api-docs and a not found URL, in en, ar, ja, both themes, 320px and 1280px, with axe (WCAG A and AA), overflow and browser error checks. This is a simulation, not a test of the real Supabase project.
+- No open PRs or issues. Deployments: still none since 2026-06-19 (f93561b). No live URL known. The June deployments were made by Railway (railway-app), not Vercel as earlier notes said; all are now inactive.
+- Code read of sign in context, public API, API keys, agent rules and guardrails, and the email link callback.
+- Production build against a local stand in for Supabase: auth outage, database outage and recovery, in en, ar, ja, including 320px. This is a simulation, not a test of the real Supabase project.
 
 ## Fixed and merged (code only, no schema, payments, env or deploy change; no outbound requests in tests)
-1. PR #126 (3f962d1) metrics paging. Supabase returns at most 1000 rows per request; the dashboard, analytics and agents read oldest first with no paging, so busy orgs lost their newest days. Now paged, newest first, up to 20,000 rows. 6 new tests.
-2. PR #127 (46ee6be) full catalog sync. Only the first 50 products were read, and a resync deleted the others. Now up to 1,000 products shoppers can see, page by page, on Shopify, WooCommerce, BigCommerce and Magento; a failed page keeps the saved catalog; 20 second timeout; Show more in the panel. 10 new tests.
-3. PR #128 (eb52bdd) agent daily budget. Daily budget was spend divided by a fixed 14 days, wrong for any org without exactly 28 days of history. 1 new test.
-4. PR #129 (43f74ef) signed in screens. React hydration errors on /creative and Arabic /analytics, phone overflow on /campaigns, squeezed store and creative names, repeated chart axis labels, Arabic chart labels over the plot, Arabic table alignment, focus after archive. 8 new tests.
+1. PR #130 (a8aafdc) translated error and not found pages. 5 new tests.
+2. PR #131 (4b85481) an outage shows an error with retry instead of sample data or a trip to sign in; a user in several orgs always gets the first joined one. /api/checkout is not edited but shares the helper: in an outage it now errors instead of redirecting to sign in. 5 new tests.
+3. PR #132 (44877f0) GET /api/v1/campaigns: newest first, limit and offset, next_offset, documented. 3 new tests.
+4. PR #133 (b0c6df7) agent budgets: real daily spend (was never below 20); the ceiling and floor can no longer turn an increase into a cut or jump a small budget past the maximum change. 4 new tests.
+5. PR #134 (1069c25) email confirmation and password reset links: in the Docker setup the callback redirected to https://0.0.0.0:3000. Reproduced, fixed, rechecked. 2 new tests.
+6. PR #135 (73deb84) a failed API key lookup answers 503 with Retry-After, not 401. 1 new test (one old 401 assertion changed to 503 on purpose).
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Store adapters were tested against simulated stores only, never a real store.
 
 ## Open pull requests
 - None.
@@ -40,8 +37,8 @@
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-15 07:20. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (well over 100 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
-12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-15 13:00. Those deployments came from Railway (projects Forge-Ec, agile-presence, desirable-connection), and all are inactive. Check in Railway whether the service is paused, out of credit or disconnected from GitHub, or say where the app should be hosted, and give the live URL; every fix since June only reaches users after a deploy. Three Railway projects point at this repo; probably only one is needed. Supabase org restore and csb-fra untouched.
+12. NEXT_PUBLIC_APP_URL must be set in production: without it /api/checkout and /checkout/return (payments, not edited) redirect to the container's own address behind a proxy, the same fault fixed for email links in PR #134. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
 15. Product decision: ad channels, email and SMS, image generation and GA4 are sandbox only; tell the agent which channel to build first. Until one is live, agents can only recommend, campaign pause or resume only changes the saved status, and the dashboard only fills from metrics written by sandbox launches or ingest.
@@ -59,13 +56,15 @@
 1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
 2. Re check deployments; if a live URL is known, smoke test every page and /api/health in en, ar and ja, both themes.
 3. If Fathi answers item 7, 17, 18, 21 or 22, implement it.
-4. lib/auth.ts getOrgContext: the membership read ignores its database error, so during an outage a signed in member is treated as having no org and sees labeled sample data; it also picks an arbitrary org (no order) when a user belongs to several. Report the error and order by created_at.
-5. GET /api/v1/campaigns returns at most 100 campaigns in no set order and does not say when more exist. Add a stable order and paging, and document it in the OpenAPI spec.
-6. There is no app/error.tsx or app/not-found.tsx: errors and unknown URLs show the plain English Next.js page. Add translated ones.
-7. Agents: the daily budget shown is never below 20 (floor in lib/agents/snapshots.ts), which overstates very small channels. Decide how that interacts with the minimum budget guardrail.
-8. Remaining signed in states not checked: agents approve queue on a phone, database error states, viewer role, branding save.
-9. Auth: once Supabase is restored, test reset, change password, other session revoke and Sign out end to end.
-10. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+4. Agents: a channel recommended for pause is still part of the portfolio reallocation in the same run, so one run can say both "pause" and "move budget". Leave paused candidates out of the reallocation.
+5. Auth actions (updatePassword, change password, session revoke) still read a Supabase outage as an expired link or signed out; use the readUser helper from PR #131.
+6. Ingest handlers: check that every database failure answers 503 with Retry-After, like PR #135.
+7. Signed in states not checked: agents approve queue on a phone, viewer role, branding save.
+8. Auth: once Supabase is restored, test reset, change password, other session revoke and Sign out end to end.
+9. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-15 06:38)
+- Finished 07:25 Muscat. Main 43f74ef. Merged PR #126 (metrics paging), #127 (full catalog sync), #128 (agent daily budget), #129 (signed in screens). All code only.
 
 ## Previous run (2026-12-15 00:38)
 - Finished 01:27 Muscat. Main 9d01046. Merged PR #123 (draft panel reflow), #124 (banner name), #125 (A/B table reflow). All code only.
