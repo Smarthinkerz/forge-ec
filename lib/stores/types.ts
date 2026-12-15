@@ -1,6 +1,9 @@
 // lib/stores/types.ts
 export type Platform = "shopify" | "woocommerce" | "bigcommerce" | "magento" | "custom";
 
+/** Most products one sync reads, so a huge catalog cannot run without end. */
+export const MAX_CATALOG_PRODUCTS = 1000;
+
 export interface AdapterProduct {
   externalId: string;
   title: string;

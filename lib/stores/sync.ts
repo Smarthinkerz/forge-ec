@@ -4,9 +4,12 @@ import { selectProvider } from "@/lib/ai/router";
 import { noInventedClaims } from "@/lib/ai/honesty";
 import { getAdapter } from "@/lib/stores/registry";
 import type { Platform, StoreCredentials, AdapterProduct } from "@/lib/stores/types";
+import { MAX_CATALOG_PRODUCTS } from "@/lib/stores/types";
 import type { Locale } from "@/lib/i18n";
 
 const LANGUAGE_NAME: Record<Locale, string> = { en: "English", ar: "Arabic", ja: "Japanese" };
+
+const DESCRIPTION_MAX = 1000;
 
 export interface SyncResult {
   store: { name: string; domain: string; currency: string };
@@ -15,12 +18,13 @@ export interface SyncResult {
 }
 
 /** Pull catalog through the resolved adapter (live or sandbox). */
-export async function syncProducts(platform: Platform, creds: StoreCredentials = {}, limit = 50): Promise<SyncResult> {
+export async function syncProducts(platform: Platform, creds: StoreCredentials = {}, limit = MAX_CATALOG_PRODUCTS): Promise<SyncResult> {
   const adapter = getAdapter(platform, creds);
   const [info, products] = await Promise.all([adapter.getStoreInfo(creds), adapter.listProducts(creds, limit)]);
   return {
     store: { name: info.name, domain: info.domain, currency: info.currency },
-    products,
+    // Long descriptions are clipped: the whole list goes to the browser.
+    products: products.map((p) => (p.description.length > DESCRIPTION_MAX ? { ...p, description: p.description.slice(0, DESCRIPTION_MAX) } : p)),
     syncedAt: new Date().toISOString(),
   };
 }

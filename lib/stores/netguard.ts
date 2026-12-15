@@ -108,10 +108,19 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   return url;
 }
 
+/** A store that does not answer in this time fails the sync instead of hanging it. */
+export const STORE_TIMEOUT_MS = 20_000;
+
 /** fetch() for user supplied store URLs: validates the host and refuses redirects. */
 export async function guardedFetch(input: string, init: RequestInit = {}): Promise<Response> {
   await assertPublicUrl(input);
-  const res = await fetch(input, { ...init, redirect: "manual" });
+  let res: Response;
+  try {
+    res = await fetch(input, { ...init, redirect: "manual", signal: init.signal ?? AbortSignal.timeout(STORE_TIMEOUT_MS) });
+  } catch (e) {
+    if (e instanceof Error && e.name === "TimeoutError") throw new Error("The store did not answer in time.");
+    throw e;
+  }
   if (res.status >= 300 && res.status < 400) {
     throw new BlockedHostError("Store API answered with a redirect; enter the final store URL instead.");
   }

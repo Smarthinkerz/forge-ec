@@ -13,7 +13,7 @@ import {
 } from "@/app/(app)/stores/actions";
 import { CREDENTIAL_FIELDS, PLATFORMS, platformLabel } from "@/lib/stores/fields";
 import { storeErrorText } from "@/lib/stores/errors";
-import type { Platform, AdapterProduct, StoreCredentials } from "@/lib/stores/types";
+import { MAX_CATALOG_PRODUCTS, type Platform, type AdapterProduct, type StoreCredentials } from "@/lib/stores/types";
 import { formatMoney } from "@/lib/utils/format";
 import { Store, Sparkles, CheckCircle2, AlertTriangle, Loader2, KeyRound, RefreshCw, Trash2, X, ArrowRight } from "lucide-react";
 
@@ -126,7 +126,7 @@ export function StoresClient() {
             <input type="checkbox" checked={saveCreds} onChange={(e) => setSaveCreds(e.target.checked)} className="accent-forge" />
             {t("stores.saveCreds")}
           </label>
-          {error && <p className="mt-3 text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
           <div className="flex items-center gap-2 mt-4 flex-wrap">
             <Button onClick={() => connect(selected, "live")} busy={pending}>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t("stores.connect")}
@@ -136,7 +136,7 @@ export function StoresClient() {
         </Card>
       )}
 
-      {error && !selected && <p className="text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
+      {error && !selected && <p role="alert" className="text-sm text-neg">{t("stores.connectFailed")}: {error}</p>}
 
       {listFailed && <p role="alert" className="text-sm text-neg">{t("stores.listFailed")}</p>}
 
@@ -278,14 +278,33 @@ function AuditPanel({ audit }: { audit: ConnectResult["audit"] }) {
   );
 }
 
+/** Rows shown at first and added by each "Show more". */
+const ROWS_STEP = 25;
+
 function ProductsPanel({ products, currency }: { products: AdapterProduct[]; currency: string }) {
   const t = useT();
+  const [shown, setShown] = useState(ROWS_STEP);
+  const listRef = useRef<HTMLDivElement>(null);
+  function showMore() {
+    const firstNew = shown;
+    setShown(firstNew + ROWS_STEP);
+    // The button can disappear, so move focus to the first added product.
+    requestAnimationFrame(() => (listRef.current?.children[firstNew] as HTMLElement | undefined)?.focus());
+  }
   return (
     <Card className="p-5">
       <h2 className="font-medium mb-4">{t("stores.syncedCatalog")}</h2>
-      <div className="space-y-2">
-        {products.map((p) => <ProductRow key={p.externalId} product={p} currency={currency} />)}
+      {products.length >= MAX_CATALOG_PRODUCTS && <p className="text-xs text-dim mb-3">{t("stores.catalogCap")}</p>}
+      {products.length === 0 && <p className="text-sm text-dim">{t("stores.catalogEmpty")}</p>}
+      <div ref={listRef} className="space-y-2">
+        {products.slice(0, shown).map((p) => <ProductRow key={p.externalId} product={p} currency={currency} />)}
       </div>
+      {products.length > shown && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button variant="ghost" onClick={showMore}>{t("stores.showMore")}</Button>
+          <span className="text-xs text-dim tnum">{t("stores.shownOf").replace("{shown}", String(shown)).replace("{total}", String(products.length))}</span>
+        </div>
+      )}
     </Card>
   );
 }
@@ -303,7 +322,7 @@ function ProductRow({ product, currency }: { product: AdapterProduct; currency: 
     });
   }
   return (
-    <div className="border-t border-line pt-3">
+    <div tabIndex={-1} className="border-t border-line pt-3">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <div dir="auto" className="text-sm font-medium truncate">{product.title}</div>

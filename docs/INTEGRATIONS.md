@@ -43,6 +43,9 @@ but you'll re-enter credentials each time.
   your store.
 - The registry (`lib/stores/registry.ts`) automatically uses the live adapter
   once required credentials are present, and falls back to the sandbox otherwise.
+- A sync reads products that shoppers can see (active, published or enabled),
+  page by page, up to 1,000 products. Drafts, archived and hidden products are
+  left out. If any page fails, the saved catalog stays as it was.
 - Re-sync re-pulls the catalog using the saved (encrypted) credentials.
 - One-time DB step: run `supabase/migrations/0001_store_credentials.sql` so the
   `stores` table has the `credentials_enc` and `last_synced_at` columns.
