@@ -29,13 +29,11 @@ export async function runAgentAction(level: AutonomyLevel): Promise<{ run: Agent
   // not fail the run (nothing was executed), but it is reported to the caller.
   let audited: boolean | undefined;
   if (isSupabaseConfigured() && isAdminConfigured() && run.applied.length) {
-    const org = await getOrgContext().catch(() => null);
-    if (org) {
-      try {
-        audited = await recordAgentAudit(createAdminClient(), org.orgId, run.applied);
-      } catch {
-        audited = false;
-      }
+    try {
+      const org = await getOrgContext();
+      if (org) audited = await recordAgentAudit(createAdminClient(), org.orgId, run.applied);
+    } catch {
+      audited = false;
     }
   }
   return { run, isReal, ...(downgraded ? { downgraded } : {}), ...(audited === undefined ? {} : { audited }) };
