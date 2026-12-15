@@ -9,6 +9,7 @@
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getOrgContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllPages } from "@/lib/supabase/paging";
 import { demoSeries, demoTotals, demoCampaigns, type DayMetric } from "@/lib/demo";
 import { resolveSource, type QueryDb, type Sourced } from "@/lib/analytics-engine/source";
 
@@ -50,14 +51,15 @@ export function windowStarts(today: Date): { current: string; previous: string }
 
 /** Reads the org's metrics for the last two windows. Throws on a database error. */
 export async function fetchDashboardRows(db: QueryDb, orgId: string, since: string): Promise<DashboardRow[]> {
-  const { data, error } = await db
+  const rows = await fetchAllPages<DashboardRow>("metrics_daily", (from, to) => db
     .from("metrics_daily")
     .select("date, spend, revenue, impressions, conversions, campaign_id, campaigns(name, status, channels(platform))")
     .eq("org_id", orgId)
     .gte("date", since)
-    .order("date", { ascending: true });
-  if (error) throw new Error(`metrics_daily: ${error.message ?? "query failed"}`);
-  return (data as DashboardRow[] | null) ?? [];
+    .order("date", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, to));
+  return rows.reverse();
 }
 
 function change(cur: number, prev: number): number | null {

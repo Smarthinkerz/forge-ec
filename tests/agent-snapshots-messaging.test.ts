@@ -14,7 +14,7 @@ const ORG = "22222222-2222-4222-8222-222222222222";
 
 function dbReturning(result: { data: unknown; error: { message: string } | null }) {
   const chain: Record<string, unknown> = {};
-  for (const m of ["select", "eq", "order", "limit"]) chain[m] = () => chain;
+  for (const m of ["select", "eq", "order", "limit", "range"]) chain[m] = () => chain;
   chain.then = (resolve: (v: unknown) => unknown) => resolve(result);
   return { from: () => chain };
 }

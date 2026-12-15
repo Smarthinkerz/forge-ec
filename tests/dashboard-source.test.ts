@@ -11,7 +11,7 @@ import { t } from "../lib/i18n";
 function fakeDb(result: { data: unknown; error: { message: string } | null }) {
   const calls: string[] = [];
   const chain: Record<string, unknown> = {};
-  for (const m of ["select", "eq", "gte", "order"]) {
+  for (const m of ["select", "eq", "gte", "order", "range"]) {
     chain[m] = (...args: unknown[]) => { calls.push(`${m}:${JSON.stringify(args)}`); return chain; };
   }
   chain.then = (resolve: (v: unknown) => unknown) => resolve(result);
