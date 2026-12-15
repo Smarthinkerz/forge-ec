@@ -19,7 +19,7 @@ let setDb: (db?: { from: (t: string) => unknown }) => void;
 // In memory analytics database with no rows: the agent uses the labeled sample.
 function emptyDb() {
   const chain: Record<string, unknown> = {};
-  for (const m of ["select", "eq", "order", "limit"]) chain[m] = () => chain;
+  for (const m of ["select", "eq", "order", "limit", "range"]) chain[m] = () => chain;
   chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null });
   return { from: () => chain };
 }

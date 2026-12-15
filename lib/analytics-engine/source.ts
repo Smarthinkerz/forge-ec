@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getOrgContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { demoJourneys, demoForecastSeries, demoChannelPeriods } from "@/lib/demo-analytics";
+import { fetchAllPages } from "@/lib/supabase/paging";
 import { log } from "@/lib/observability/logger";
 import type { DayPoint } from "@/lib/analytics-engine/forecast";
 import type { ChannelPeriod } from "@/lib/analytics-engine/insights";
@@ -28,26 +29,30 @@ export type TouchRow = { conversion_id: string; channel: string; days_before: nu
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type QueryDb = { from: (table: string) => any };
 
-/** Reads the org's daily metrics. Throws on a database error. */
+/**
+ * Reads the org's daily metrics, oldest first. Pages are read newest first, so
+ * if an org ever exceeds the row cap it is the oldest history that is left
+ * out, not the current period. Throws on a database error.
+ */
 export async function fetchMetrics(db: QueryDb, orgId: string): Promise<MetricRow[]> {
-  const { data, error } = await db
+  const rows = await fetchAllPages<MetricRow>("metrics_daily", (from, to) => db
     .from("metrics_daily")
     .select("date, spend, revenue, clicks, conversions, campaigns(channels(platform))")
     .eq("org_id", orgId)
-    .order("date", { ascending: true });
-  if (error) throw new Error(`metrics_daily: ${error.message ?? "query failed"}`);
-  return (data as MetricRow[] | null) ?? [];
+    .order("date", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, to));
+  return rows.reverse();
 }
 
-/** Reads the org's attribution touchpoints. Throws on a database error. */
+/** Reads the org's newest attribution touchpoints. Throws on a database error. */
 export async function fetchTouchpoints(db: QueryDb, orgId: string): Promise<TouchRow[]> {
-  const { data, error } = await db
+  return fetchAllPages<TouchRow>("touchpoints", (from, to) => db
     .from("touchpoints")
     .select("conversion_id, channel, days_before, revenue, converted")
     .eq("org_id", orgId)
-    .limit(5000);
-  if (error) throw new Error(`touchpoints: ${error.message ?? "query failed"}`);
-  return (data as TouchRow[] | null) ?? [];
+    .order("id", { ascending: false })
+    .range(from, to));
 }
 
 /** Daily spend and revenue; null when there is too little history. */
