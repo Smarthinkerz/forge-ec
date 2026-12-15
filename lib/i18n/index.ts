@@ -9,6 +9,13 @@ export const DEFAULT_LOCALE: Locale = "en";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "error.title": "Something went wrong",
+  "error.body": "We could not load this page. Please try again in a moment.",
+  "error.reference": "Reference:",
+  "error.retry": "Try again",
+  "error.home": "Go to the home page",
+  "notFound.title": "Page not found",
+  "notFound.body": "The page you are looking for does not exist or has moved.",
   "meta.resetPassword": "Reset password",
   "meta.newPassword": "Choose a new password",
   "meta.creative": "Creative Studio",
@@ -546,6 +553,13 @@ const en: Dict = {
 };
 
 const ar: Dict = {
+  "error.title": "حدث خطأ ما",
+  "error.body": "تعذر تحميل هذه الصفحة. يرجى المحاولة مرة أخرى بعد قليل.",
+  "error.reference": "المرجع:",
+  "error.retry": "إعادة المحاولة",
+  "error.home": "الانتقال إلى الصفحة الرئيسية",
+  "notFound.title": "الصفحة غير موجودة",
+  "notFound.body": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
   "meta.resetPassword": "إعادة تعيين كلمة المرور",
   "meta.newPassword": "اختيار كلمة مرور جديدة",
   "meta.creative": "استوديو الإبداع",
@@ -1083,6 +1097,13 @@ const ar: Dict = {
 };
 
 const ja: Dict = {
+  "error.title": "問題が発生しました",
+  "error.body": "このページを読み込めませんでした。しばらくしてからもう一度お試しください。",
+  "error.reference": "参照番号:",
+  "error.retry": "再試行",
+  "error.home": "ホームページへ",
+  "notFound.title": "ページが見つかりません",
+  "notFound.body": "お探しのページは存在しないか、移動した可能性があります。",
   "meta.resetPassword": "パスワードの再設定",
   "meta.newPassword": "新しいパスワードの設定",
   "meta.creative": "クリエイティブスタジオ",
