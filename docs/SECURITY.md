@@ -5,7 +5,7 @@ ForgeEC is built with a SOC2-readiness posture (not a certification claim).
 ## Implemented
 - **Multi-tenant isolation** — every business table is org-scoped with Postgres RLS; access requires membership (`my_org_ids()`).
 - **AuthN/Z** — Supabase Auth; role-based access control (`lib/rbac`) with five roles.
-- **API auth** — Bearer API keys; only a SHA-256 hash is stored, raw key shown once. With the database connected, `/api/v1/campaigns` and `/api/v1/sustainability` answer 401 without a valid key; `/api/v1/health` stays open for uptime checks.
+- **API auth** — Bearer API keys; only a SHA-256 hash is stored, raw key shown once. With the database connected, `/api/v1/campaigns` and `/api/v1/sustainability` answer 401 without a valid key, and 503 when the key cannot be checked because the database is down; `/api/v1/health` stays open for uptime checks.
 - **Rate limiting** — `lib/security/ratelimit` (in-memory; Upstash-ready) applied to the public API. Live store connects and resyncs are capped at 30 per organization per hour (10 per client address on an open demo deployment without a database) in `lib/stores/limits`, checked before any request to the store.
 - **Sign in and sign up limits** — `lib/security/auth-limits`: sign in 10 attempts per 15 minutes per client address and per account (email kept only as a hash), sign up 5 per hour per client address, checked before Supabase Auth is called (Supabase itself only sees the server's address).
 - **Auth error codes** — `lib/auth-errors`: sign in and sign up failures return a fixed code translated on the login form (en, ar, ja), never raw Supabase text. Sign up never says an address is already registered (no account enumeration).

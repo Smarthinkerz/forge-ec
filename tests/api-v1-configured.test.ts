@@ -48,9 +48,10 @@ test("sustainability requires an API key on a configured deployment", async () =
   assert.equal(res.status, 401);
 });
 
-test("a key that cannot be verified is rejected, not served sample data", async () => {
+test("a key that cannot be checked during an outage answers 503 with a retry, not 401 or sample data", async () => {
   const res = await campaigns(req("/api/v1/campaigns", { headers: { authorization: "Bearer fec_live_unknown" } }));
-  assert.equal(res.status, 401);
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("retry-after"), "30");
   assert.equal(JSON.stringify(await res.json()).includes("demo mode"), false);
 });
 

@@ -9,6 +9,7 @@ const saved: Record<string, string | undefined> = {};
 const realFetch = globalThis.fetch;
 const ORG = "11111111-1111-4111-8111-111111111111";
 let campaignsReply: () => Response;
+let keysReply: () => Response = () => Response.json({ org_id: ORG });
 let seen: string[] = [];
 
 type Handler = (req: Request) => Promise<Response>;
@@ -23,7 +24,7 @@ before(async () => {
     const url = String(input instanceof Request ? input.url : input);
     seen.push(url);
     if (!url.startsWith("https://placeholder.invalid/")) throw new Error("unexpected outbound request");
-    if (url.includes("/rest/v1/api_keys")) return Response.json({ org_id: ORG });
+    if (url.includes("/rest/v1/api_keys")) return keysReply();
     if (url.includes("/rest/v1/campaigns")) return campaignsReply();
     throw new Error("unexpected table");
   }) as typeof fetch;
@@ -103,6 +104,17 @@ test("a network failure to the database also returns 503", async () => {
   campaignsReply = () => { throw new Error("network down"); };
   const res = await campaigns(authed("/api/v1/campaigns"));
   assert.equal(res.status, 503);
+});
+
+test("an unknown key answers 401, a failed key lookup answers 503", async () => {
+  try {
+    keysReply = () => Response.json([]);
+    assert.equal((await campaigns(authed("/api/v1/campaigns"))).status, 401);
+    keysReply = () => Response.json({ message: "db down", code: "XX000" }, { status: 500 });
+    const res = await campaigns(authed("/api/v1/campaigns"));
+    assert.equal(res.status, 503);
+    assert.ok(!(await res.text()).includes("db down"));
+  } finally { keysReply = () => Response.json({ org_id: ORG }); }
 });
 
 test("sustainability rejects oversized and empty fields", async () => {
