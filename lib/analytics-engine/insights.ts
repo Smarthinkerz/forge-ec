@@ -7,6 +7,8 @@ export interface ChannelPeriod {
   channel: string;
   spend: number; revenue: number; conversions: number; clicks: number;
   prevRevenue: number; prevSpend: number;
+  /** Calendar days the current period covers, so spend can be read per day. */
+  days: number;
 }
 export type InsightKind = "roasUp" | "roasDown" | "lowCvr" | "scale";
 /**

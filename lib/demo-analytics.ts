@@ -32,8 +32,8 @@ export function demoForecastSeries(days = 30): DayPoint[] {
 }
 
 export const demoChannelPeriods: ChannelPeriod[] = [
-  { channel: "google",    spend: 6200, revenue: 38400, conversions: 410, clicks: 5200, prevRevenue: 31000, prevSpend: 6000 },
-  { channel: "meta",      spend: 7800, revenue: 26300, conversions: 300, clicks: 9100, prevRevenue: 29800, prevSpend: 7400 },
-  { channel: "tiktok",    spend: 3400, revenue: 6900,  conversions: 95,  clicks: 8200, prevRevenue: 6100,  prevSpend: 3300 },
-  { channel: "pinterest", spend: 1500, revenue: 7200,  conversions: 88,  clicks: 2100, prevRevenue: 5400,  prevSpend: 1500 },
+  { channel: "google",    spend: 6200, revenue: 38400, conversions: 410, clicks: 5200, prevRevenue: 31000, prevSpend: 6000, days: 14 },
+  { channel: "meta",      spend: 7800, revenue: 26300, conversions: 300, clicks: 9100, prevRevenue: 29800, prevSpend: 7400, days: 14 },
+  { channel: "tiktok",    spend: 3400, revenue: 6900,  conversions: 95,  clicks: 8200, prevRevenue: 6100,  prevSpend: 3300, days: 14 },
+  { channel: "pinterest", spend: 1500, revenue: 7200,  conversions: 88,  clicks: 2100, prevRevenue: 5400,  prevSpend: 1500, days: 14 },
 ];

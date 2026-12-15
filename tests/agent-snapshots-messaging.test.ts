@@ -68,14 +68,23 @@ test("snapshots compute ROAS, previous ROAS and daily budget from the org's own 
   assert.equal(meta.spend, 280);
   assert.equal(meta.conversions, 9);
   assert.equal(meta.clicks, 60);
-  assert.equal(meta.budgetDaily, 20);       // round(280 / 14) = 20, floor of 20
+  assert.equal(meta.budgetDaily, 93);       // 280 over the 3 days Nov 4 to 6
   assert.equal(meta.status, "active");
   assert.equal(meta.name, "meta campaigns");
   const google = r.snapshots.find((s) => s.channel === "google")!;
   assert.equal(google.roas, 0);             // spend with no revenue
   assert.equal(google.prevRoas, 0);         // no previous spend: previous equals current
-  assert.equal(google.budgetDaily, 100);    // 1400 / 14
+  assert.equal(google.budgetDaily, 467);    // 1400 over the same 3 days
   assert.deepEqual(outbound, []);
+});
+
+test("a steady 100 a day reads as 100 a day, whatever length of history the org has", async () => {
+  for (const days of [10, 28, 40, 90]) {
+    setDb(dbReturning({ data: Array.from({ length: days }, (_, i) =>
+      row(new Date(Date.UTC(2026, 10, 30) - i * 86_400_000).toISOString().slice(0, 10), "meta", 100, 300)), error: null }));
+    const r = await getAgentSnapshots();
+    assert.equal(r.snapshots[0].budgetDaily, 100, `${days} days`);
+  }
 });
 
 test("snapshots fail closed on a database error, with no sample numbers", async () => {

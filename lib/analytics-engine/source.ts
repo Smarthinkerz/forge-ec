@@ -72,10 +72,11 @@ export function periodsFromRows(rows: MetricRow[]): ChannelPeriod[] | null {
   if (rows.length < 5) return null;
   const dates = rows.map((r) => r.date).sort();
   const cutoff = dates[Math.floor(dates.length / 2)]; // split history in half
+  const days = Math.round((Date.parse(dates[dates.length - 1]) - Date.parse(cutoff)) / 86_400_000) + 1;
   const acc = new Map<string, ChannelPeriod>();
   for (const r of rows) {
     const ch = r.campaigns?.channels?.platform ?? "unknown";
-    const c = acc.get(ch) ?? { channel: ch, spend: 0, revenue: 0, conversions: 0, clicks: 0, prevRevenue: 0, prevSpend: 0 };
+    const c = acc.get(ch) ?? { channel: ch, spend: 0, revenue: 0, conversions: 0, clicks: 0, prevRevenue: 0, prevSpend: 0, days };
     const recent = r.date >= cutoff;
     if (recent) { c.spend += +r.spend || 0; c.revenue += +r.revenue || 0; c.conversions += +r.conversions || 0; c.clicks += +r.clicks || 0; }
     else { c.prevSpend += +r.spend || 0; c.prevRevenue += +r.revenue || 0; }

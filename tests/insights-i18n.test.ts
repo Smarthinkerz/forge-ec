@@ -4,8 +4,8 @@ import { generateInsights, insightText, type InsightField } from "../lib/analyti
 import { t } from "../lib/i18n";
 
 const SAMPLE = [
-  { channel: "meta", spend: 1000, revenue: 2000, conversions: 10, clicks: 2000, prevRevenue: 3000, prevSpend: 1000 },
-  { channel: "google", spend: 1000, revenue: 6000, conversions: 100, clicks: 1500, prevRevenue: 5000, prevSpend: 1000 },
+  { channel: "meta", spend: 1000, revenue: 2000, conversions: 10, clicks: 2000, prevRevenue: 3000, prevSpend: 1000, days: 14 },
+  { channel: "google", spend: 1000, revenue: 6000, conversions: 100, clicks: 1500, prevRevenue: 5000, prevSpend: 1000, days: 14 },
 ];
 const FIELDS: InsightField[] = ["title", "detail", "reasoning", "action"];
 const KINDS = ["roasUp", "roasDown", "lowCvr", "scale"];
@@ -34,13 +34,13 @@ test("insights render in the viewer's language with values and channel name fill
 });
 
 test("unknown channels keep their code and a missing key falls back to the English field", () => {
-  const [ins] = generateInsights([{ channel: "snapchat_x", spend: 100, revenue: 100, conversions: 1, clicks: 500, prevRevenue: 200, prevSpend: 100 }]);
+  const [ins] = generateInsights([{ channel: "snapchat_x", spend: 100, revenue: 100, conversions: 1, clicks: 500, prevRevenue: 200, prevSpend: 100, days: 14 }]);
   assert.ok(insightText((k) => t("ja", k), ins, "title").startsWith("snapchat_x"));
   assert.equal(insightText((k) => k, ins, "action"), ins.action);
 });
 
 test("insight copy has no dash characters in any language", () => {
-  const ins = generateInsights(SAMPLE.concat([{ channel: "tiktok", spend: 100, revenue: 150, conversions: 1, clicks: 500, prevRevenue: 100, prevSpend: 100 }]));
+  const ins = generateInsights(SAMPLE.concat([{ channel: "tiktok", spend: 100, revenue: 150, conversions: 1, clicks: 500, prevRevenue: 100, prevSpend: 100, days: 14 }]));
   assert.deepEqual(new Set(ins.map((i) => i.kind)), new Set(KINDS));
   for (const loc of ["en", "ar", "ja"] as const) for (const i of ins) for (const f of FIELDS) {
     assert.doesNotMatch(insightText((k) => t(loc, k), i, f), /[-‐-―]/, `${loc} ${i.kind} ${f}`);
