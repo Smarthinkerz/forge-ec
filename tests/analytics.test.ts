@@ -46,8 +46,8 @@ test("LTV / CAC math", () => {
 
 test("insights detect ROAS drop and scaling opportunity", () => {
   const ins = generateInsights([
-    { channel: "meta", spend: 1000, revenue: 2000, conversions: 10, clicks: 2000, prevRevenue: 3000, prevSpend: 1000 }, // ROAS down
-    { channel: "google", spend: 1000, revenue: 6000, conversions: 100, clicks: 1500, prevRevenue: 5000, prevSpend: 1000 }, // scaling opp
+    { channel: "meta", spend: 1000, revenue: 2000, conversions: 10, clicks: 2000, prevRevenue: 3000, prevSpend: 1000, days: 14 }, // ROAS down
+    { channel: "google", spend: 1000, revenue: 6000, conversions: 100, clicks: 1500, prevRevenue: 5000, prevSpend: 1000, days: 14 }, // scaling opp
   ]);
   assert.ok(ins.some((i) => /down/i.test(i.title)));
   assert.ok(ins.some((i) => /scaling/i.test(i.title)));
