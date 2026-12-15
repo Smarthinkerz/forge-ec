@@ -55,6 +55,39 @@ test("an authenticated org gets its own campaigns", async () => {
   assert.equal(body.note, undefined);
 });
 
+const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, name: `Campaign ${i}` }));
+
+test("campaigns come in a fixed order and one page reads one extra row", async () => {
+  campaignsReply = () => Response.json([]);
+  const res = await campaigns(authed("/api/v1/campaigns?limit=2&offset=4"));
+  assert.deepEqual((await res.json()).paging, { limit: 2, offset: 4, next_offset: null });
+  const url = new URL(seen.find((u) => u.includes("/rest/v1/campaigns"))!);
+  assert.equal(url.searchParams.get("order"), "created_at.desc,id.asc");
+  assert.equal(url.searchParams.get("offset"), "4");
+  assert.equal(url.searchParams.get("limit"), "3");
+  assert.equal(url.searchParams.get("org_id"), `eq.${ORG}`);
+});
+
+test("more campaigns than one page are announced with next_offset", async () => {
+  campaignsReply = () => Response.json(rows(101));
+  const more = await (await campaigns(authed("/api/v1/campaigns"))).json();
+  assert.equal(more.data.length, 100);
+  assert.deepEqual(more.paging, { limit: 100, offset: 0, next_offset: 100 });
+  campaignsReply = () => Response.json(rows(100));
+  const last = await (await campaigns(authed("/api/v1/campaigns"))).json();
+  assert.equal(last.data.length, 100);
+  assert.equal(last.paging.next_offset, null);
+});
+
+test("a bad limit or offset is refused before the database is read", async () => {
+  for (const q of ["limit=0", "limit=101", "limit=abc", "limit=", "limit=1.5", "offset=-1", "offset=1000001"]) {
+    seen = [];
+    const res = await campaigns(authed(`/api/v1/campaigns?${q}`));
+    assert.equal(res.status, 422, q);
+    assert.ok(!seen.some((u) => u.includes("/rest/v1/campaigns")), q);
+  }
+});
+
 test("a database error returns 503, never sample campaigns", async () => {
   campaignsReply = () => Response.json({ message: "db down", code: "XX000" }, { status: 500 });
   const res = await campaigns(authed("/api/v1/campaigns"));

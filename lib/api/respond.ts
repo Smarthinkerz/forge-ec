@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { rateLimit } from "@/lib/security/ratelimit";
 import { verifyApiKey } from "@/lib/api/keys";
 import { isAdminConfigured } from "@/lib/supabase/admin";
+import type { Paging } from "@/lib/api/paging";
 import { log } from "@/lib/observability/logger";
 import { clientIpFromHeaders } from "@/lib/security/client-ip";
 
@@ -36,6 +37,6 @@ export async function gate(req: Request, limit = 60, opts: GateOptions = {}): Pr
   return { ctx: { orgId, demo: orgId === null } };
 }
 
-export function ok(data: unknown, demo: boolean) {
-  return NextResponse.json({ data, ...(demo ? { note: "demo mode: sample data (no API key or database)" } : {}) });
+export function ok(data: unknown, demo: boolean, extra: { paging?: Paging } = {}) {
+  return NextResponse.json({ data, ...extra, ...(demo ? { note: "demo mode: sample data (no API key or database)" } : {}) });
 }
