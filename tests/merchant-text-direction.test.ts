@@ -17,7 +17,7 @@ test("store, campaign and dashboard names are isolated", () => {
   assert.match(read("components/stores/StoresClient.tsx"), /<bdi className="truncate">\{s\.name\}<\/bdi>/);
   const camp = read("components/campaigns/CampaignsClient.tsx");
   assert.match(camp, /<input dir="auto" value=\{draft\.name\}/);
-  assert.match(camp, /<bdi className="font-medium">\{c\.draft\.name\}<\/bdi>/);
+  assert.match(camp, /<bdi className="[^"]*font-medium">\{c\.draft\.name\}<\/bdi>/);
   assert.match(camp, /<bdi className="truncate pe-4">\{a\.name\}<\/bdi>/);
   assert.match(read("app/(app)/dashboard/page.tsx"), /<bdi>\{c\.name\}<\/bdi>/);
   assert.match(read("components/agents/AgentsClient.tsx"), /<bdi className="text-xs text-dim">\{campaignLabel\(t, a\)\}<\/bdi>/);

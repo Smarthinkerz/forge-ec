@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LiveStatus } from "@/components/ui/LiveStatus";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { isolate } from "@/lib/utils/format";
+import { LocalTime } from "@/components/ui/LocalTime";
+import { formatCount, isolate } from "@/lib/utils/format";
 import { archiveCreativeAction, generateCreativeAction, saveCreativeAction, type SaveCreativeResult } from "@/app/(app)/creative/actions";
 import type { SavedCreative } from "@/lib/creatives/saved";
 import { SAMPLE_PRODUCTS, type StudioProduct } from "@/lib/creatives/sample-products";
@@ -40,6 +41,8 @@ export function CreativeClient({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [archivingId, setArchivingId] = useState<string | null>(null);
+  // An archived row takes its focused button away; focus moves to the list heading.
+  const savedHeading = useRef<HTMLHeadingElement>(null);
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const [pi, setPi] = useState(0);
   const [channel, setChannel] = useState("meta");
@@ -93,7 +96,10 @@ export function CreativeClient({
     setArchiveError(null);
     try {
       const r = await archiveCreativeAction(id);
-      if (r.ok || r.code === "not_found") setSaved((prev) => prev.filter((x) => x.id !== id));
+      if (r.ok || r.code === "not_found") {
+        setSaved((prev) => prev.filter((x) => x.id !== id));
+        savedHeading.current?.focus();
+      }
       else setArchiveError(r.code === "role" ? "creative.archiveRole" : r.code === "signed_out" ? "creative.saveSignedOut" : "creative.archiveFailed");
     } catch {
       setArchiveError("creative.archiveFailed");
@@ -162,18 +168,18 @@ export function CreativeClient({
         </div>
       )}
 
-      {canSave && <SavedPanel saved={saved} loadFailed={loadFailed} archivingId={archivingId} archiveError={archiveError} onArchive={archive} />}
+      {canSave && <SavedPanel headingRef={savedHeading} saved={saved} loadFailed={loadFailed} archivingId={archivingId} archiveError={archiveError} onArchive={archive} />}
     </div>
   );
 }
 
-function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }: {
-  saved: SavedCreative[]; loadFailed: boolean; archivingId: string | null; archiveError: string | null; onArchive: (id: string) => void;
+function SavedPanel({ headingRef, saved, loadFailed, archivingId, archiveError, onArchive }: {
+  headingRef: React.RefObject<HTMLHeadingElement | null>; saved: SavedCreative[]; loadFailed: boolean; archivingId: string | null; archiveError: string | null; onArchive: (id: string) => void;
 }) {
   const t = useT();
   return (
     <Card className="p-5">
-      <h2 className="font-medium flex items-center gap-2"><Bookmark className="h-4 w-4 text-forge" /> {t("creative.savedTitle")}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="font-medium flex items-center gap-2"><Bookmark className="h-4 w-4 text-forge" /> {t("creative.savedTitle")}</h2>
       <p className="text-xs text-dim mt-1">{t("creative.savedNote")}</p>
       {archiveError && <p role="alert" className="mt-3 text-sm text-neg">{t(archiveError)}</p>}
       {loadFailed ? (
@@ -183,18 +189,18 @@ function SavedPanel({ saved, loadFailed, archivingId, archiveError, onArchive }:
       ) : (
         <ul className="mt-3 divide-y divide-line/60">
           {saved.map((s) => (
-            <li key={s.id} className="py-3 flex gap-3">
+            <li key={s.id} className="py-3 flex flex-wrap sm:flex-nowrap items-start gap-3">
               {s.assetUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.assetUrl} alt={s.headline} className="h-14 w-14 rounded-lg border border-line object-cover shrink-0" />
               )}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-40">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium truncate">{s.headline}</span>
+                  <bdi className="text-sm font-medium truncate">{s.headline}</bdi>
                   <Badge tone="draft">{t(`creative.status.${s.status}`)}</Badge>
                 </div>
-                <p className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
-                <p className="text-xs text-dim mt-0.5">{t(`creative.formatName.${s.format}`)} · <time dateTime={s.createdAt}>{new Date(s.createdAt).toLocaleDateString()}</time></p>
+                <p dir="auto" className="text-xs text-dim mt-0.5 line-clamp-2">{s.body}</p>
+                <p className="text-xs text-dim mt-0.5">{t(`creative.formatName.${s.format}`)} · <LocalTime iso={s.createdAt} /></p>
               </div>
               <Button variant="ghost" onClick={() => onArchive(s.id)} disabled={archivingId !== null} busy={archivingId === s.id} aria-label={`${t("creative.archive")}: ${s.headline}`}>
                 {archivingId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />} {t("creative.archive")}
@@ -276,9 +282,9 @@ function ABPanel({ ab }: { ab: ABResult }) {
           {ab.variants.map((v) => (
             <tr key={v.id} className={`border-b border-line/60 last:border-0 ${v.id === ab.winnerId ? "text-pos" : ""}`}>
               <td className="py-2 pe-3">{v.label}{v.id === ab.winnerId ? ` · ${t("creative.winner")}` : ""}</td>
-              <td className="py-2 ps-3 text-end tnum">{v.impressions.toLocaleString()}</td>
-              <td className="py-2 ps-3 text-end tnum">{v.clicks.toLocaleString()}</td>
-              <td className="py-2 ps-3 text-end tnum">{v.conversions.toLocaleString()}</td>
+              <td className="py-2 ps-3 text-end tnum">{formatCount(v.impressions)}</td>
+              <td className="py-2 ps-3 text-end tnum">{formatCount(v.clicks)}</td>
+              <td className="py-2 ps-3 text-end tnum">{formatCount(v.conversions)}</td>
               <td className="py-2 ps-3 text-end tnum">{(v.ctr * 100).toFixed(2)}%</td>
               <td className="py-2 ps-3 text-end tnum">{(v.cvr * 100).toFixed(2)}%</td>
             </tr>

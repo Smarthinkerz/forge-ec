@@ -167,8 +167,8 @@ export function CampaignsClient({ initial = [], loadFailed = false }: { initial?
             {campaigns.map((c) => (
               <div key={c.externalId} className="rounded-xl border border-line p-4">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <bdi className="font-medium">{c.draft.name}</bdi>
+                  <div className="min-w-0 max-w-full flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <bdi className="min-w-0 max-w-full break-words font-medium">{c.draft.name}</bdi>
                     <Badge tone={c.status === "active" || c.status === "paused" ? c.status : "default"}>{t(`status.${c.status}`)}</Badge>
                     <span className="text-xs text-dim capitalize">{codeLabel(t, "channel", c.draft.channel)}</span>
                     {c.persisted && <Badge tone="active">{t("campaigns.saved")}</Badge>}

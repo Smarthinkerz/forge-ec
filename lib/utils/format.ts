@@ -5,6 +5,23 @@ export function formatMoney(amount: number, currency = "USD", locale = "en-US"):
 export function formatCompact(n: number, locale = "en-US"): string {
   return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
+/** Short dollar label for a chart axis: $500, $1.5K, $24K. Keeps one decimal so
+ *  a small store does not get the same label on several ticks. */
+export function formatAxisMoney(n: number): string {
+  return `$${formatCompact(n)}`;
+}
+/** Whole number with separators, the same on the server and in every browser. */
+export function formatCount(n: number): string {
+  return new Intl.NumberFormat("en-US").format(n);
+}
+/** Date, or date and time, in the screen's language with the digits the rest of the app uses. */
+export function formatWhen(iso: string, locale: string, opts: { time?: boolean; timeZone?: string } = {}): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(`${locale}-u-ca-gregory-nu-latn`, {
+    dateStyle: "medium", ...(opts.time ? { timeStyle: "short" as const } : {}), ...(opts.timeZone ? { timeZone: opts.timeZone } : {}),
+  }).format(d);
+}
 /** ROAS = revenue / spend. Returns 0 when spend is 0 to avoid Infinity. */
 export function roas(revenue: number, spend: number): number {
   if (spend <= 0) return 0;
