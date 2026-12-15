@@ -46,3 +46,23 @@ test("supervised auto-applies low-risk only", () => {
   // scale_down is low risk → auto-applied; nothing proposed for this one
   assert.ok(sup.applied.some((a) => a.type === "scale_down"));
 });
+
+const scale = (type: "scale_up" | "scale_down", from: number, to: number) =>
+  applyGuardrails({ type, campaignId: "s", campaignName: "S", risk: "low", confidence: 1, rule: "r", rationale: "", fromBudget: from, toBudget: to }, { ...winner, budgetDaily: from }, DEFAULT_GUARDRAILS);
+
+test("limits never flip a move: an increase never cuts and a decrease never raises", () => {
+  // Above the 2000 ceiling there is no room to scale up; it used to become a cut to 2000.
+  assert.equal(scale("scale_up", 5000, 6000).code, "noop");
+  // Below the 20 floor there is nothing to trim; it used to become a raise to 20.
+  assert.equal(scale("scale_down", 5, 4).code, "noop");
+});
+
+test("limits never push a move past the maximum change", () => {
+  assert.equal(scale("scale_up", 5, 6).action.toBudget, 6); // used to jump to 20
+  assert.equal(scale("scale_down", 5000, 4000).action.toBudget, 4000); // used to drop to 2000
+});
+
+test("the ceiling and floor still stop a move that would cross them", () => {
+  assert.equal(scale("scale_up", 1900, 2375).action.toBudget, 2000);
+  assert.equal(scale("scale_down", 24, 18).action.toBudget, 20);
+});
