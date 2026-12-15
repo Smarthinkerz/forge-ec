@@ -4,6 +4,7 @@
 // credentials are present; otherwise it falls back to the sandbox adapter.
 
 import type { StoreAdapter, StoreCredentials, StoreInfo, AdapterProduct, Platform } from "@/lib/stores/types";
+import { MAX_CATALOG_PRODUCTS } from "@/lib/stores/types";
 import { guardedFetch, BlockedHostError } from "@/lib/stores/netguard";
 
 // ---- helpers ---------------------------------------------------------------
@@ -23,6 +24,27 @@ async function asError(res: Response, platform: string): Promise<never> {
   let detail = "";
   try { detail = (await res.text()).slice(0, 300); } catch { /* ignore */ }
   throw new Error(`${platform} API ${res.status} ${res.statusText}${detail ? `: ${detail}` : ""}`);
+}
+
+/**
+ * Reads a catalog page by page until the platform says there is no more or
+ * `limit` is reached. A failed page fails the whole read: a partial catalog
+ * would replace, and so delete, the products that were not read. Products that
+ * move between pages while we read are kept once.
+ */
+async function readPages(
+  limit: number,
+  readPage: (page: number) => Promise<{ products: AdapterProduct[]; more: boolean }>,
+): Promise<AdapterProduct[]> {
+  const byId = new Map<string, AdapterProduct>();
+  for (let page = 1; byId.size < limit; page++) {
+    const before = byId.size;
+    const { products, more } = await readPage(page);
+    for (const p of products) if (!byId.has(p.externalId)) byId.set(p.externalId, p);
+    // A page with nothing new means the platform is repeating itself.
+    if (!more || byId.size === before) break;
+  }
+  return [...byId.values()].slice(0, limit);
 }
 
 abstract class RealAdapterBase implements StoreAdapter {
@@ -55,6 +77,11 @@ interface MagentoProduct {
   custom_attributes?: MagentoAttribute[]; media_gallery_entries?: { file?: string }[];
 }
 
+interface PageInfo { hasNextPage?: boolean; endCursor?: string | null }
+
+// Only products a shopper can see are read: ads must not promote drafts,
+// archived or hidden products.
+
 // ---- Shopify (Admin GraphQL API) -------------------------------------------
 // Creds: shop (your-store.myshopify.com), accessToken (Admin API access token).
 export class ShopifyAdapter extends RealAdapterBase {
@@ -86,31 +113,42 @@ export class ShopifyAdapter extends RealAdapterBase {
     return { name: data.shop.name, domain: creds.shop, productCount: 0, currency: data.shop.currencyCode || "USD" };
   }
 
-  async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const data = await this.gql(
-      creds,
-      `query($n:Int!){
-        shop { currencyCode }
-        products(first:$n){ edges{ node{
-          id title description featuredImage{ url }
-          variants(first:1){ edges{ node{ price } } }
-        } } }
-      }`,
-      { n: Math.min(limit, 250) },
-    );
-    const currency = data.shop?.currencyCode || "USD";
-    return (data.products?.edges ?? []).map((e: { node: ShopifyProductNode }) => {
-      const n = e.node;
-      const price = Number(n.variants?.edges?.[0]?.node?.price ?? 0);
-      return {
-        externalId: String(n.id),
-        title: n.title ?? "",
-        description: stripHtml(n.description),
-        price: isFinite(price) ? price : 0,
-        currency,
-        imageUrl: n.featuredImage?.url || "",
-        tags: [],
-      } as AdapterProduct;
+  async listProducts(creds: StoreCredentials, limit = MAX_CATALOG_PRODUCTS): Promise<AdapterProduct[]> {
+    const size = Math.min(limit, 100);
+    let after: string | null = null;
+    return readPages(limit, async () => {
+      const data: {
+        shop?: { currencyCode?: string };
+        products?: { edges?: { node: ShopifyProductNode }[]; pageInfo?: PageInfo };
+      } = await this.gql(
+        creds,
+        `query($n:Int!,$after:String){
+          shop { currencyCode }
+          products(first:$n, after:$after, query:"status:active"){
+            pageInfo{ hasNextPage endCursor }
+            edges{ node{
+              id title description featuredImage{ url }
+              variants(first:1){ edges{ node{ price } } }
+            } }
+          }
+        }`,
+        { n: size, after },
+      );
+      const currency = data.shop?.currencyCode || "USD";
+      const products = (data.products?.edges ?? []).map(({ node: n }) => {
+        const price = Number(n.variants?.edges?.[0]?.node?.price ?? 0);
+        return {
+          externalId: String(n.id),
+          title: n.title ?? "",
+          description: stripHtml(n.description),
+          price: isFinite(price) ? price : 0,
+          currency,
+          imageUrl: n.featuredImage?.url || "",
+          tags: [],
+        } as AdapterProduct;
+      });
+      after = data.products?.pageInfo?.endCursor ?? null;
+      return { products, more: Boolean(data.products?.pageInfo?.hasNextPage && after) };
     });
   }
 }
@@ -147,22 +185,28 @@ export class WooCommerceAdapter extends RealAdapterBase {
     return { name: hostOf(creds.siteUrl), domain: hostOf(creds.siteUrl), productCount: total, currency: await this.currency(creds) };
   }
 
-  async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await guardedFetch(`${this.base(creds)}/products?per_page=${Math.min(limit, 100)}&status=publish`, {
-      headers: { Authorization: this.auth(creds) }, cache: "no-store",
-    });
-    if (!res.ok) await asError(res, "WooCommerce");
-    const items = await res.json();
+  async listProducts(creds: StoreCredentials, limit = MAX_CATALOG_PRODUCTS): Promise<AdapterProduct[]> {
+    const size = Math.min(limit, 100);
     const currency = await this.currency(creds);
-    return (Array.isArray(items) ? (items as WooProduct[]) : []).map((p) => ({
-      externalId: String(p.id),
-      title: p.name ?? "",
-      description: stripHtml(p.short_description || p.description),
-      price: Number(p.price || 0) || 0,
-      currency,
-      imageUrl: p.images?.[0]?.src || "",
-      tags: (p.tags ?? []).map((t) => t.name).filter(Boolean),
-    } as AdapterProduct));
+    return readPages(limit, async (page) => {
+      const res = await guardedFetch(
+        `${this.base(creds)}/products?per_page=${size}&page=${page}&status=publish&orderby=id&order=desc`,
+        { headers: { Authorization: this.auth(creds) }, cache: "no-store" },
+      );
+      if (!res.ok) await asError(res, "WooCommerce");
+      const items = await res.json();
+      const list = Array.isArray(items) ? (items as WooProduct[]) : [];
+      const products = list.map((p) => ({
+        externalId: String(p.id),
+        title: p.name ?? "",
+        description: stripHtml(p.short_description || p.description),
+        price: Number(p.price || 0) || 0,
+        currency,
+        imageUrl: p.images?.[0]?.src || "",
+        tags: (p.tags ?? []).map((t) => t.name).filter(Boolean),
+      } as AdapterProduct));
+      return { products, more: list.length === size };
+    });
   }
 }
 
@@ -195,25 +239,30 @@ export class BigCommerceAdapter extends RealAdapterBase {
     return { name: s.name, domain: creds.storeHash, productCount: 0, currency: s.currency };
   }
 
-  async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await guardedFetch(
-      `https://api.bigcommerce.com/stores/${this.hash(creds)}/v3/catalog/products?limit=${Math.min(limit, 250)}&include=images`,
-      { headers: this.headers(creds), cache: "no-store" },
-    );
-    if (!res.ok) await asError(res, "BigCommerce");
-    const j = await res.json();
+  async listProducts(creds: StoreCredentials, limit = MAX_CATALOG_PRODUCTS): Promise<AdapterProduct[]> {
+    const size = Math.min(limit, 250);
     const currency = (await this.store(creds).catch(() => ({ currency: "USD" }))).currency;
-    return ((j.data ?? []) as BigCommerceProduct[]).map((p) => {
-      const img = (p.images ?? []).find((i) => i.is_thumbnail) ?? p.images?.[0];
-      return {
-        externalId: String(p.id),
-        title: p.name ?? "",
-        description: stripHtml(p.description),
-        price: Number(p.price || 0) || 0,
-        currency,
-        imageUrl: img?.url_standard || img?.url_thumbnail || "",
-        tags: [],
-      } as AdapterProduct;
+    return readPages(limit, async (page) => {
+      const res = await guardedFetch(
+        `https://api.bigcommerce.com/stores/${this.hash(creds)}/v3/catalog/products?limit=${size}&page=${page}&is_visible=true&sort=id&direction=desc&include=images`,
+        { headers: this.headers(creds), cache: "no-store" },
+      );
+      if (!res.ok) await asError(res, "BigCommerce");
+      const j = await res.json();
+      const list = (j.data ?? []) as BigCommerceProduct[];
+      const products = list.map((p) => {
+        const img = (p.images ?? []).find((i) => i.is_thumbnail) ?? p.images?.[0];
+        return {
+          externalId: String(p.id),
+          title: p.name ?? "",
+          description: stripHtml(p.description),
+          price: Number(p.price || 0) || 0,
+          currency,
+          imageUrl: img?.url_standard || img?.url_thumbnail || "",
+          tags: [],
+        } as AdapterProduct;
+      });
+      return { products, more: list.length === size };
     });
   }
 }
@@ -246,28 +295,47 @@ export class MagentoAdapter extends RealAdapterBase {
     return { name: hostOf(creds.baseUrl), domain: hostOf(creds.baseUrl), productCount: Number(j.total_count || 0), currency: await this.currency(creds) };
   }
 
-  async listProducts(creds: StoreCredentials, limit = 50): Promise<AdapterProduct[]> {
-    const res = await guardedFetch(
-      `${this.rest(creds)}/products?searchCriteria[pageSize]=${Math.min(limit, 100)}&searchCriteria[currentPage]=1`,
-      { headers: this.headers(creds), cache: "no-store" },
-    );
-    if (!res.ok) await asError(res, "Magento");
-    const j = await res.json();
+  async listProducts(creds: StoreCredentials, limit = MAX_CATALOG_PRODUCTS): Promise<AdapterProduct[]> {
+    const size = Math.min(limit, 100);
     const currency = await this.currency(creds);
     const base = normalizeUrl(creds.baseUrl);
-    return ((j.items ?? []) as MagentoProduct[]).map((p) => {
-      const attrs: MagentoAttribute[] = p.custom_attributes ?? [];
-      const desc = attrs.find((a) => a.attribute_code === "short_description" || a.attribute_code === "description")?.value;
-      const file = p.media_gallery_entries?.[0]?.file;
-      return {
-        externalId: String(p.sku ?? p.id),
-        title: p.name ?? "",
-        description: stripHtml(typeof desc === "string" ? desc : ""),
-        price: Number(p.price || 0) || 0,
-        currency,
-        imageUrl: file ? `${base}/media/catalog/product${file}` : "",
-        tags: [],
-      } as AdapterProduct;
+    // Enabled (status 1) and visible on their own (visibility 1 is the hidden
+    // size or color variant of another product).
+    const criteria = [
+      "searchCriteria[filter_groups][0][filters][0][field]=status",
+      "searchCriteria[filter_groups][0][filters][0][value]=1",
+      "searchCriteria[filter_groups][0][filters][0][condition_type]=eq",
+      "searchCriteria[filter_groups][1][filters][0][field]=visibility",
+      "searchCriteria[filter_groups][1][filters][0][value]=1",
+      "searchCriteria[filter_groups][1][filters][0][condition_type]=neq",
+      "searchCriteria[sortOrders][0][field]=entity_id",
+      "searchCriteria[sortOrders][0][direction]=DESC",
+      `searchCriteria[pageSize]=${size}`,
+    ].join("&");
+    return readPages(limit, async (page) => {
+      const res = await guardedFetch(
+        `${this.rest(creds)}/products?${criteria}&searchCriteria[currentPage]=${page}`,
+        { headers: this.headers(creds), cache: "no-store" },
+      );
+      if (!res.ok) await asError(res, "Magento");
+      const j = await res.json();
+      const products = ((j.items ?? []) as MagentoProduct[]).map((p) => {
+        const attrs: MagentoAttribute[] = p.custom_attributes ?? [];
+        const desc = attrs.find((a) => a.attribute_code === "short_description" || a.attribute_code === "description")?.value;
+        const file = p.media_gallery_entries?.[0]?.file;
+        return {
+          externalId: String(p.sku ?? p.id),
+          title: p.name ?? "",
+          description: stripHtml(typeof desc === "string" ? desc : ""),
+          price: Number(p.price || 0) || 0,
+          currency,
+          imageUrl: file ? `${base}/media/catalog/product${file}` : "",
+          tags: [],
+        } as AdapterProduct;
+      });
+      // Past the last page Magento answers with the last page again, so the
+      // end comes from total_count and not from a short page.
+      return { products, more: page * size < Number(j.total_count || 0) };
     });
   }
 }
