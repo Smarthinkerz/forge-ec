@@ -1,30 +1,26 @@
 # ForgeEC agent status
 
-## Current run
-- Started: 2026-12-15 06:38 Muscat (UTC+4)
-- State: RUNNING
-
 ## Last run
-- Started: 2026-12-15 00:38 Muscat (UTC+4)
-- Finished: 2026-12-15 01:27 Muscat (UTC+4)
+- Started: 2026-12-15 06:38 Muscat (UTC+4)
+- Finished: 2026-12-15 07:25 Muscat (UTC+4)
 - State: FINISHED
-- Main at end of run: 9d01046 (merge of PR #125). GitHub "verify" green on PR #123, #124, #125 and on main 9d01046; locally on that tree: typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 619/619, build green.
-- Main at start: 1222832. Locally: npm ci ok, npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors (1 warning), tests 612/612, build green.
+- Main at end of run: 43f74ef (merge of PR #129). GitHub "verify" green on PR #126 to #129 and on main; locally on that tree: typecheck clean, lint 0 errors (1 warning, Needs Fathi 8), tests 644/644, build green.
+- Main at start: 9d01046. npm audit (production) 0 vulnerabilities, typecheck clean, lint 0 errors, tests 619/619, build green.
 
 ## Audited
-- No open PRs, issues or comments from Fathi on GitHub since the last run.
-- Deployments: still none since 2026-06-19 (f93561b). No live URL known.
-- Light theme pass (next step 5): Playwright plus axe (WCAG A and AA) on the production build, all 11 pages in en, ar, ja at 320px and 1280px in the light theme: no overflow, no violations.
-- Interactive states (next step 4): Draft with AI, Launch (sandbox), Generate creative (twice), Simulate A/B test, Simulate flow, Generate (orchestration), Generate key, Run agent, store Connect form and Use sample data, in en, ar, ja, dark and light, 320px and 1280px. Found: (a) /campaigns scrolled sideways after Draft with AI at 320px (37px en, 24px ar, 6px ja); (b) the generated banner SVG on /creative had role img and no name (axe svg-img-alt, every language); (c) /creative scrolled 14px sideways at 320px in en after Simulate A/B test, and the A/B table used left and right alignment (not mirrored in Arabic).
+- No open PRs or issues. Deployments: still none since 2026-06-19 (f93561b). No live URL known.
+- Code read of data sources, agents, store adapters, sync, ingest, auth and authorization.
+- First pass of the signed in screens: production build against a local in memory stand in for Supabase and for a WooCommerce shop, all in app screens plus /reset-password, /api-docs and a not found URL, in en, ar, ja, both themes, 320px and 1280px, with axe (WCAG A and AA), overflow and browser error checks. This is a simulation, not a test of the real Supabase project.
 
 ## Fixed and merged (code only, no schema, payments, env or deploy change; no outbound requests in tests)
-1. PR #123 agent/20261215-draft-panel-reflow (dbea7fb). Draft name column can shrink, badge wraps. 2 new tests.
-2. PR #124 agent/20261215-banner-name (d3866f9). Banner SVG starts with a title repeating headline, product, price and call to action, escaped. 3 new tests.
-3. PR #125 agent/20261215-ab-table-reflow (9d01046). A/B table in a named, focusable scroll region; start and end alignment. 2 new tests.
+1. PR #126 (3f962d1) metrics paging. Supabase returns at most 1000 rows per request; the dashboard, analytics and agents read oldest first with no paging, so busy orgs lost their newest days. Now paged, newest first, up to 20,000 rows. 6 new tests.
+2. PR #127 (46ee6be) full catalog sync. Only the first 50 products were read, and a resync deleted the others. Now up to 1,000 products shoppers can see, page by page, on Shopify, WooCommerce, BigCommerce and Magento; a failed page keeps the saved catalog; 20 second timeout; Show more in the panel. 10 new tests.
+3. PR #128 (eb52bdd) agent daily budget. Daily budget was spend divided by a fixed 14 days, wrong for any org without exactly 28 days of history. 1 new test.
+4. PR #129 (43f74ef) signed in screens. React hydration errors on /creative and Arabic /analytics, phone overflow on /campaigns, squeezed store and creative names, repeated chart axis labels, Arabic chart labels over the plot, Arabic table alignment, focus after archive. 8 new tests.
 
 ## Verified live
 - Not verified. No live URL known and no deployment of main since 2026-06-19.
-- Local production build after the fixes: every action above in en, ar, ja, both themes, 320px and 1280px has no horizontal overflow and no axe violations.
+- Store adapters were tested against simulated stores only, never a real store.
 
 ## Open pull requests
 - None.
@@ -40,7 +36,7 @@
 8. Lint: last warning is an unused variable in components/billing/BillingClient.tsx (billing area). After it is removed CI can use eslint . --max-warnings 0.
 9. Database migration: RLS lets any member (viewer included) write stores, products, channels, campaigns, creatives, metrics, and manage api_keys directly. Role aware policies need a production migration. (The new save and pause actions check creative.edit and campaign.edit, but RLS alone would still let a viewer write those rows directly.)
 10. API keys: no way to list or revoke API keys and no revoked_at column; a leaked key stays valid until the row is deleted by hand. Needs a production migration plus a settings screen.
-11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-14 01:00. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (about 90 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
+11. Deploy: nothing has deployed main since June (f93561b), rechecked 2026-12-15 07:20. The GitHub deployments name Vercel projects Forge-Ec, agile-presence and desirable-connection, but none is in the Vercel team connected to these runs. Confirm hosting, live URL and auto deploy; every fix since June (well over 100 PRs) only reaches users after a deploy. Supabase org restore and csb-fra untouched.
 12. Supabase auth settings (when the org is restored): add <app url>/auth/callback to allowed redirect URLs and set NEXT_PUBLIC_APP_URL (https). Email confirmation and the new password reset (PR #67) both return through it. Supabase's built in email sender has a low hourly cap; set up custom SMTP in Supabase Auth before launch so reset and confirmation emails arrive.
 13. Production env and integrations: /api/health now reports only status, mode and coreReady (PR #58); use npm run preflight on the server for the per integration list. /api/track and /api/webhooks/store need an API key; /api/v1 endpoints need a key once the database is configured. WooCommerce and Magento store URLs must be public https. NEXT_PUBLIC_SUPABASE_URL is read at build time for the CSP connect-src.
 14. Multi instance: rate limits (API, AI spend guard, store sync, sign in and sign up) are in memory per instance (bounded in size, PR #57; keyed on the proxy added client address, PR #60); Upstash Redis (UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN) needed for more than one instance.
@@ -57,12 +53,18 @@
 
 ## Next steps for the next run (in order)
 1. Wait for the GitHub "verify" check on each PR before merging; keep running the local steps too.
-2. Re check deployments; if a live URL is known, smoke test /, /login, /forgot-password, /reset-password, /settings, /stores, /campaigns, /orchestration, /creative, /analytics, /agents, /dashboard, /auth/callback, /api/health in en, ar and ja, both themes.
-3. If Fathi answers item 7 (plan feature list), 17 (plan limits), 18 (white label in the app shell), 21 (saved offers) or 22 (currency), implement it.
-4. Remaining interactive states not yet checked: Agents approve and decide queue, campaign pause and resume, creative Save and saved list archive, settings branding save and password change form, API key copy, at 320px in en, ar, ja, both themes.
-5. Light theme pass on /reset-password, /api-docs and the error and not found pages.
-6. Auth: once Supabase is restored, test reset, change password, other session revoke and the local Sign out end to end.
-7. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+2. Re check deployments; if a live URL is known, smoke test every page and /api/health in en, ar and ja, both themes.
+3. If Fathi answers item 7, 17, 18, 21 or 22, implement it.
+4. lib/auth.ts getOrgContext: the membership read ignores its database error, so during an outage a signed in member is treated as having no org and sees labeled sample data; it also picks an arbitrary org (no order) when a user belongs to several. Report the error and order by created_at.
+5. GET /api/v1/campaigns returns at most 100 campaigns in no set order and does not say when more exist. Add a stable order and paging, and document it in the OpenAPI spec.
+6. There is no app/error.tsx or app/not-found.tsx: errors and unknown URLs show the plain English Next.js page. Add translated ones.
+7. Agents: the daily budget shown is never below 20 (floor in lib/agents/snapshots.ts), which overstates very small channels. Decide how that interacts with the minimum budget guardrail.
+8. Remaining signed in states not checked: agents approve queue on a phone, database error states, viewer role, branding save.
+9. Auth: once Supabase is restored, test reset, change password, other session revoke and Sign out end to end.
+10. Security: plan the CSP move from report only to enforcing with nonces once a live site is available.
+
+## Previous run (2026-12-15 00:38)
+- Finished 01:27 Muscat. Main 9d01046. Merged PR #123 (draft panel reflow), #124 (banner name), #125 (A/B table reflow). All code only.
 
 ## Previous run (2026-12-14 18:38)
 - Finished 19:05 Muscat. Main 1222832. Merged PR #121 (ja narrow reflow), #122 (translated titles). All code only.
