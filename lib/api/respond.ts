@@ -29,7 +29,14 @@ export async function gate(req: Request, limit = 60, opts: GateOptions = {}): Pr
   if (!rl.allowed) {
     return { error: NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetMs / 1000)) } }) };
   }
-  const orgId = await verifyApiKey(req);
+  let orgId: string | null;
+  try {
+    orgId = await verifyApiKey(req);
+  } catch {
+    // 503 tells the caller to retry. A 401 would look like a revoked key and
+    // make stores and trackers drop events during a short outage.
+    return { error: NextResponse.json({ error: "unavailable", message: "The API key could not be checked. Please try again shortly." }, { status: 503, headers: { "Retry-After": "30" } }) };
+  }
   log("info", "api.request", { path: new URL(req.url).pathname, authed: Boolean(orgId) });
   if (opts.requireKey && !orgId && isAdminConfigured()) {
     return { error: NextResponse.json({ error: "unauthorized", message: "A valid API key is required. Create one in Settings, API." }, { status: 401, headers: { "WWW-Authenticate": "Bearer" } }) };
